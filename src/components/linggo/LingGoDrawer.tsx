@@ -48,6 +48,7 @@ import LingGoMarkdown from './LingGoMarkdown';
 import LingGoPendingActionCard from './LingGoPendingActionCard';
 import { extractQuickActions } from './quick-actions';
 import LingGoSettingsModal from './LingGoSettingsModal';
+import { translateLingGoUi, useLingGoUiT } from './i18n-bridge';
 import { LingGoStreamingStore } from './streaming-store';
 import {
   AgentThinkingIndicator,
@@ -183,12 +184,13 @@ function getDefaultDrawerWidth(): number {
 }
 
 function DefaultChatSkeleton() {
+  const { t } = useLingGoUiT();
   return (
     <div
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="正在加载对话"
+      aria-label={t('drawer.loadingMessages', '正在加载对话')}
       className="space-y-5 py-2"
     >
       <div className="flex justify-end">
@@ -205,12 +207,13 @@ function DefaultChatSkeleton() {
 }
 
 function DefaultConvListSkeleton() {
+  const { t } = useLingGoUiT();
   return (
     <div
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="正在加载历史对话"
+      aria-label={t('drawer.loadingHistory', '正在加载历史对话')}
       className="space-y-1.5 py-1"
     >
       <div className="h-7 w-full animate-pulse rounded-lg bg-neutral-200/70 dark:bg-white/10" />
@@ -220,19 +223,6 @@ function DefaultConvListSkeleton() {
     </div>
   );
 }
-
-const DEFAULT_WELCOME_CARD: LingGoWelcomeCardConfig = {
-  codeLabel: 'NO.01 // AGENT',
-  studioLabel: 'LINGGO STUDIO',
-  title: '智能协作与工作流助手',
-  items: [
-    ['对话', '多轮上下文记忆与流式深度推理'],
-    ['文件', '支持图片、视频及表格/文档解析'],
-    ['工具', '自动调用工作区工具与多步执行'],
-    ['保护', '敏感删改经高危弹窗确认后再执行'],
-  ],
-  quickPrompts: ['查看当前工作区概览', '分析我上传的文档或截图'],
-};
 
 export interface LingGoDrawerProps {
   apiBasePath?: string;
@@ -395,6 +385,8 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
   onPreviewMedia: (media: { url: string; filename: string; isVideo?: boolean }) => void;
   onPreviewDoc: (att: AgentAttachment) => void;
 }) {
+  const { locale, t } = useLingGoUiT();
+  const sentenceEnd = locale === 'en_US' || locale === 'ko_KR' ? '.' : '。';
   const grouped = useMemo(
     () => buildDisplayMessageGroups(messages, streaming),
     [messages, streaming]
@@ -425,9 +417,11 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
                   <div className="flex items-start gap-1.5 text-[11.5px] leading-relaxed text-neutral-700 dark:text-neutral-200">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                     <span>
-                      上次执行意外中断（可能因服务重启或连接异常）
-                      {hasDraftWriteInSteps ? '，中断前已写入的改动已保留' : ''}
-                      。
+                      {t('drawer.interruptedBanner', '上次执行意外中断（可能因服务重启或连接异常）')}
+                      {hasDraftWriteInSteps
+                        ? t('drawer.interruptedBannerDraft', '，中断前已写入的改动已保留')
+                        : ''}
+                      {sentenceEnd}
                     </span>
                   </div>
                   <div className="mt-2">
@@ -438,11 +432,14 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
                       disabled={!isConfigured || streaming}
                       onClick={() =>
                         onSendPrompt(
-                          '刚才执行中途因刷新页面中断了，请基于当前最新状态继续完成刚才未完成的任务，并告诉我最终结果。'
+                          t(
+                            'drawer.resumePromptRefresh',
+                            '刚才执行中途因刷新页面中断了，请基于当前最新状态继续完成刚才未完成的任务，并告诉我最终结果。'
+                          )
                         )
                       }
                     >
-                      继续完成上次任务
+                      {t('drawer.resumeButton', '继续完成上次任务')}
                     </Button>
                   </div>
                 </div>
@@ -507,7 +504,7 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
                       {att.summary && (
                         <div className="truncate text-[10px] text-neutral-500 dark:text-neutral-400">
                           {att.summary}
-                          {att.truncated ? ' · 已截断' : ''}
+                          {att.truncated ? t('drawer.attachmentTruncated', ' · 已截断') : ''}
                         </div>
                       )}
                     </div>
@@ -535,7 +532,7 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
                         {att.filename}
                       </div>
                       <div className="text-[10px] text-neutral-500 dark:text-neutral-400">
-                        点击播放预览视频
+                        {t('drawer.playVideo', '点击播放预览视频')}
                       </div>
                     </div>
                   </button>
@@ -543,7 +540,7 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
                   <button
                     key={`${att.url || att.filename}-${idx}`}
                     type="button"
-                    title={`点击查看大图：${att.filename}`}
+                    title={t('drawer.viewImage', '点击查看大图：{name}', { name: att.filename })}
                     onClick={() =>
                       att.url &&
                       onPreviewMedia({ url: att.url, filename: att.filename })
@@ -580,7 +577,7 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
               <div className="flex w-full items-end justify-end gap-1.5">
                 {msg.id > 0 && activeConvId && !streaming && (
                   <ActionIcon
-                    title="撤回并重新编辑"
+                    title={t('drawer.retractEdit', '撤回并重新编辑')}
                     size="xs"
                     variant="subtle"
                     className="mb-1 shrink-0 opacity-45 transition-opacity group-hover:opacity-100 focus:opacity-100"
@@ -589,7 +586,7 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
                       rewindingMessageId !== null && rewindingMessageId !== msg.id
                     }
                     onClick={() => onRewindAndEdit(msg)}
-                    aria-label="撤回并重新编辑"
+                    aria-label={t('drawer.retractEdit', '撤回并重新编辑')}
                   >
                     <RotateCcw className="h-3 w-3" />
                   </ActionIcon>
@@ -705,10 +702,10 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
                         <button
                           type="button"
                           disabled={streaming || !isConfigured}
-                          onClick={() => onSendPrompt('继续')}
+                          onClick={() => onSendPrompt(t('drawer.continuePrompt', '继续'))}
                           className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-amber-400/80 bg-white px-2.5 py-1 text-[11.5px] font-medium text-amber-900 transition hover:bg-amber-100/80 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-400/40 dark:bg-[#1e1d1a] dark:text-amber-200 dark:hover:bg-amber-900/40"
                         >
-                          继续生成
+                          {t('drawer.continueButton', '继续生成')}
                         </button>
                       </div>
                     )}
@@ -723,20 +720,23 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
                           <div className="flex flex-wrap items-center justify-between gap-2 text-amber-900 dark:text-amber-200">
                             <span>
                               {msgToolEvents.some((ev) => ev.writtenToDraft)
-                                ? '上一轮执行在中途中断（部分修改已写入草稿），尚未输出最终总结。'
-                                : '上一轮执行在中途中断，尚未输出最终回复。'}
+                                ? t('drawer.interruptedMsgDraft', '上一轮执行在中途中断（部分修改已写入草稿），尚未输出最终总结。')
+                                : t('drawer.interruptedMsg', '上一轮执行在中途中断，尚未输出最终回复。')}
                             </span>
                             <button
                               type="button"
                               disabled={streaming || !isConfigured}
                               onClick={() =>
                                 onSendPrompt(
-                                  '刚才执行中途中断了，请基于当前最新状态继续完成刚才未完成的任务，并告诉我最终结果。'
+                                  t(
+                                    'drawer.resumePrompt',
+                                    '刚才执行中途中断了，请基于当前最新状态继续完成刚才未完成的任务，并告诉我最终结果。'
+                                  )
                                 )
                               }
                               className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-amber-400/80 bg-white px-2.5 py-1 text-[11.5px] font-medium text-amber-900 transition hover:bg-amber-100/80 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-400/40 dark:bg-[#1e1d1a] dark:text-amber-200 dark:hover:bg-amber-900/40"
                             >
-                              继续完成上次任务
+                              {t('drawer.resumeButton', '继续完成上次任务')}
                             </button>
                           </div>
                         </div>
@@ -782,7 +782,9 @@ const LingGoHistoryMessagesList = React.memo(function LingGoHistoryMessagesList(
                           <Sparkles className={`h-3.5 w-3.5 shrink-0 ${theme.iconClass}`} />
                         )}
                         <span>
-                          {hasErrorTool ? '异常处理 · 请选择下一步' : '可选下一步'}
+                          {hasErrorTool
+                            ? t('drawer.nextStepError', '异常处理 · 请选择下一步')
+                            : t('drawer.nextStepDefault', '可选下一步')}
                         </span>
                       </div>
                       {hasDescriptions ? (
@@ -886,13 +888,13 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
     scopeId = 1,
     scopeName = '',
     showScopeFilter = true,
-    brandTitle = 'LingGo',
-    wakeLabel = '灵构',
+    brandTitle,
+    wakeLabel,
     headerSubtitle,
     lastPath = '/',
     hidden = false,
     openEventName,
-    welcomeCard = DEFAULT_WELCOME_CARD,
+    welcomeCard,
     pageContext,
     selectionPill,
     bannerArea,
@@ -917,6 +919,40 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
   },
   ref
 ) {
+  const { brandName, t } = useLingGoUiT();
+  const resolvedBrandTitle = brandTitle ?? brandName;
+  const resolvedWakeLabel = wakeLabel ?? brandName;
+  const resolvedWelcomeCard = useMemo<LingGoWelcomeCardConfig>(
+    () =>
+      welcomeCard ?? {
+        codeLabel: 'NO.01 // AGENT',
+        studioLabel: 'LINGGO STUDIO',
+        title: t('drawer.welcomeTitle', '智能协作与工作流助手'),
+        items: [
+          [
+            t('drawer.welcomeFeature.chatLabel', '对话'),
+            t('drawer.welcomeFeature.chatDesc', '多轮上下文记忆与流式深度推理'),
+          ],
+          [
+            t('drawer.welcomeFeature.fileLabel', '文件'),
+            t('drawer.welcomeFeature.fileDesc', '支持图片、视频及表格/文档解析'),
+          ],
+          [
+            t('drawer.welcomeFeature.toolLabel', '工具'),
+            t('drawer.welcomeFeature.toolDesc', '自动调用工作区工具与多步执行'),
+          ],
+          [
+            t('drawer.welcomeFeature.guardLabel', '保护'),
+            t('drawer.welcomeFeature.guardDesc', '敏感删改经高危弹窗确认后再执行'),
+          ],
+        ],
+        quickPrompts: [
+          t('drawer.quickPrompt.overview', '查看当前工作区概览'),
+          t('drawer.quickPrompt.analyze', '分析我上传的文档或截图'),
+        ],
+      },
+    [welcomeCard, t]
+  );
   const baseApi = apiBasePath.replace(/\/+$/, '');
   const scopeQuery = scopeId ? `?siteId=${encodeURIComponent(String(scopeId))}` : '';
   const resolvedUploadUrl = uploadUrl.includes('?')
@@ -1412,7 +1448,10 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
         setLoadingConv(false);
         if (streamingRef.current) return;
         if (!ok || !json?.ok) {
-          setErrorMsg((json?.message as string) || '加载对话历史失败');
+          setErrorMsg(
+            (json?.message as string) ||
+              translateLingGoUi('drawer.errLoadHistory', '加载对话历史失败')
+          );
           return;
         }
         loadedConvIdRef.current = activeConvId;
@@ -1430,7 +1469,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
       .catch(() => {
         if (!active) return;
         setLoadingConv(false);
-        setErrorMsg('网络请求失败，无法加载历史消息');
+        setErrorMsg(translateLingGoUi('drawer.errLoadHistoryNet', '网络请求失败，无法加载历史消息'));
       });
     return () => {
       active = false;
@@ -1559,7 +1598,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
         message?: string;
       };
       if (!res.ok || !json.ok || !json.conversation) {
-        setErrorMsg(json.message || '创建新对话失败');
+        setErrorMsg(json.message || translateLingGoUi('drawer.errCreateChat', '创建新对话失败'));
         return;
       }
       loadedConvIdRef.current = json.conversation.id;
@@ -1570,7 +1609,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
       setActiveConvId(json.conversation.id);
       setMessages([]);
     } catch {
-      setErrorMsg('创建新对话失败');
+      setErrorMsg(translateLingGoUi('drawer.errCreateChat', '创建新对话失败'));
     }
   };
 
@@ -1586,7 +1625,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
       });
       const json = (await res.json()) as { ok?: boolean; message?: string };
       if (!res.ok || !json.ok) {
-        setErrorMsg(json.message || '删除对话失败');
+        setErrorMsg(json.message || translateLingGoUi('drawer.errDeleteChat', '删除对话失败'));
         return;
       }
       const nextList = conversations.filter((c) => c.id !== idToDelete);
@@ -1606,7 +1645,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
         }
       }
     } catch {
-      setErrorMsg('删除对话失败');
+      setErrorMsg(translateLingGoUi('drawer.errDeleteChat', '删除对话失败'));
     }
   };
 
@@ -1620,19 +1659,25 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
     const isImage = customRule ? customRule.kind === 'image' : ALLOWED_IMAGE_TYPES.has(file.type);
     const isVideo = customRule ? customRule.kind === 'video' : ALLOWED_VIDEO_TYPES.has(file.type);
     const isFont = customRule?.kind === 'font';
-    const uploadLabel = isFont ? '字体' : isVideo ? '视频' : isImage ? '图片' : '文档';
+    const uploadLabel = isFont
+      ? translateLingGoUi('drawer.errUploadFont', '字体')
+      : isVideo
+        ? translateLingGoUi('drawer.errUploadVideo', '视频')
+        : isImage
+          ? translateLingGoUi('drawer.errUploadImage', '图片')
+          : translateLingGoUi('drawer.errUploadDoc', '文档');
 
     if (!customRule) {
       if (isImage && file.size > MAX_IMAGE_BYTES) {
-        setErrorMsg('图片体积不能超过 15 MB。');
+        setErrorMsg(translateLingGoUi('drawer.errImageLimit', '图片体积不能超过 15 MB。'));
         return;
       }
       if (isVideo && file.size > MAX_VIDEO_BYTES) {
-        setErrorMsg('视频体积不能超过 100 MB。');
+        setErrorMsg(translateLingGoUi('drawer.errVideoLimit', '视频体积不能超过 100 MB。'));
         return;
       }
       if (!isImage && !isVideo && file.size > MAX_DOC_BYTES) {
-        setErrorMsg('单个文档体积不能超过 10 MB。');
+        setErrorMsg(translateLingGoUi('drawer.errDocLimit', '单个文档体积不能超过 10 MB。'));
         return;
       }
     }
@@ -1657,7 +1702,12 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
           message?: string;
         };
         if (!res.ok || !json.ok || !json.url) {
-          setErrorMsg(json.message || `${uploadLabel}上传失败`);
+          setErrorMsg(
+            json.message ||
+              translateLingGoUi('drawer.errUploadFailed', '{label}上传失败', {
+                label: uploadLabel,
+              })
+          );
           return;
         }
         setAttachments((prev) => [
@@ -1681,13 +1731,21 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
           message?: string;
         };
         if (!res.ok || !json.ok || !json.attachment) {
-          setErrorMsg(json.message || '文档解析失败');
+          setErrorMsg(json.message || translateLingGoUi('drawer.errParseFailed', '文档解析失败'));
           return;
         }
         setAttachments((prev) => [...prev, json.attachment!]);
       }
     } catch {
-      setErrorMsg(`${uploadLabel}${isFont || isImage || isVideo ? '上传' : '解析'}失败，请检查网络连接。`);
+      const actionLabel = isFont || isImage || isVideo
+        ? translateLingGoUi('drawer.actionUpload', '上传')
+        : translateLingGoUi('drawer.actionParse', '解析');
+      setErrorMsg(
+        translateLingGoUi('drawer.errUploadNet', '{label}{action}失败，请检查网络连接。', {
+          label: uploadLabel,
+          action: actionLabel,
+        })
+      );
     } finally {
       setUploadingImage(false);
     }
@@ -2048,7 +2106,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             level: 'warn',
             endpoint: `${baseApi}/conversations/${convId}/stream`,
             errorCode: 'CLIENT_STREAM_RECONNECTED',
-            message: `前端重连流中断（${rawErrMsg}），已自动重连恢复`,
+            message: translateLingGoUi('drawer.errReconnectRecovered', '前端重连流中断（{err}），已自动重连恢复', { err: rawErrMsg }),
             stack: err instanceof Error ? err.stack : null,
             context: { conversationId: convId, phase: 'attachToActiveRun', recovered: true },
           });
@@ -2059,11 +2117,15 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             level: 'error',
             endpoint: `${baseApi}/conversations/${convId}/stream`,
             errorCode: 'CLIENT_STREAM_NETWORK_ERROR',
-            message: `重新连接后台任务失败：${rawErrMsg}`,
+            message: translateLingGoUi('drawer.errReconnectFailed', '重新连接后台任务失败：{err}', { err: rawErrMsg }),
             stack: err instanceof Error ? err.stack : null,
             context: { conversationId: convId, phase: 'attachToActiveRun', recovered: false },
           });
-          setErrorMsg(err instanceof Error ? err.message : '重新连接后台任务失败');
+          setErrorMsg(
+            err instanceof Error
+              ? err.message
+              : translateLingGoUi('drawer.errReconnectFailedShort', '重新连接后台任务失败')
+          );
         }
       }
     } finally {
@@ -2133,7 +2195,9 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
 
         if (!res.ok) {
           const errText = await res.text().catch(() => '');
-          let errMessage = `请求失败（HTTP ${res.status}）`;
+          let errMessage = translateLingGoUi('drawer.errHttp', '请求失败（HTTP {status}）', {
+            status: res.status,
+          });
           try {
             const parsedErr = JSON.parse(errText) as { message?: string };
             if (parsedErr.message) errMessage = parsedErr.message;
@@ -2166,10 +2230,10 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             level: 'error',
             endpoint: `${baseApi}/chat`,
             errorCode: 'CLIENT_EMPTY_STREAM_BODY',
-            message: '服务端未返回流式响应体',
+            message: translateLingGoUi('drawer.errEmptyStream', '服务端未返回流式响应体'),
             context: { conversationId: activeConvId, phase: 'chat_no_body' },
           });
-          setErrorMsg('服务端未返回流式响应体');
+          setErrorMsg(translateLingGoUi('drawer.errEmptyStream', '服务端未返回流式响应体'));
           return;
         }
 
@@ -2204,8 +2268,8 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                 conversationId: resolvedConvId ?? activeConvId ?? 0,
                 role: 'assistant',
                 content: partialText.trim()
-                  ? `${partialText}\n\n（已停止生成）`
-                  : '（已停止生成）',
+                  ? `${partialText}\n\n${translateLingGoUi('drawer.stoppedSuffix', '（已停止生成）')}`
+                  : translateLingGoUi('drawer.stoppedSuffix', '（已停止生成）'),
                 callId: null,
                 toolEvents: partialTools,
                 attachments: [],
@@ -2233,7 +2297,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                 level: 'warn',
                 endpoint: `${baseApi}/chat`,
                 errorCode: 'CLIENT_STREAM_RECONNECTED',
-                message: `前端流式连接中断（${rawErrMsg}），已自动重连恢复`,
+                message: translateLingGoUi('drawer.errStreamRecovered', '前端流式连接中断（{err}），已自动重连恢复', { err: rawErrMsg }),
                 stack: err instanceof Error ? err.stack : null,
                 context: {
                   conversationId: rec.convId,
@@ -2265,7 +2329,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             level: 'error',
             endpoint: `${baseApi}/chat`,
             errorCode: 'CLIENT_NETWORK_ERROR',
-            message: `前端对话请求/流式读取中断：${rawErrMsg}`,
+            message: translateLingGoUi('drawer.errStreamInterrupted', '前端对话请求/流式读取中断：{err}', { err: rawErrMsg }),
             stack: err instanceof Error ? err.stack : null,
             context: {
               conversationId: resolvedConvId,
@@ -2274,7 +2338,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
               recovered: false,
             },
           });
-          setErrorMsg(err instanceof Error ? err.message : '发送失败，请重试');
+          setErrorMsg(err instanceof Error ? err.message : translateLingGoUi('drawer.errSendFailed', '发送失败，请重试'));
         }
       } finally {
         abortRef.current = null;
@@ -2338,7 +2402,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
         restored?: { content: string; attachments: AgentAttachment[] };
       };
       if (!res.ok || !json.ok) {
-        setErrorMsg(json.message || '撤回消息失败');
+        setErrorMsg(json.message || translateLingGoUi('drawer.errRetractFailed', '撤回消息失败'));
         return;
       }
       if (Array.isArray(json.messages)) {
@@ -2350,7 +2414,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
         textareaRef.current?.focus();
       });
     } catch {
-      setErrorMsg('网络请求失败，无法撤回该条消息。');
+      setErrorMsg(translateLingGoUi('drawer.errRetractNet', '网络请求失败，无法撤回该条消息。'));
     } finally {
       setRewindingMessageId(null);
     }
@@ -2389,13 +2453,13 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
       }
 
       if (!res.ok || !json.ok) {
-        setErrorMsg(json.message || '处理确认操作失败');
+        setErrorMsg(json.message || translateLingGoUi('drawer.errConfirmFailed', '处理确认操作失败'));
         return;
       }
 
       onConfirmSideEffectRef.current?.(json);
     } catch {
-      setErrorMsg('网络请求失败，未能提交确认操作。');
+      setErrorMsg(translateLingGoUi('drawer.errConfirmNet', '网络请求失败，未能提交确认操作。'));
     } finally {
       setConfirmingActionId(null);
     }
@@ -2449,8 +2513,16 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
           <button
             type="button"
             onClick={() => updateDrawerOpened(true)}
-            aria-label={hasRunningTask ? `打开 ${brandTitle}（后台任务执行中）` : `打开 ${brandTitle}`}
-            title={hasRunningTask ? '后台任务执行中，点击查看' : `打开${wakeLabel}`}
+            aria-label={
+              hasRunningTask
+                ? t('drawer.openRunning', '打开 {brand}（后台任务执行中）', { brand: resolvedBrandTitle })
+                : t('drawer.open', '打开 {brand}', { brand: resolvedBrandTitle })
+            }
+            title={
+              hasRunningTask
+                ? t('drawer.openRunningTitle', '后台任务执行中，点击查看')
+                : t('drawer.openTitle', '打开{wake}', { wake: resolvedWakeLabel })
+            }
             className={theme.wakeTabClass}
           >
             <LingGoMark
@@ -2458,7 +2530,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
               className={`h-5 w-5 shrink-0 ${hasRunningTask ? 'bbg-linggo-breathe' : ''}`}
             />
             <span className="text-xs font-bold tracking-wider [writing-mode:vertical-rl]">
-              {wakeLabel}
+              {resolvedWakeLabel}
             </span>
           </button>
         );
@@ -2475,9 +2547,9 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             <ActionIcon
               size="sm"
               variant="subtle"
-              title={showLeftSidebar ? '收起对话列表' : '展开对话列表'}
+              title={showLeftSidebar ? t('drawer.collapseSidebar', '收起对话列表') : t('drawer.expandSidebar', '展开对话列表')}
               onClick={toggleSidebarOpen}
-              aria-label={showLeftSidebar ? '收起对话列表' : '展开对话列表'}
+              aria-label={showLeftSidebar ? t('drawer.collapseSidebar', '收起对话列表') : t('drawer.expandSidebar', '展开对话列表')}
             >
               {showLeftSidebar ? (
                 <PanelLeftClose className="h-4 w-4" />
@@ -2492,11 +2564,14 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold leading-tight tracking-tight text-neutral-950 dark:text-[#ececea]">
-                  {brandTitle}
+                  {resolvedBrandTitle}
                 </span>
               </div>
               <div className="truncate text-[11px] text-neutral-500 dark:text-[#9b9b98]">
-                {headerSubtitle ?? (scopeName ? `${scopeName} · 智能助手` : '智能对话助手')}
+                {headerSubtitle ??
+                  (scopeName
+                    ? t('drawer.subtitleScoped', '{scope} · 智能助手', { scope: scopeName })
+                    : t('drawer.subtitleDefault', '智能对话助手'))}
               </div>
             </div>
           </div>
@@ -2505,8 +2580,8 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label={`拖动调整 ${brandTitle} 宽度（双击恢复默认）`}
-          title="拖动调整宽度（双击恢复默认）"
+          aria-label={t('drawer.resizeAria', '拖动调整 {brand} 宽度（双击恢复默认）', { brand: resolvedBrandTitle })}
+          title={t('drawer.resizeTitle', '拖动调整宽度（双击恢复默认）')}
           onMouseDown={handleDrawerResizeStart}
           onDoubleClick={handleResetDrawerWidth}
           className="group absolute bottom-0 left-0 top-0 z-50 w-3 -translate-x-1/2 cursor-col-resize select-none"
@@ -2522,7 +2597,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
 
         {showLeftSidebar && (
           <div
-            aria-label="对话历史"
+            aria-label={t('drawer.sidebarAria', '对话历史')}
             className="flex w-[212px] shrink-0 flex-col border-r border-neutral-200 bg-[#f7f6f2] dark:border-[#2a2a28] dark:bg-[#111110]"
           >
             <div className="p-2.5 pb-2">
@@ -2536,7 +2611,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                   onClick={() => void handleCreateConversation()}
                   disabled={!dbConfigured}
                 >
-                  新建对话
+                  {t('drawer.newChat', '新建对话')}
                 </Button>
                 <LingGoDotPerimeterOverlay radius={6} hoverOnly disabled={!dbConfigured} />
               </div>
@@ -2547,7 +2622,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                     type="text"
                     value={sidebarSearch}
                     onChange={(e) => setSidebarSearch(e.target.value)}
-                    placeholder="搜索对话…"
+                    placeholder={t('drawer.searchChats', '搜索对话…')}
                     className="w-full rounded-md border border-neutral-200/90 bg-white/90 py-1 pl-6 pr-2 text-[11px] text-neutral-800 outline-none transition placeholder:text-neutral-400 focus:border-neutral-400 dark:border-[#2e2e2b] dark:bg-[#1e1e1c] dark:text-neutral-100 dark:focus:border-neutral-500"
                   />
                 </div>
@@ -2555,7 +2630,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             </div>
 
             <div className="flex items-center justify-between px-2.5 pb-1 text-[10px] font-medium text-neutral-400 dark:text-neutral-500">
-              <span>历史对话</span>
+              <span>{t('drawer.historyHeading', '历史对话')}</span>
               {conversations.length > 0 && (
                 <span className="font-mono tabular-nums opacity-80">
                   [{String(conversations.length).padStart(2, '0')}]
@@ -2572,7 +2647,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                 )
               ) : filteredConversations.length === 0 ? (
                 <div className="px-2 py-6 text-center text-[11px] text-neutral-400 dark:text-neutral-500">
-                  {sidebarSearch.trim() ? '无匹配对话' : '暂无历史对话'}
+                  {sidebarSearch.trim() ? t('drawer.noMatchingChats', '无匹配对话') : t('drawer.noChats', '暂无历史对话')}
                 </div>
               ) : (
                 filteredConversations.map((c) => {
@@ -2602,12 +2677,12 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                       {isConvRunning ? (
                         <span
                           className="bbg-tj-led is-on is-blink"
-                          title="后台运行中"
+                          title={t('drawer.bgRunning', '后台运行中')}
                         />
                       ) : c.hasPendingAction ? (
                         <span
                           className="bbg-tj-led is-off"
-                          title="待确认操作"
+                          title={t('drawer.pendingBadge', '待确认操作')}
                         />
                       ) : isActive ? (
                         <span
@@ -2626,8 +2701,8 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                       {!isConvRunning && (
                         <button
                           type="button"
-                          aria-label={`删除对话 ${c.title}`}
-                          title="删除对话"
+                          aria-label={t('drawer.deleteChatAria', '删除对话 {title}', { title: c.title })}
+                          title={t('drawer.deleteChat', '删除对话')}
                           onClick={(e) => {
                             e.stopPropagation();
                             void handleDeleteConversation(c.id);
@@ -2651,7 +2726,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
               >
                 <LingGoDotPerimeterOverlay radius={8} hoverOnly />
                 <Settings className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">设置 · 模型与费用</span>
+                <span className="truncate">{t('drawer.settingsSidebar', '设置 · 模型与费用')}</span>
               </button>
             </div>
           </div>
@@ -2669,15 +2744,15 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                   onClick={() => void handleCreateConversation()}
                   disabled={!dbConfigured}
                 >
-                  新建对话
+                  {t('drawer.newChat', '新建对话')}
                 </Button>
                 <LingGoDotPerimeterOverlay radius={6} hoverOnly disabled={!dbConfigured} />
               </span>
-              <ActionIcon title="设置（模型 · 费用 · 记录）"
+              <ActionIcon title={t('drawer.settingsTitle', '设置（模型 · 费用 · 记录）')}
                   size="sm"
                   variant="subtle"
                   onClick={() => openSettingsModal(isConfigured ? 'billing' : 'model')}
-                  aria-label="设置"
+                  aria-label={t('drawer.settingsAria', '设置')}
                 >
                   <Settings className="h-3.5 w-3.5" />
                 </ActionIcon>
@@ -2692,10 +2767,10 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             >
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold">
-                  尚未完成 AI 平台配置，暂不可发送消息
+                  {t('drawer.unconfiguredTitle', '尚未完成 AI 平台配置，暂不可发送消息')}
                 </div>
                 <div className="text-xs">
-                  缺失项：{configStatus.missing.join('、')}。可直接点击下方按钮配置并保存到数据库。
+                  {t('drawer.unconfiguredMissing', '缺失项：{items}。可直接点击下方按钮配置并保存到数据库。', { items: configStatus.missing.join('、') })}
                 </div>
                 <Button
                   size="compact-xs"
@@ -2703,7 +2778,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                   leftSection={<Settings className="h-3 w-3" />}
                   onClick={() => openSettingsModal('model')}
                 >
-                  立即配置模型
+                  {t('drawer.configureNow', '立即配置模型')}
                 </Button>
               </div>
             </Alert>
@@ -2737,7 +2812,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                     <LingGoDotPerimeterOverlay radius={16} barSelector="[data-dot-bar]" />
                     <div data-dot-bar className="relative z-[1] flex h-10 items-center justify-between px-4">
                       <span className="font-mono text-[11px] font-light tracking-[0.08em] text-neutral-500 dark:text-[#9b9b98]">
-                        {welcomeCard.codeLabel || 'NO.01 // AGENT'}
+                        {resolvedWelcomeCard.codeLabel || 'NO.01 // AGENT'}
                       </span>
                       <span className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-neutral-500 dark:text-[#9b9b98]">
                         {isConfigured ? 'ONLINE' : 'OFFLINE'}
@@ -2751,17 +2826,17 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                     <div className="bbg-tj-empty-slot relative z-[1] mx-3 mt-3.5 flex h-[92px] items-center justify-center rounded-[10px]">
                       <LingGoMark className={`h-10 w-10 opacity-75 ${theme.iconClass}`} />
                       <span className="absolute bottom-2 left-2.5 rounded bg-white/90 px-1.5 py-0.5 font-mono text-[10px] font-light uppercase tracking-[0.08em] text-neutral-600 dark:bg-[#161615] dark:text-[#9b9b98]">
-                        {welcomeCard.studioLabel || 'LINGGO STUDIO'}
+                        {resolvedWelcomeCard.studioLabel || 'LINGGO STUDIO'}
                       </span>
                     </div>
 
                     <div className="relative z-[1] p-4 pt-3">
                       <div className="text-[15px] font-semibold tracking-tight text-neutral-950 dark:text-[#ececea]">
-                        {welcomeCard.title}
+                        {resolvedWelcomeCard.title}
                       </div>
                       <div className="bbg-tj-ruler my-3" aria-hidden="true" />
                       <dl className="space-y-0.5 text-xs">
-                        {welcomeCard.items.map(([k, v]) => (
+                        {resolvedWelcomeCard.items.map(([k, v]) => (
                           <div
                             key={k}
                             className="flex items-baseline gap-2 border-b border-dashed border-neutral-200/80 py-1.5 last:border-b-0 dark:border-[#2a2a28]"
@@ -2779,9 +2854,9 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                     </div>
                   </div>
 
-                  {welcomeCard.quickPrompts.length > 0 && (
+                  {resolvedWelcomeCard.quickPrompts.length > 0 && (
                     <div className="grid gap-2.5 sm:grid-cols-2">
-                      {welcomeCard.quickPrompts.map((prompt) => (
+                      {resolvedWelcomeCard.quickPrompts.map((prompt) => (
                         <button
                           key={prompt}
                           type="button"
@@ -2915,7 +2990,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                     )}
                     <button
                       type="button"
-                      aria-label="移除附件"
+                      aria-label={t('drawer.removeAttachment', '移除附件')}
                       onClick={() =>
                         setAttachments((prev) => prev.filter((_, i) => i !== idx))
                       }
@@ -2946,11 +3021,12 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             {selectionPill && (
               <div className={theme.selectionPillClass}>
                 <span className="truncate">
-                  当前选中：<span className="font-semibold">{selectionPill.label}</span>
+                  {t('drawer.currentSelection', '当前选中：')}
+                  <span className="font-semibold">{selectionPill.label}</span>
                 </span>
                 <button
                   type="button"
-                  aria-label="取消关联当前选中"
+                  aria-label={t('drawer.clearSelection', '取消关联当前选中')}
                   onClick={selectionPill.onClear}
                   className="shrink-0 cursor-pointer rounded p-0.5 opacity-70 hover:opacity-100"
                 >
@@ -2965,8 +3041,11 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
               placeholder={
                 isConfigured
                   ? inputPlaceholder ||
-                    '输入指令（Enter 发送，Shift+Enter 换行，支持粘贴截图或上传 Excel / Word / PDF / Markdown）...'
-                  : '请先点击左下角「设置」填写 AI 参数'
+                    t(
+                      'drawer.inputPlaceholder',
+                      '输入指令（Enter 发送，Shift+Enter 换行，支持粘贴截图或上传 Excel / Word / PDF / Markdown）...'
+                    )
+                  : t('drawer.inputUnconfigured', '请先点击左下角「设置」填写 AI 参数')
               }
               value={inputValue}
               onChange={setInputValue}
@@ -2983,13 +3062,13 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
 
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <ActionIcon title="上传文件"
+                <ActionIcon title={t('drawer.uploadFile', '上传文件')}
                     size="md"
                     variant="default"
                     loading={uploadingImage}
                     disabled={!isConfigured || streaming}
                     onClick={() => fileInputRef.current?.click()}
-                    aria-label="上传文件"
+                    aria-label={t('drawer.uploadFile', '上传文件')}
                   >
                     <Plus className="h-4 w-4" />
                   </ActionIcon>
@@ -3006,7 +3085,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                     leftSection={<Square className="h-3.5 w-3.5" />}
                     onClick={() => void handleStopStreaming()}
                   >
-                    {stopping ? '正在停止' : '停止生成'}
+                    {stopping ? t('drawer.stopping', '正在停止') : t('drawer.stop', '停止生成')}
                   </Button>
                   {!stopping && (
                     <LingGoDotPerimeterOverlay radius={6} active tone="red" />
@@ -3021,7 +3100,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                     leftSection={<Send className="h-3.5 w-3.5" />}
                     onClick={() => void handleSend()}
                   >
-                    发送
+                    {t('drawer.send', '发送')}
                   </Button>
                 </span>
               )}
@@ -3043,7 +3122,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-neutral-300/90 bg-white px-2.5 py-1 text-[11.5px] font-medium text-neutral-900 shadow-[0_6px_20px_rgba(0,0,0,0.16)] transition hover:bg-neutral-50 dark:border-[#3a3a36] dark:bg-[#1f1f1d] dark:text-neutral-100 dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] dark:hover:bg-[#2a2a27]"
           >
             <Quote className="h-3 w-3" />
-            <span>引用提问</span>
+            <span>{t('drawer.quoteReply', '引用提问')}</span>
           </button>
         </div>
       )}
@@ -3051,7 +3130,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
       {renderMediaPreview ? (
         renderMediaPreview(previewMedia, () => setPreviewMedia(null))
       ) : (
-        <LgModal opened={Boolean(previewMedia)} onClose={() => setPreviewMedia(null)} maxWidth={960} zIndex={400} title={previewMedia?.filename || '媒体预览'}>
+        <LgModal opened={Boolean(previewMedia)} onClose={() => setPreviewMedia(null)} maxWidth={960} zIndex={400} title={previewMedia?.filename || t('drawer.mediaPreview', '媒体预览')}>
           {previewMedia &&
             (previewMedia.isVideo ? (
               <video src={previewMedia.url} controls className="max-h-[75vh] w-full rounded-lg" />
@@ -3069,7 +3148,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
       <LgModal opened={Boolean(previewDoc)} onClose={() => setPreviewDoc(null)} maxWidth={960} zIndex={400} title={
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold">
-              {previewDoc?.filename || '文档内容预览'}
+              {previewDoc?.filename || t('drawer.docPreview', '文档内容预览')}
             </span>
             {previewDoc?.summary && (
               <Badge size="xs" color="yellow" variant="light">
@@ -3078,7 +3157,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             )}
             {previewDoc?.truncated && (
               <Badge size="xs" color="orange" variant="light">
-                已截断
+                {t('drawer.truncatedBadge', '已截断')}
               </Badge>
             )}
           </div>
@@ -3086,7 +3165,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
       >
         {previewDoc && (
           <pre className="bbg-thin-scroll max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#ece6d8] bg-[#fcfbf7] p-3 font-mono text-xs leading-relaxed text-neutral-800 dark:border-[#2e323d] dark:bg-[#141519] dark:text-neutral-200">
-            {previewDoc.extractedText || '（无提取文本）'}
+            {previewDoc.extractedText || t('drawer.noExtractedText', '（无提取文本）')}
           </pre>
         )}
       </LgModal>

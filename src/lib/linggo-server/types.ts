@@ -343,7 +343,7 @@ export interface LingGoStoreScope {
 
 export interface LingGoProductionStore {
   isAvailable(): Promise<boolean> | boolean;
-  recoverInterruptedOnStartup?(): Promise<{
+  recoverInterruptedOnStartup?(options?: { staleAfterMs?: number }): Promise<{
     interruptedRuns: number;
     interruptedExecutions: number;
     interruptedActions: number;

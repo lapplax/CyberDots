@@ -4,27 +4,39 @@ import React, { useState } from 'react';
 import { LgBadge as Badge, LgButton as Button, LgCollapse as Collapse } from './LingGoPrimitives';
 import { ChevronDown, ChevronUp, ShieldAlert } from 'lucide-react';
 import LingGoDotPerimeterOverlay from './LingGoDotPerimeterOverlay';
+import { useLingGoUiT } from './i18n-bridge';
 import type {
   AgentPendingActionView,
   LingGoPendingActionDescription,
 } from './types';
 
-const ACTION_STATUS_BADGE: Record<
+const ACTION_STATUS_META: Record<
   AgentPendingActionView['status'],
-  { label: string; color: string }
+  { key: string; fallback: string; color: string }
 > = {
-  pending: { label: '等待确认', color: 'orange' },
-  executing: { label: '执行中…', color: 'yellow' },
-  confirmed: { label: '已确认执行', color: 'teal' },
-  cancelled: { label: '已取消', color: 'gray' },
-  expired: { label: '已过期', color: 'red' },
-  failed: { label: '执行失败', color: 'red' },
+  pending: { key: 'action.status.pending', fallback: '等待确认', color: 'orange' },
+  executing: { key: 'action.status.executing', fallback: '执行中…', color: 'yellow' },
+  confirmed: { key: 'action.status.confirmed', fallback: '已确认执行', color: 'teal' },
+  cancelled: { key: 'action.status.cancelled', fallback: '已取消', color: 'gray' },
+  expired: { key: 'action.status.expired', fallback: '已过期', color: 'red' },
+  failed: { key: 'action.status.failed', fallback: '执行失败', color: 'red' },
+  interrupted: { key: 'action.status.interrupted', fallback: '状态待核对', color: 'red' },
 };
 
-function formatTime(iso: string): string {
+function formatTime(iso: string, locale: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('zh-CN', {
+  const tag =
+    locale === 'zh_HK'
+      ? 'zh-Hant-HK'
+      : locale === 'en_US'
+        ? 'en-US'
+        : locale === 'ja_JP'
+          ? 'ja-JP'
+          : locale === 'ko_KR'
+            ? 'ko-KR'
+            : 'zh-CN';
+  return d.toLocaleTimeString(tag, {
     hour12: false,
     hour: '2-digit',
     minute: '2-digit',
@@ -32,13 +44,14 @@ function formatTime(iso: string): string {
 }
 
 function defaultDescribePendingAction(
-  action: AgentPendingActionView
+  action: AgentPendingActionView,
+  t: (key: string, fallback: string) => string
 ): LingGoPendingActionDescription {
   const args = action.args || {};
   return {
     title: action.toolTitle || action.toolName,
-    summary: '请核对下方操作内容，确认后将执行该操作。',
-    confirmLabel: '确认执行',
+    summary: t('action.defaultSummary', '请核对下方操作内容，确认后将执行该操作。'),
+    confirmLabel: t('action.defaultConfirm', '确认执行'),
     details: Object.entries(args).map(([k, v]) => ({
       label: k,
       value: typeof v === 'string' ? v : JSON.stringify(v),
@@ -59,12 +72,14 @@ export default function LingGoPendingActionCard({
   describePendingAction?: (action: AgentPendingActionView) => LingGoPendingActionDescription | null;
   renderPendingActionPreview?: (action: AgentPendingActionView) => React.ReactNode;
 }) {
+  const { locale, t } = useLingGoUiT();
   const [showRawArgs, setShowRawArgs] = useState(false);
-  const statusInfo = ACTION_STATUS_BADGE[action.status];
+  const statusMeta = ACTION_STATUS_META[action.status];
+  const statusLabel = t(statusMeta.key, statusMeta.fallback);
   const isBusy = submittingId === action.id || action.status === 'executing';
   const canAct = action.status === 'pending' && submittingId !== action.id;
   const human =
-    describePendingAction?.(action) ?? defaultDescribePendingAction(action);
+    describePendingAction?.(action) ?? defaultDescribePendingAction(action, t);
   const customPreview = renderPendingActionPreview?.(action);
 
   return (
@@ -77,8 +92,8 @@ export default function LingGoPendingActionCard({
             {human.title}
           </span>
         </div>
-        <Badge size="xs" color={statusInfo.color} variant="light">
-          {statusInfo.label}
+        <Badge size="xs" color={statusMeta.color} variant="light">
+          {statusLabel}
         </Badge>
       </div>
 
@@ -139,7 +154,7 @@ export default function LingGoPendingActionCard({
               disabled={!canAct}
               onClick={() => onDecision(action.id, 'cancel')}
             >
-              取消
+              {t('action.cancel', '取消')}
             </Button>
           </div>
         ) : (
@@ -147,13 +162,15 @@ export default function LingGoPendingActionCard({
         )}
 
         <div className="flex items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
-          {action.status === 'pending' && <span>{formatTime(action.expiresAt)} 前有效</span>}
+          {action.status === 'pending' && (
+            <span>{t('action.expiresBefore', '{time} 前有效', { time: formatTime(action.expiresAt, locale) })}</span>
+          )}
           <button
             type="button"
             onClick={() => setShowRawArgs((prev) => !prev)}
             className="inline-flex cursor-pointer items-center gap-0.5 hover:text-neutral-700 dark:hover:text-neutral-200"
           >
-            详情
+            {t('action.details', '详情')}
             {showRawArgs ? (
               <ChevronUp className="h-3 w-3" />
             ) : (
@@ -167,11 +184,11 @@ export default function LingGoPendingActionCard({
         <div className="mt-2 space-y-1 border-t border-amber-200/70 pt-2 dark:border-[#4b3818]">
           {action.preview?.summary && (
             <div className="text-[11px] text-neutral-600 dark:text-neutral-300">
-              原操作：{action.preview.summary}
+              {t('action.originOp', '原操作：{summary}', { summary: action.preview.summary })}
             </div>
           )}
           <div className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-            工具：{action.toolName}
+            {t('action.toolName', '工具：{name}', { name: action.toolName })}
           </div>
           <pre className="bbg-thin-scroll max-h-36 overflow-auto rounded-lg border border-amber-200/80 bg-white/90 p-2 font-mono text-[11px] text-neutral-800 dark:border-[#4b3818] dark:bg-[#191714] dark:text-neutral-200">
             {JSON.stringify(action.args, null, 2)}

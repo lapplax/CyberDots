@@ -448,6 +448,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 .bbg-theme-track {
   background-color: #f3f3f0;
   border: 1px solid #e5e5e2;
+  border-radius: 8px;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-track {
   background-color: #1c1c1a;
@@ -460,7 +461,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   bottom: 4px;
   left: 4px;
   width: calc(50% - 6px);
-  border-radius: 9999px;
+  border-radius: 6px;
   background-color: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   transform: translateX(0);
@@ -472,38 +473,39 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   transform: translateX(calc(100% + 4px));
 }
 
-/* 顶栏通用胶囊滑块主题开关 */
+/* 顶栏紧凑圆角主题滑块开关 */
 .bbg-theme-switch {
-  background-color: #ededeb;
-  border: 1px solid #dfdfd9;
+  background-color: var(--bbg-surface-subtle, #f3f3f0);
+  border: 1px solid var(--bbg-border, rgba(23, 23, 22, 0.14));
+  outline-offset: 2px;
 }
 .bbg-theme-switch:hover {
-  border-color: #cfcfc8;
+  border-color: var(--bbg-border-strong, rgba(23, 23, 22, 0.28));
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-switch {
-  background-color: #222220;
-  border-color: #343430;
+  background-color: #1c1c1a;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-switch:hover {
-  border-color: #464640;
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .bbg-theme-switch-thumb {
   position: absolute;
-  top: 3px;
-  left: 4px;
+  top: 2px;
+  left: 2px;
   width: 24px;
   height: 24px;
-  border-radius: 9999px;
+  border-radius: 5px;
   background-color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
   transform: translateX(0);
   pointer-events: none;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb {
-  background-color: #3a3a36;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  transform: translateX(24px);
+  background-color: #2e2e2b;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: translateX(26px);
 }
 
 /* 应用中心卡片主入口按钮：克制浅灰底/深炭底，避免亮色模式下整排纯黑条过重 */

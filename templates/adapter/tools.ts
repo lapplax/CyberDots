@@ -116,8 +116,12 @@ export function findLingGoTool(name: string): LingGoDemoTool | undefined {
   return LINGGO_TOOLS.find((t) => t.name === name);
 }
 
+export function formatPageContextMessage(pageContext?: Record<string, unknown>): string {
+  return pageContext ? `当前页面上下文：${JSON.stringify(pageContext)}` : '';
+}
+
 export function buildSystemPrompt(pageContext?: Record<string, unknown>): string {
-  const ctxText = pageContext ? `\n当前页面上下文：${JSON.stringify(pageContext)}` : '';
+  const ctxText = pageContext ? `\n${formatPageContextMessage(pageContext)}` : '';
   return [
     '你是 LingGo（灵构），内嵌在当前工作台中的智能助手。',
     '请使用简洁清晰的中文回答，优先调用已注册的工具获取准确信息，不要编造数据。',

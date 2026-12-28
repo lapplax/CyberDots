@@ -19,6 +19,7 @@ export type AgentToolExecutionStatus =
 
 export interface AgentToolEvent {
   callId: string;
+  operationId?: string;
   toolName: string;
   title: string;
   status: AgentToolExecutionStatus;
@@ -37,7 +38,8 @@ export type AgentPendingActionStatus =
   | 'confirmed'
   | 'cancelled'
   | 'expired'
-  | 'failed';
+  | 'failed'
+  | 'interrupted';
 
 export interface AgentPendingActionPreviewItem<TDiffLine = LingGoDiffLine> {
   label: string;
@@ -55,6 +57,7 @@ export interface AgentPendingActionView<TDiffLine = LingGoDiffLine> {
   conversationId: number;
   messageId: number;
   callId: string;
+  operationId?: string;
   toolName: string;
   toolTitle: string;
   args: Record<string, unknown>;
@@ -63,6 +66,7 @@ export interface AgentPendingActionView<TDiffLine = LingGoDiffLine> {
   errorMessage?: string | null;
   writtenToDraft?: boolean;
   preview?: AgentPendingActionPreview<TDiffLine>;
+  meta?: Record<string, unknown>;
   expiresAt: string;
   createdAt: string;
   updatedAt: string;
@@ -80,11 +84,13 @@ export interface AgentMessageView<TDiffLine = LingGoDiffLine> {
   role: 'user' | 'assistant' | 'tool';
   content: string;
   callId: string | null;
+  functionCalls?: StoredFunctionCall[];
   toolEvents: AgentToolEvent[];
   attachments: AgentAttachment[];
   pendingActions: AgentPendingActionView<TDiffLine>[];
   thinking?: string;
   runStats?: AgentRunStats;
+  meta?: Record<string, unknown>;
   createdAt: string;
 }
 
@@ -167,6 +173,7 @@ export type AgentStreamEvent<
       conversationId: number;
       title: string;
       userMessageId: number;
+      runId?: string;
     }
   | {
       type: 'cancelled_pending';
@@ -204,6 +211,12 @@ export type AgentStreamEvent<
       testInteractions: boolean;
     }
   | {
+      type: 'custom';
+      event: string;
+      payload: unknown;
+      seq?: number;
+    }
+  | {
       type: 'done';
       assistantMessage: AgentMessageView<TDiffLine>;
       messages?: AgentMessageView<TDiffLine>[];
@@ -216,3 +229,10 @@ export type AgentStreamEvent<
       message: string;
       code?: string;
     };
+
+export type SequencedAgentStreamEvent<
+  TDraftSummary = object,
+  TDiffLine = LingGoDiffLine,
+> = AgentStreamEvent<TDraftSummary, TDiffLine> & {
+  seq?: number;
+};

@@ -4,6 +4,7 @@ import { Calendar, X } from 'lucide-react';
 import { DateCalendar } from './DateCalendar';
 import { formatLocalDateTime, getTodayEndString, getTodayStartString, parseDateTimeString } from './datePresets';
 import { TimezoneTip, type TimezoneEntry } from './TimezoneTip';
+import { useControlsT } from './i18n-bridge';
 
 export interface DatePickerProps {
   label?: string;
@@ -36,6 +37,7 @@ export function DatePicker({
   zones = [],
   sourceTimezone,
 }: DatePickerProps) {
+  const { t } = useControlsT();
   const [opened, setOpened] = useState(false);
   const [draft, setDraft] = useState<string>(value ?? '');
   const parsed = useMemo(() => parseDateTimeString(draft || value), [draft, value]);
@@ -88,9 +90,9 @@ export function DatePicker({
   };
 
   const presets = [
-    { label: '今日开始', value: getTodayStartString },
-    { label: '今日结束', value: getTodayEndString },
-    { label: '此刻', value: () => formatLocalDateTime(new Date()) },
+    { key: 'todayStart', label: t('datePicker.todayStart', '今日开始'), value: getTodayStartString },
+    { key: 'todayEnd', label: t('datePicker.todayEnd', '今日结束'), value: getTodayEndString },
+    { key: 'now', label: t('datePicker.now', '此刻'), value: () => formatLocalDateTime(new Date()) },
   ];
 
   return (
@@ -124,7 +126,7 @@ export function DatePicker({
                 variant="subtle"
                 size="xs"
                 color="gray"
-                aria-label="清除时间"
+                aria-label={t('datePicker.clear', '清除时间')}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleClear();
@@ -157,7 +159,7 @@ export function DatePicker({
             <div className="flex items-center gap-1">
               {presets.map((preset) => (
                 <button
-                  key={preset.label}
+                  key={preset.key}
                   type="button"
                   onClick={() => {
                     const next = preset.value();
@@ -176,7 +178,7 @@ export function DatePicker({
             </div>
             {needConfirm && (
               <Button size="xs" onClick={handleConfirm}>
-                确定
+                {t('datePicker.confirm', '确定')}
               </Button>
             )}
           </div>

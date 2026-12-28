@@ -1,8 +1,60 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, Smartphone, X } from "lucide-react";
+
+interface LingGoI18nBridgeLike {
+  getLocale: () => string;
+  subscribe: (cb: () => void) => () => void;
+  translate: (ns: string, key: string, fallback: string) => string;
+}
+
+const I18N_BRIDGE_KEY = "__LINGGO_I18N__";
+const I18N_LOCALE_EVENT = "linggo:locale-change";
+
+function getI18nBridge(): LingGoI18nBridgeLike | null {
+  if (typeof globalThis === "undefined") return null;
+  const b = (globalThis as Record<string, unknown>)[I18N_BRIDGE_KEY];
+  if (
+    b &&
+    typeof b === "object" &&
+    typeof (b as LingGoI18nBridgeLike).getLocale === "function" &&
+    typeof (b as LingGoI18nBridgeLike).subscribe === "function" &&
+    typeof (b as LingGoI18nBridgeLike).translate === "function"
+  ) {
+    return b as LingGoI18nBridgeLike;
+  }
+  return null;
+}
+
+function subscribeI18nLocale(cb: () => void): () => void {
+  const bridge = getI18nBridge();
+  const unsub = bridge ? bridge.subscribe(cb) : undefined;
+  if (typeof window === "undefined") return unsub ?? (() => {});
+  const onEvt = () => cb();
+  window.addEventListener(I18N_LOCALE_EVENT, onEvt);
+  return () => {
+    window.removeEventListener(I18N_LOCALE_EVENT, onEvt);
+    unsub?.();
+  };
+}
+
+function useViewportT() {
+  const locale = useSyncExternalStore(
+    subscribeI18nLocale,
+    () => getI18nBridge()?.getLocale() ?? "zh_CN",
+    () => "zh_CN"
+  );
+  return useCallback(
+    (key: string, fallback: string) => {
+      void locale;
+      const bridge = getI18nBridge();
+      return bridge ? bridge.translate("viewport", key, fallback) : fallback;
+    },
+    [locale]
+  );
+}
 
 export interface LiveViewportPoint {
   x: number;
@@ -43,7 +95,7 @@ type StreamPhase = "connecting" | "live" | "fallback" | "manual";
  * - 支持点击画面精确拾取逻辑坐标并显示准星标记
  */
 export default function LiveViewportCard({
-  title = "实时画面预览",
+  title,
   streamUrl,
   snapshotUrl,
   logicalWidth = 1920,
@@ -56,13 +108,27 @@ export default function LiveViewportCard({
   captionRight,
   footer,
 }: LiveViewportCardProps) {
+  const t = useViewportT();
+  const resolvedTitle = title ?? t("title", "实时画面预览");
   const [liveOn, setLiveOn] = useState(true);
   const [phase, setPhase] = useState<StreamPhase>("connecting");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    if (typeof document !== "undefined") {
+      setPageHidden(document.visibilityState === "hidden");
+      const onVisibilityChange = () => {
+        setPageHidden(document.visibilityState === "hidden");
+      };
+      document.addEventListener("visibilitychange", onVisibilityChange);
+      return () => {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      };
+    }
+    return undefined;
   }, []);
 
   useEffect(() => {
@@ -117,8 +183,10 @@ export default function LiveViewportCard({
     });
   };
 
-  const showStream = liveOn && phase !== "fallback";
-  const activeSrc = showStream ? streamUrl : snapshotUrl;
+  const showStream = liveOn && !pageHidden && phase !== "fallback";
+  const showCardStream = showStream && !lightboxOpen;
+  const cardSrc = showCardStream ? streamUrl : snapshotUrl;
+  const lightboxSrc = showStream ? streamUrl : snapshotUrl;
 
   const badgeEl =
     phase === "live" ? (
@@ -129,17 +197,22 @@ export default function LiveViewportCard({
     ) : phase === "connecting" ? (
       <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-400/30 bg-neutral-500/10 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neutral-400" />
-        连接直播中
+        {t("status.connecting", "连接直播中")}
       </span>
     ) : phase === "fallback" ? (
       <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
-        已降级截图
+        {t("status.fallback", "已降级截图")}
       </span>
     ) : (
       <span className="inline-flex items-center rounded-full border border-neutral-400/30 bg-neutral-500/10 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-        截图模式
+        {t("status.static", "截图模式")}
       </span>
     );
+
+  const fallbackParts = t(
+    "fallback.notice",
+    "直播暂不可用，已自动切到最新静态截图。{caption}"
+  ).split("{caption}");
 
   return (
     <>
@@ -147,20 +220,20 @@ export default function LiveViewportCard({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-nowrap items-center gap-2">
             <Smartphone className="h-4 w-4 text-neutral-500" />
-            <span className="text-sm font-semibold">{title}</span>
+            <span className="text-sm font-semibold">{resolvedTitle}</span>
             {badgeEl}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <div
               role="radiogroup"
-              aria-label="画面模式"
+              aria-label={t("mode.ariaLabel", "画面模式")}
               className="inline-flex items-center rounded-lg border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-subtle,#f6f6f4)] p-0.5"
             >
               {(
                 [
-                  { label: "直播", value: "live" },
-                  { label: "静态", value: "static" },
+                  { label: t("mode.live", "直播"), value: "live" },
+                  { label: t("mode.static", "静态"), value: "static" },
                 ] as const
               ).map((opt) => {
                 const active = (liveOn ? "live" : "static") === opt.value;
@@ -185,8 +258,8 @@ export default function LiveViewportCard({
             {headerActions}
             <button
               type="button"
-              title="放大预览画面"
-              aria-label="放大预览画面"
+              title={t("zoom.title", "放大预览画面")}
+              aria-label={t("zoom.title", "放大预览画面")}
               onClick={() => setLightboxOpen(true)}
               className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-[var(--bbg-border-strong,#d4d4d1)] bg-[var(--bbg-surface,#ffffff)] text-[var(--bbg-text,#171716)] transition-colors hover:bg-[var(--bbg-surface-subtle,#f6f6f4)]"
             >
@@ -206,15 +279,15 @@ export default function LiveViewportCard({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            key={showStream ? `stream-${streamUrl}` : `snap-${snapshotUrl}`}
-            src={activeSrc}
-            alt={title}
+            key={showCardStream ? `stream-${streamUrl}` : `snap-${snapshotUrl}`}
+            src={cardSrc}
+            alt={resolvedTitle}
             onClick={handleImageClick}
             onLoad={() => {
-              if (showStream) setPhase("live");
+              if (showCardStream) setPhase("live");
             }}
             onError={() => {
-              if (showStream) setPhase("fallback");
+              if (showCardStream) setPhase("fallback");
             }}
             className="block h-full w-full object-cover"
             style={{ cursor: onPickCoord ? "crosshair" : "default" }}
@@ -240,7 +313,11 @@ export default function LiveViewportCard({
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-subtle,#f6f6f4)] px-3 py-2 text-xs text-[var(--bbg-text-muted,#73736e)]">
             <div className="min-w-0 flex-1">
               {phase === "fallback" ? (
-                <span>直播暂不可用，已自动切到最新静态截图。{captionLeft}</span>
+                <span>
+                  {fallbackParts[0]}
+                  {captionLeft}
+                  {fallbackParts[1] ?? ""}
+                </span>
               ) : (
                 captionLeft
               )}
@@ -267,13 +344,13 @@ export default function LiveViewportCard({
             <div className="relative z-10 w-full max-w-5xl overflow-hidden rounded-xl border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-elevated,#ffffff)] text-[var(--bbg-text,#171716)] shadow-[var(--bbg-shadow-lg)]">
               <div className="flex items-center justify-between gap-2 border-b border-[var(--bbg-border,#e5e5e2)] px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold">{title}</span>
+                  <span className="text-sm font-semibold">{resolvedTitle}</span>
                   {badgeEl}
                 </div>
                 <button
                   type="button"
                   onClick={() => setLightboxOpen(false)}
-                  aria-label="关闭大图预览"
+                  aria-label={t("lightbox.close", "关闭大图预览")}
                   className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--bbg-text-muted,#73736e)] transition-colors hover:bg-[var(--bbg-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--bbg-text,#171716)]"
                 >
                   <X className="h-4 w-4" />
@@ -283,8 +360,15 @@ export default function LiveViewportCard({
                 <div className="overflow-hidden rounded-lg border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-subtle,#f6f6f4)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={activeSrc}
-                    alt={title}
+                    key={showStream ? `lb-stream-${streamUrl}` : `lb-snap-${snapshotUrl}`}
+                    src={lightboxSrc}
+                    alt={resolvedTitle}
+                    onLoad={() => {
+                      if (showStream) setPhase("live");
+                    }}
+                    onError={() => {
+                      if (showStream) setPhase("fallback");
+                    }}
                     className="block max-h-[78vh] w-full object-contain"
                   />
                 </div>

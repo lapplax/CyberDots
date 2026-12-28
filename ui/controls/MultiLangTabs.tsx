@@ -1,5 +1,6 @@
 import { Tabs, type TabsProps } from '@mantine/core';
 import type { ReactNode } from 'react';
+import { translateControls, useControlsT } from './i18n-bridge';
 
 export interface LangItem {
   code: string;
@@ -21,9 +22,18 @@ export function validateMultiLangValues(
   langs: LangItem[] = DEFAULT_MULTI_LANG_LIST,
   fieldLabel?: string,
 ): string | null {
+  const isDefault = langs === DEFAULT_MULTI_LANG_LIST;
   for (const lang of langs) {
     if (!values[lang.code]?.trim()) {
-      return fieldLabel ? `${lang.label} - ${fieldLabel} 不能为空` : `${lang.label}内容不能为空`;
+      const resolvedLabel = isDefault ? translateControls(`multiLang.${lang.code}`, lang.label) : lang.label;
+      return fieldLabel
+        ? translateControls('multiLang.requiredWithField', '{lang} - {field} 不能为空', {
+            lang: resolvedLabel,
+            field: fieldLabel,
+          })
+        : translateControls('multiLang.required', '{lang}内容不能为空', {
+            lang: resolvedLabel,
+          });
     }
   }
   return null;
@@ -43,10 +53,16 @@ export function MultiLangTabs({
   renderField,
   ...rest
 }: MultiLangTabsProps) {
+  const { t } = useControlsT();
+  const resolvedLangs =
+    langs === DEFAULT_MULTI_LANG_LIST
+      ? langs.map((lang) => ({ ...lang, label: t(`multiLang.${lang.code}`, lang.label) }))
+      : langs;
+
   return (
-    <Tabs defaultValue={langs[0]?.code ?? 'CN'} variant="default" {...rest}>
+    <Tabs defaultValue={resolvedLangs[0]?.code ?? 'CN'} variant="default" {...rest}>
       <Tabs.List>
-        {langs.map((lang) => {
+        {resolvedLangs.map((lang) => {
           const filled = Boolean(value[lang.code]?.trim());
           return (
             <Tabs.Tab key={lang.code} value={lang.code}>
@@ -58,7 +74,7 @@ export function MultiLangTabs({
           );
         })}
       </Tabs.List>
-      {langs.map((lang) => (
+      {resolvedLangs.map((lang) => (
         <Tabs.Panel key={lang.code} value={lang.code} pt="xs">
           {renderField(lang, value[lang.code] ?? '', (nextVal) =>
             onChange({ ...value, [lang.code]: nextVal }),

@@ -565,7 +565,6 @@ export async function guardConversationStream<TExtras = Record<string, unknown>>
   const ctx = await resolveRequestContext(options.request, options.resolveContext);
   const requestId = ctx.requestId;
   await assertPermission(ctx, 'agent:use');
-  const store = await assertStoreAvailable(options.store);
 
   const url = new URL(options.request.url);
   const rawAfterSeq = url.searchParams.get('afterSeq');
@@ -583,7 +582,8 @@ export async function guardConversationStream<TExtras = Record<string, unknown>>
     return { response: resp, requestId };
   }
 
-  // 未命中内存运行态时再做轻量归属校验，区分 404 与 204
+  // 未命中内存运行态时再检查存储可用性并做轻量归属校验，区分 503 / 404 / 204
+  const store = await assertStoreAvailable(options.store);
   const scoped = store.forContext(ctx);
   const exists = scoped.conversationExists
     ? await scoped.conversationExists(options.conversationId)

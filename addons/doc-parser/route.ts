@@ -4,6 +4,7 @@ import { MAX_DOC_BYTES, parseDocumentBuffer } from '@/lib/linggo-adapter/addons/
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
 
 /**
  * 可选路由模板：文档上传解析接口。

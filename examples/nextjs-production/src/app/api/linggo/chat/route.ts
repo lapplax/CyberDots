@@ -12,6 +12,9 @@ import { mysqlLingGoStore } from '@/lib/linggo-adapter/mysql-store';
 import { getProductionTools } from '@/lib/linggo-adapter/tools';
 import { getPrismaClient } from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
+
 function sleepWithSignal(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     if (signal.aborted) {

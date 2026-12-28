@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getMonthMatrix, isSameDay } from './datePresets';
+import { useControlsT } from './i18n-bridge';
 
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
 
@@ -37,8 +38,11 @@ export function DateCalendar({
   disablePast,
   timeValue,
   onTimeChange,
-  timeLabel = '时间',
+  timeLabel,
 }: DateCalendarProps) {
+  const { t } = useControlsT();
+  const resolvedTimeLabel = timeLabel ?? t('calendar.timeLabel', '时间');
+  const weekdays = WEEKDAYS.map((w, i) => t(`weekday.${i}`, w));
   const days = getMonthMatrix(viewYear, viewMonth);
   const today = new Date();
   const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -69,26 +73,26 @@ export function DateCalendar({
           type="button"
           onClick={prevMonth}
           className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-[var(--bbg-text-secondary)] hover:bg-[var(--bbg-hover-surface)] hover:border-[var(--bbg-hover-border)]"
-          aria-label="上个月"
+          aria-label={t('calendar.prevMonth', '上个月')}
         >
           <ChevronLeft size={15} />
         </button>
         <span className="text-sm font-semibold text-[var(--bbg-text-primary)]">
-          {viewYear} 年 {pad2(viewMonth + 1)} 月
+          {t('calendar.yearMonth', '{year} 年 {month} 月', { year: viewYear, month: pad2(viewMonth + 1) })}
         </span>
         <button
           type="button"
           onClick={nextMonth}
           className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-[var(--bbg-text-secondary)] hover:bg-[var(--bbg-hover-surface)] hover:border-[var(--bbg-hover-border)]"
-          aria-label="下个月"
+          aria-label={t('calendar.nextMonth', '下个月')}
         >
           <ChevronRight size={15} />
         </button>
       </div>
 
       <div className="grid grid-cols-7 gap-0.5 text-center text-xs text-[var(--bbg-text-muted)]">
-        {WEEKDAYS.map((w) => (
-          <div key={w} className="py-1 font-medium">
+        {weekdays.map((w, idx) => (
+          <div key={idx} className="py-1 font-medium">
             {w}
           </div>
         ))}
@@ -138,13 +142,13 @@ export function DateCalendar({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-t border-[var(--bbg-border)] pt-2">
-        <span className="text-xs text-[var(--bbg-text-muted)]">{timeLabel}</span>
+        <span className="text-xs text-[var(--bbg-text-muted)]">{resolvedTimeLabel}</span>
         <div className="flex items-center gap-1 font-mono text-xs">
           <input
             type="number"
             min={0}
             max={23}
-            aria-label="时"
+            aria-label={t('calendar.hour', '时')}
             value={pad2(timeValue.getHours())}
             onChange={(e) => onTimeChange(clamp(Number(e.target.value), 0, 23), timeValue.getMinutes(), timeValue.getSeconds())}
             className="h-7 w-10 rounded-md border border-[var(--bbg-border)] bg-[var(--bbg-surface)] text-center text-xs text-[var(--bbg-text-primary)] focus:border-[var(--bbg-border-strong)] focus:outline-none"
@@ -154,7 +158,7 @@ export function DateCalendar({
             type="number"
             min={0}
             max={59}
-            aria-label="分"
+            aria-label={t('calendar.minute', '分')}
             value={pad2(timeValue.getMinutes())}
             onChange={(e) => onTimeChange(timeValue.getHours(), clamp(Number(e.target.value), 0, 59), timeValue.getSeconds())}
             className="h-7 w-10 rounded-md border border-[var(--bbg-border)] bg-[var(--bbg-surface)] text-center text-xs text-[var(--bbg-text-primary)] focus:border-[var(--bbg-border-strong)] focus:outline-none"
@@ -164,7 +168,7 @@ export function DateCalendar({
             type="number"
             min={0}
             max={59}
-            aria-label="秒"
+            aria-label={t('calendar.second', '秒')}
             value={pad2(timeValue.getSeconds())}
             onChange={(e) => onTimeChange(timeValue.getHours(), timeValue.getMinutes(), clamp(Number(e.target.value), 0, 59))}
             className="h-7 w-10 rounded-md border border-[var(--bbg-border)] bg-[var(--bbg-surface)] text-center text-xs text-[var(--bbg-text-primary)] focus:border-[var(--bbg-border-strong)] focus:outline-none"

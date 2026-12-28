@@ -2,13 +2,77 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type RefObject,
 } from 'react';
+
+interface LingGoI18nBridgeLike {
+  getLocale: () => string;
+  subscribe: (cb: () => void) => () => void;
+  translate: (ns: string, key: string, fallback: string) => string;
+}
+
+const I18N_BRIDGE_KEY = '__LINGGO_I18N__';
+const I18N_LOCALE_EVENT = 'linggo:locale-change';
+
+function getI18nBridge(): LingGoI18nBridgeLike | null {
+  if (typeof globalThis === 'undefined') return null;
+  const b = (globalThis as Record<string, unknown>)[I18N_BRIDGE_KEY];
+  if (
+    b &&
+    typeof b === 'object' &&
+    typeof (b as LingGoI18nBridgeLike).getLocale === 'function' &&
+    typeof (b as LingGoI18nBridgeLike).subscribe === 'function' &&
+    typeof (b as LingGoI18nBridgeLike).translate === 'function'
+  ) {
+    return b as LingGoI18nBridgeLike;
+  }
+  return null;
+}
+
+function subscribeI18nLocale(cb: () => void): () => void {
+  const bridge = getI18nBridge();
+  const unsub = bridge ? bridge.subscribe(cb) : undefined;
+  if (typeof window === 'undefined') return unsub ?? (() => {});
+  const onEvt = () => cb();
+  window.addEventListener(I18N_LOCALE_EVENT, onEvt);
+  return () => {
+    window.removeEventListener(I18N_LOCALE_EVENT, onEvt);
+    unsub?.();
+  };
+}
+
+function useUiT() {
+  const locale = useSyncExternalStore(
+    subscribeI18nLocale,
+    () => getI18nBridge()?.getLocale() ?? 'zh_CN',
+    () => 'zh_CN',
+  );
+  return useCallback(
+    (key: string, fallback: string) => {
+      void locale;
+      const bridge = getI18nBridge();
+      return bridge ? bridge.translate('ui', key, fallback) : fallback;
+    },
+    [locale],
+  );
+}
+
+function translateList(
+  t: (key: string, fallback: string) => string,
+  key: string,
+  fallback: string[]
+): string[] {
+  const raw = t(key, fallback.join('|'));
+  const parts = raw.split('|');
+  return parts.length === fallback.length ? parts : fallback;
+}
 import { usePathname } from 'next/navigation';
 import {
   DOT_TRANSITION_MS,
@@ -232,7 +296,9 @@ export function HexDotWaveCanvas({ className = '' }: { className?: string }) {
 /**
  * 右下角悬浮 24 格点阵同步胶囊（参考 mt.ai FloatingDotSyncPill）
  */
-export function FloatingDotSyncPill({ label = '正在加载页面…' }: { label?: string }) {
+export function FloatingDotSyncPill({ label }: { label?: string }) {
+  const t = useUiT();
+  const resolvedLabel = label ?? t('loading.page', '正在加载页面…');
   const CELLS = 24;
   const [step, setStep] = useState(4);
 
@@ -252,7 +318,7 @@ export function FloatingDotSyncPill({ label = '正在加载页面…' }: { label
       <div className="flex items-center justify-between gap-2 text-xs">
         <div className="flex min-w-0 items-center gap-2">
           <span aria-hidden="true" className="bbg-dot-led text-neutral-900 dark:text-[#f5f5f3]" />
-          <span className="truncate font-mono text-[11px] tracking-wide">{label}</span>
+          <span className="truncate font-mono text-[11px] tracking-wide">{resolvedLabel}</span>
         </div>
         <span className="shrink-0 font-mono text-[10px] tabular-nums text-neutral-400 dark:text-neutral-500">
           {String(step).padStart(2, '0')}/{CELLS}
@@ -405,6 +471,7 @@ interface SkeletonPresetConfig {
   tabs?: string[];
   kpis?: string[];
   columns?: string[];
+  badgeCols?: number[];
   formCards?: { title: string; fields: string[] }[];
 }
 
@@ -412,6 +479,7 @@ const PRESET_CONFIGS: Record<AdminSkeletonPreset, SkeletonPresetConfig> = {
   default: {
     variant: 'table',
     columns: ['名称', '类型', '状态', '更新时间', '操作'],
+    badgeCols: [1, 2],
   },
   hub: {
     variant: 'hub',
@@ -425,6 +493,7 @@ const PRESET_CONFIGS: Record<AdminSkeletonPreset, SkeletonPresetConfig> = {
       '配置活动奖品权重与原子库存、批量导入 CDKey 兑换码、脱敏核验中奖流水及审计导出实物收件表',
     tabs: ['奖池与权重库存', 'CDKey 码池导入', '中奖流水与收件表'],
     columns: ['奖池 (poolKey)', '奖品名称', '类型', '权重 / 占比', '库存', '状态', '操作'],
+    badgeCols: [2, 5],
   },
   prereg: {
     variant: 'table',
@@ -433,6 +502,7 @@ const PRESET_CONFIGS: Record<AdminSkeletonPreset, SkeletonPresetConfig> = {
     kpis: ['真实预约总数', '展示预约基数', '今日新增预约', '里程碑进度'],
     tabs: ['预约名单', '里程碑配置', '导出记录'],
     columns: ['ID', '玩家（脱敏）', '区号 / 地区', '渠道来源', '预约时间'],
+    badgeCols: [3],
   },
   logs: {
     variant: 'table',
@@ -440,6 +510,7 @@ const PRESET_CONFIGS: Record<AdminSkeletonPreset, SkeletonPresetConfig> = {
     subtitle: '追踪后台手动配置、AI 助手与 MCP 协作的所有变更轨迹与预览状态',
     tabs: ['后台手动', 'AI 助手', 'MCP 协作', '全部记录'],
     columns: ['时间', '来源', '操作人', '模块 / 动作', '变更摘要'],
+    badgeCols: [1],
   },
   mcp: {
     variant: 'table',
@@ -471,6 +542,7 @@ const PRESET_CONFIGS: Record<AdminSkeletonPreset, SkeletonPresetConfig> = {
     subtitle: '当前站点内容健康度、待发布草稿与最近运营变更总览',
     kpis: ['已配置模块', '待发布草稿', '最新动态', '游戏产品'],
     columns: ['模块', '当前状态', '最近更新', '操作'],
+    badgeCols: [1],
   },
   news: {
     variant: 'table',
@@ -478,24 +550,28 @@ const PRESET_CONFIGS: Record<AdminSkeletonPreset, SkeletonPresetConfig> = {
     subtitle: '管理官网新闻公告、多语言正文、封面图与发布状态',
     tabs: ['全部动态', '已发布', '草稿'],
     columns: ['标题', '分类', '语言', '发布日期', '状态', '操作'],
+    badgeCols: [4],
   },
   games: {
     variant: 'table',
     title: '游戏产品管理',
     subtitle: '维护游戏矩阵、宣传素材、平台下载链接与展示排序',
     columns: ['游戏名称', '标签 / 类型', '排序', '状态', '操作'],
+    badgeCols: [1, 3],
   },
   jobs: {
     variant: 'table',
     title: '加入我们 · 职位管理',
     subtitle: '管理招聘岗位分类、工作地点、岗位职责与投递配置',
     columns: ['职位名称', '所属类别', '工作地点', '状态', '操作'],
+    badgeCols: [3],
   },
   milestones: {
     variant: 'table',
     title: '发展历程 · 大事记',
     subtitle: '按时间轴维护公司里程碑事件与多语言描述',
     columns: ['年份 / 时间', '里程碑标题', '多语言状态', '操作'],
+    badgeCols: [2],
   },
   media: {
     variant: 'table',
@@ -570,9 +646,11 @@ function GridlinedDotWave({ className = 'h-28' }: { className?: string }) {
 
 function MultiColumnTableSkeleton({
   columns,
+  badgeCols,
   rows = 5,
 }: {
   columns: string[];
+  badgeCols?: number[];
   rows?: number;
 }) {
   const colCount = Math.max(3, Math.min(columns.length, 7));
@@ -615,7 +693,9 @@ function MultiColumnTableSkeleton({
             </span>
             {visibleCols.slice(1).map((col, colIdx) => {
               const isLast = colIdx === visibleCols.length - 2;
-              const isBadgeCol = col.includes('类型') || col.includes('状态') || col.includes('来源');
+              const isBadgeCol = badgeCols
+                ? badgeCols.includes(colIdx + 1)
+                : col.includes('类型') || col.includes('状态') || col.includes('来源');
               return (
                 <DotSkeletonBox
                   key={col}
@@ -646,7 +726,7 @@ function MultiColumnTableSkeleton({
  * 保留真实页面标题/标签/指标名/表头，仅动态数据位点阵扫光 + 网格线六边形扫波 + 右下角 24 格同步胶囊）
  */
 export function DotMatrixPageSkeleton({
-  label = '正在加载页面…',
+  label,
   showFloatingPill = true,
   compact = false,
   variant,
@@ -664,11 +744,46 @@ export function DotMatrixPageSkeleton({
   subtitle?: string;
   hubCardCount?: number;
 }) {
-  const cfg = PRESET_CONFIGS[preset] ?? PRESET_CONFIGS.default;
+  const t = useUiT();
+  const resolvedLabel = label ?? t('loading.page', '正在加载页面…');
+  const cfgKey: AdminSkeletonPreset = PRESET_CONFIGS[preset] ? preset : 'default';
+  const cfg = PRESET_CONFIGS[cfgKey];
   const resolvedVariant = variant ?? cfg.variant;
-  const resolvedTitle = title ?? cfg.title;
-  const resolvedSubtitle = subtitle ?? cfg.subtitle;
-  const columns = cfg.columns ?? PRESET_CONFIGS.default.columns!;
+  const resolvedTitle = title ?? (cfgKey === 'hub'
+    ? t('loading.appCenterTitle', cfg.title ?? '')
+    : cfg.title
+      ? t(`loading.preset.${cfgKey}.title`, cfg.title)
+      : undefined);
+  const resolvedSubtitle = subtitle ?? (cfgKey === 'hub'
+    ? t('loading.appCenterSubtitle', cfg.subtitle ?? '')
+    : cfg.subtitle
+      ? t(`loading.preset.${cfgKey}.subtitle`, cfg.subtitle)
+      : undefined);
+  const resolvedTabs = cfg.tabs
+    ? translateList(t, `loading.preset.${cfgKey}.tabs`, cfg.tabs)
+    : undefined;
+  const resolvedKpis = cfg.kpis
+    ? translateList(t, `loading.preset.${cfgKey}.kpis`, cfg.kpis)
+    : undefined;
+  const columns = cfg.columns
+    ? translateList(t, `loading.preset.${cfgKey}.columns`, cfg.columns)
+    : translateList(t, 'loading.preset.default.columns', PRESET_CONFIGS.default.columns!);
+  const badgeCols = cfg.columns ? cfg.badgeCols : PRESET_CONFIGS.default.badgeCols;
+  const resolvedFormCards = cfg.formCards
+    ? cfg.formCards.map((card, i) => ({
+        title: t(`loading.preset.${cfgKey}.card${i}.title`, card.title),
+        fields: translateList(t, `loading.preset.${cfgKey}.card${i}.fields`, card.fields),
+      }))
+    : [
+        {
+          title: t('loading.formBasicTitle', '基础配置'),
+          fields: translateList(t, 'loading.formBasicFields', ['标题', '副标题', '描述内容']),
+        },
+        {
+          title: t('loading.formExtraTitle', '扩展设置'),
+          fields: translateList(t, 'loading.formExtraFields', ['素材资源', '状态开关', '补充参数']),
+        },
+      ];
 
   if (resolvedVariant === 'hub') {
     const count = Math.max(1, Math.min(12, hubCardCount));
@@ -716,7 +831,7 @@ export function DotMatrixPageSkeleton({
           aria-busy="true"
           className="w-full"
         >
-          {showFloatingPill && <FloatingDotSyncPill label={label} />}
+          {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
           {hubCards}
         </div>
       );
@@ -729,7 +844,7 @@ export function DotMatrixPageSkeleton({
         aria-busy="true"
         className="flex min-h-screen w-full flex-col"
       >
-        {showFloatingPill && <FloatingDotSyncPill label={label} />}
+        {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
         <div className="border-b border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)]">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
             <div className="flex items-center gap-3">
@@ -737,14 +852,14 @@ export function DotMatrixPageSkeleton({
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
                   <span className="text-base font-bold text-neutral-900/85 dark:text-neutral-100/85">
-                    {resolvedTitle || 'BBGame 应用中心'}
+                    {resolvedTitle || t('loading.appCenterTitle', 'BBGame 应用中心')}
                   </span>
                   <span className="rounded-full border border-[var(--bbg-skel-accent-border)] bg-[var(--bbg-skel-accent-bg)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--bbg-skel-accent)]">
                     Multi-Site Hub
                   </span>
                 </div>
                 <span className="text-xs text-neutral-500/80 dark:text-neutral-400/80">
-                  {resolvedSubtitle || '选择官网、画布活动页或 S 级独立站进入独立管理工作台'}
+                  {resolvedSubtitle || t('loading.appCenterSubtitle', '选择官网、画布活动页或 S 级独立站进入独立管理工作台')}
                 </span>
               </div>
             </div>
@@ -776,9 +891,11 @@ export function DotMatrixPageSkeleton({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-5 border-b border-[var(--bbg-skel-card-border)] text-xs">
             <span className="border-b-2 border-[var(--bbg-skel-accent)] pb-2 font-medium text-neutral-900 dark:text-neutral-100">
-              页面
+              {t('loading.pageTab', '页面')}
             </span>
-            <span className="pb-2 font-medium text-neutral-400 dark:text-neutral-500">全局</span>
+            <span className="pb-2 font-medium text-neutral-400 dark:text-neutral-500">
+              {t('loading.globalTab', '全局')}
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <DotSkeletonBox className="h-[30px] w-[128px] rounded-md" />
@@ -793,7 +910,7 @@ export function DotMatrixPageSkeleton({
           <div className="flex flex-col gap-2 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-2.5">
             <div className="flex items-center justify-between px-0.5">
               <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
-                页面目录
+                {t('loading.pageCatalog', '页面目录')}
               </span>
               <DotSkeletonBox className="h-3.5 w-6 rounded-full" />
             </div>
@@ -820,7 +937,7 @@ export function DotMatrixPageSkeleton({
               <div className="flex flex-wrap items-center gap-2">
                 <DotSkeletonBox className="h-4 w-28" />
                 <span className="hidden text-xs text-neutral-400 sm:inline dark:text-neutral-500">
-                  点击画布元素即可选中
+                  {t('loading.canvasHint', '点击画布元素即可选中')}
                 </span>
                 <DotSkeletonBox className="h-6 w-28 rounded-md" />
               </div>
@@ -849,21 +966,27 @@ export function DotMatrixPageSkeleton({
         aria-busy="true"
         className="w-full"
       >
-        {showFloatingPill && <FloatingDotSyncPill label={label} />}
+        {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
         {canvasWorkspace}
       </div>
     );
   }
 
   if (resolvedVariant === 'canvas-global') {
-    const globalLayers = ['顶部导航栏', '悬浮侧栏', '全局页脚'];
+    const globalLayers = [
+      t('loading.globalHeader', '顶部导航栏'),
+      t('loading.globalSidebar', '悬浮侧栏'),
+      t('loading.globalFooter', '全局页脚'),
+    ];
     const globalWorkspace = (
       <div className="flex w-full flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-5 border-b border-[var(--bbg-skel-card-border)] text-xs">
-            <span className="pb-2 font-medium text-neutral-400 dark:text-neutral-500">页面</span>
+            <span className="pb-2 font-medium text-neutral-400 dark:text-neutral-500">
+              {t('loading.pageTab', '页面')}
+            </span>
             <span className="border-b-2 border-[var(--bbg-skel-accent)] pb-2 font-semibold text-neutral-900 dark:text-neutral-100">
-              全局
+              {t('loading.globalTab', '全局')}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -878,7 +1001,7 @@ export function DotMatrixPageSkeleton({
           <div className="flex flex-col gap-3 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-3">
             <div className="flex flex-col gap-2">
               <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
-                全局目录
+                {t('loading.globalCatalog', '全局目录')}
               </span>
               <div className="flex flex-col gap-1.5">
                 {globalLayers.map((layerName, idx) => (
@@ -903,7 +1026,7 @@ export function DotMatrixPageSkeleton({
 
             <div className="flex flex-col gap-2">
               <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
-                弹窗皮肤库
+                {t('loading.popupSkins', '弹窗皮肤库')}
               </span>
               <div className="flex flex-col gap-1.5">
                 {Array.from({ length: 6 }).map((_, idx) => (
@@ -948,7 +1071,7 @@ export function DotMatrixPageSkeleton({
         aria-busy="true"
         className="w-full"
       >
-        {showFloatingPill && <FloatingDotSyncPill label={label} />}
+        {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
         {globalWorkspace}
       </div>
     );
@@ -957,10 +1080,7 @@ export function DotMatrixPageSkeleton({
   if (compact) {
 
     if (resolvedVariant === 'form') {
-      const formCards = cfg.formCards ?? [
-        { title: '基础配置', fields: ['标题', '副标题', '描述内容'] },
-        { title: '扩展设置', fields: ['素材资源', '状态开关', '补充参数'] },
-      ];
+      const formCards = resolvedFormCards;
       return (
         <div
           role="status"
@@ -968,7 +1088,7 @@ export function DotMatrixPageSkeleton({
           aria-busy="true"
           className="flex w-full flex-col gap-4 py-1"
         >
-          {showFloatingPill && <FloatingDotSyncPill label={label} />}
+          {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
           <div className="grid gap-4 lg:grid-cols-2">
             {formCards.map((card) => (
               <div
@@ -1005,11 +1125,11 @@ export function DotMatrixPageSkeleton({
         aria-busy="true"
         className="flex w-full flex-col gap-3 py-1"
       >
-        {showFloatingPill && <FloatingDotSyncPill label={label} />}
+        {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
 
-        {cfg.tabs && cfg.tabs.length > 0 && (
+        {resolvedTabs && resolvedTabs.length > 0 && (
           <div className="flex flex-wrap items-center gap-4 border-b border-[var(--bbg-skel-card-border)] pb-2 text-xs">
-            {cfg.tabs.map((tabLabel, idx) => (
+            {resolvedTabs.map((tabLabel, idx) => (
               <span
                 key={tabLabel}
                 className={`inline-flex items-center gap-1.5 pb-0.5 font-medium ${
@@ -1031,7 +1151,7 @@ export function DotMatrixPageSkeleton({
             <DotSkeletonBox className="h-7 w-24 rounded-md" />
           </div>
           <GridlinedDotWave className="h-24" />
-          <MultiColumnTableSkeleton columns={columns} rows={4} />
+          <MultiColumnTableSkeleton columns={columns} badgeCols={badgeCols} rows={4} />
         </div>
       </div>
     );
@@ -1039,10 +1159,7 @@ export function DotMatrixPageSkeleton({
 
 
   if (resolvedVariant === 'form') {
-    const formCards = cfg.formCards ?? [
-      { title: '基础配置', fields: ['标题', '副标题', '描述内容'] },
-      { title: '扩展设置', fields: ['素材资源', '状态开关', '补充参数'] },
-    ];
+    const formCards = resolvedFormCards;
     return (
       <div
         role="status"
@@ -1050,7 +1167,7 @@ export function DotMatrixPageSkeleton({
         aria-busy="true"
         className="flex w-full flex-col gap-4 py-1"
       >
-        {showFloatingPill && <FloatingDotSyncPill label={label} />}
+        {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
 
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1.5">
@@ -1112,7 +1229,7 @@ export function DotMatrixPageSkeleton({
       aria-busy="true"
       className="flex w-full flex-col gap-4 py-1"
     >
-      {showFloatingPill && <FloatingDotSyncPill label={label} />}
+      {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
 
       {/* 顶部真实标题/副标题 + 右侧操作按钮骨架 */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1140,9 +1257,9 @@ export function DotMatrixPageSkeleton({
       </div>
 
       {/* 真实标签栏（如有） */}
-      {cfg.tabs && cfg.tabs.length > 0 && (
+      {resolvedTabs && resolvedTabs.length > 0 && (
         <div className="flex flex-wrap items-center gap-4 border-b border-[var(--bbg-skel-card-border)] pb-2 text-xs">
-          {cfg.tabs.map((tabLabel, idx) => (
+          {resolvedTabs.map((tabLabel, idx) => (
             <span
               key={tabLabel}
               className={`inline-flex items-center gap-1.5 pb-0.5 font-medium ${
@@ -1159,9 +1276,9 @@ export function DotMatrixPageSkeleton({
       )}
 
       {/* 真实 KPI 指标标签卡片（如有） */}
-      {cfg.kpis && cfg.kpis.length > 0 && (
+      {resolvedKpis && resolvedKpis.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {cfg.kpis.map((kpiLabel) => (
+          {resolvedKpis.map((kpiLabel) => (
             <div
               key={kpiLabel}
               className="flex flex-col gap-2 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-3.5"
@@ -1185,7 +1302,7 @@ export function DotMatrixPageSkeleton({
 
         <GridlinedDotWave className="h-28" />
 
-        <MultiColumnTableSkeleton columns={columns} rows={5} />
+        <MultiColumnTableSkeleton columns={columns} badgeCols={badgeCols} rows={5} />
       </div>
     </div>
   );
@@ -1195,12 +1312,14 @@ export function DotMatrixPageSkeleton({
  * 紧凑行内点阵加载器（用于工具栏、局部面板等小区域）
  */
 export function DotMatrixInlineLoader({
-  label = '加载中…',
+  label,
   className = '',
 }: {
   label?: string;
   className?: string;
 }) {
+  const t = useUiT();
+  const resolvedLabel = label === undefined ? t('loading.default', '加载中…') : label;
   const CELLS = 12;
   const [step, setStep] = useState(4);
 
@@ -1222,7 +1341,7 @@ export function DotMatrixInlineLoader({
       className={`inline-flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 ${className}`}
     >
       <span aria-hidden="true" className="bbg-dot-led text-[var(--bbg-skel-accent)]" />
-      {label && <span className="font-mono text-[11px]">{label}</span>}
+      {resolvedLabel && <span className="font-mono text-[11px]">{resolvedLabel}</span>}
       <span
         aria-hidden="true"
         className="bbg-dot-bar bbg-dot-bar--sm w-20 text-[var(--bbg-skel-accent)]"

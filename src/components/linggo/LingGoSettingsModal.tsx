@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import LingGoDotPerimeterOverlay from './LingGoDotPerimeterOverlay';
 import LingGoMark from './LingGoMark';
+import { translateLingGoUi, useLingGoUiT } from './i18n-bridge';
 import type {
   AgentConfigAdminView,
   AgentConfigStatus,
@@ -58,8 +59,10 @@ const CURRENCY_STORAGE_KEY = 'linggo_agent_currency_v1';
 
 interface ThemeOption {
   key: LingGoThemeKey;
-  label: string;
-  desc: string;
+  labelKey: string;
+  labelFallback: string;
+  descKey: string;
+  descFallback: string;
   swatchClass: string;
   mantineColor: 'blue' | 'teal' | 'yellow';
 }
@@ -67,29 +70,37 @@ interface ThemeOption {
 const THEME_OPTIONS: ThemeOption[] = [
   {
     key: 'mtai',
-    label: '极简黑白（默认）',
-    desc: '高对比极简黑白体系，清晰克制',
+    labelKey: 'settings.theme.monoLabel',
+    labelFallback: '极简黑白（默认）',
+    descKey: 'settings.theme.monoDesc',
+    descFallback: '高对比极简黑白体系，清晰克制',
     swatchClass: 'bg-[#171716] ring-2 ring-neutral-300 dark:bg-[#f5f5f3] dark:ring-[#3a3a36]',
     mantineColor: 'blue',
   },
   {
     key: 'blue',
-    label: '极简蓝',
-    desc: '冷静克制的蓝灰系视觉体系',
+    labelKey: 'settings.theme.blueLabel',
+    labelFallback: '极简蓝',
+    descKey: 'settings.theme.blueDesc',
+    descFallback: '冷静克制的蓝灰系视觉体系',
     swatchClass: 'bg-blue-500',
     mantineColor: 'blue',
   },
   {
     key: 'teal',
-    label: '墨玉绿（护眼）',
-    desc: '柔和青绿色系，适合长时间连续对话',
+    labelKey: 'settings.theme.jadeLabel',
+    labelFallback: '墨玉绿（护眼）',
+    descKey: 'settings.theme.jadeDesc',
+    descFallback: '柔和青绿色系，适合长时间连续对话',
     swatchClass: 'bg-teal-500',
     mantineColor: 'teal',
   },
   {
     key: 'gold',
-    label: '暖阳鎏金',
-    desc: '暖金色调高辨识度主题',
+    labelKey: 'settings.theme.goldLabel',
+    labelFallback: '暖阳鎏金',
+    descKey: 'settings.theme.goldDesc',
+    descFallback: '暖金色调高辨识度主题',
     swatchClass: 'bg-amber-400',
     mantineColor: 'yellow',
   },
@@ -164,6 +175,7 @@ export default function LingGoSettingsModal({
   onConfigSaved,
   onSelectConversation,
 }: LingGoSettingsModalProps) {
+  const { t } = useLingGoUiT();
   const baseApi = apiBasePath.replace(/\/+$/, '');
   const [activeTab, setActiveTab] = useState<LingGoSettingsTab>(initialTab);
   const [currencyMode, setCurrencyMode] = useState<LingGoCurrencyMode>('cny');
@@ -253,7 +265,7 @@ export default function LingGoSettingsModal({
         message?: string;
       };
       if (!res.ok || !json.ok) {
-        setConfigError(json.message || '加载 AI 配置失败');
+        setConfigError(json.message || translateLingGoUi('settings.errLoadConfig', '加载 AI 配置失败'));
         return;
       }
 
@@ -276,7 +288,7 @@ export default function LingGoSettingsModal({
           missing: connId && nextModel ? [] : ['model'],
           apiBaseUrl: matchedConn?.label ?? '',
           hasApiKey: true,
-          apiKeyMasked: '受控连接密钥',
+          apiKeyMasked: translateLingGoUi('settings.managedKey', '受控连接密钥'),
           model: nextModel,
           visionEnabled: nextVision,
           source: json.config ? 'database' : 'none',
@@ -285,7 +297,7 @@ export default function LingGoSettingsModal({
       }
 
       if (!json.config) {
-        setConfigError(json.message || '加载 AI 配置失败');
+        setConfigError(json.message || translateLingGoUi('settings.errLoadConfig', '加载 AI 配置失败'));
         return;
       }
       setApprovedConnections(null);
@@ -296,7 +308,7 @@ export default function LingGoSettingsModal({
       setConfigModel(legacyConfig.model || '');
       setConfigVisionEnabled(legacyConfig.visionEnabled);
     } catch {
-      setConfigError('网络请求失败，无法加载 AI 配置。');
+      setConfigError(translateLingGoUi('settings.errLoadConfigNet', '网络请求失败，无法加载 AI 配置。'));
     } finally {
       setConfigLoading(false);
     }
@@ -330,7 +342,7 @@ export default function LingGoSettingsModal({
         records?: LingGoUsageRecord[];
       };
       if (!res.ok || !json.ok) {
-        setUsageError(json.message || '加载用量数据失败');
+        setUsageError(json.message || translateLingGoUi('settings.errLoadUsage', '加载用量数据失败'));
         return;
       }
       const dash = json.dashboard;
@@ -351,7 +363,7 @@ export default function LingGoSettingsModal({
         setUsageRecords(Array.isArray(json.records) ? json.records : []);
       }
     } catch {
-      setUsageError('网络请求失败，无法获取用量统计。');
+      setUsageError(translateLingGoUi('settings.errLoadUsageNet', '网络请求失败，无法获取用量统计。'));
     } finally {
       setUsageLoading(false);
     }
@@ -394,10 +406,17 @@ export default function LingGoSettingsModal({
       const json = (await res.json()) as { ok?: boolean; message?: string };
       setConfigTestResult({
         ok: Boolean(res.ok && json.ok),
-        message: json.message || (res.ok && json.ok ? '连接成功' : '连接失败'),
+        message:
+          json.message ||
+          (res.ok && json.ok
+            ? translateLingGoUi('settings.connOk', '连接成功')
+            : translateLingGoUi('settings.connFail', '连接失败')),
       });
     } catch {
-      setConfigTestResult({ ok: false, message: '网络请求失败，未能完成连通性测试。' });
+      setConfigTestResult({
+        ok: false,
+        message: translateLingGoUi('settings.connNetFail', '网络请求失败，未能完成连通性测试。'),
+      });
     } finally {
       setConfigTesting(false);
     }
@@ -435,7 +454,7 @@ export default function LingGoSettingsModal({
         message?: string;
       };
       if (!res.ok || !json.ok || !json.config) {
-        setConfigError(json.message || '保存模型配置失败');
+        setConfigError(json.message || translateLingGoUi('settings.errSaveConfig', '保存模型配置失败'));
         return;
       }
       if (typeof json.version === 'number') {
@@ -448,7 +467,7 @@ export default function LingGoSettingsModal({
           apiBaseUrl:
             approvedConnections.find((c) => c.id === selectedConnectionId)?.label ?? '',
           hasApiKey: true,
-          apiKeyMasked: '受控连接密钥',
+          apiKeyMasked: translateLingGoUi('settings.managedKey', '受控连接密钥'),
           model: configModel.trim(),
           visionEnabled: configVisionEnabled,
           source: 'database',
@@ -473,9 +492,9 @@ export default function LingGoSettingsModal({
         });
       }
       setConfigApiKey('');
-      setConfigSavedNotice('配置已保存并立即生效。');
+      setConfigSavedNotice(translateLingGoUi('settings.savedNotice', '配置已保存并立即生效。'));
     } catch {
-      setConfigError('网络请求失败，无法保存配置。');
+      setConfigError(translateLingGoUi('settings.errSaveConfigNet', '网络请求失败，无法保存配置。'));
     } finally {
       setConfigSaving(false);
     }
@@ -534,10 +553,10 @@ export default function LingGoSettingsModal({
   const modelFilterOptions = useMemo(() => {
     const unique = Array.from(new Set(usageRecords.map((r) => r.model)));
     return [
-      { value: 'ALL', label: '全部模型' },
+      { value: 'ALL', label: t('settings.allModels', '全部模型') },
       ...unique.map((m) => ({ value: m, label: m })),
     ];
-  }, [usageRecords]);
+  }, [usageRecords, t]);
 
   const maxDailyTokens = useMemo(() => {
     let max = 0;
@@ -559,26 +578,26 @@ export default function LingGoSettingsModal({
   }> = [
     {
       key: 'model',
-      label: '模型配置',
-      subtitle: '接口网关、密钥与默认推理模型',
+      label: t('settings.tab.config', '模型配置'),
+      subtitle: t('settings.tab.configSub', '接口网关、密钥与默认推理模型'),
       icon: <Cpu className="h-4 w-4 shrink-0" />,
     },
     {
       key: 'billing',
-      label: '费用与用量',
-      subtitle: 'Token 消耗趋势、预估费用与模型单价',
+      label: t('settings.tab.usage', '费用与用量'),
+      subtitle: t('settings.tab.usageSub', 'Token 消耗趋势、预估费用与模型单价'),
       icon: <Coins className="h-4 w-4 shrink-0" />,
     },
     {
       key: 'history',
-      label: '使用记录',
-      subtitle: '逐次对话调用明细与耗时审计',
+      label: t('settings.tab.records', '使用记录'),
+      subtitle: t('settings.tab.recordsSub', '逐次对话调用明细与耗时审计'),
       icon: <ReceiptText className="h-4 w-4 shrink-0" />,
     },
     {
       key: 'preferences',
-      label: '外观与偏好',
-      subtitle: '主题配色、全局字体、币种与侧栏尺寸',
+      label: t('settings.tab.appearance', '外观与偏好'),
+      subtitle: t('settings.tab.appearanceSub', '主题配色、全局字体、币种与侧栏尺寸'),
       icon: <Palette className="h-4 w-4 shrink-0" />,
     },
   ];
@@ -606,16 +625,16 @@ export default function LingGoSettingsModal({
                 }`}
               />
               <div className="min-w-0">
-                <div className="text-[13px] font-bold leading-tight">LingGo 设置</div>
+                <div className="text-[13px] font-bold leading-tight">{t('settings.title', '灵构 设置')}</div>
                 <div className="text-[10px] text-neutral-400 dark:text-neutral-500">
-                  灵构助手控制台
+                  {t('settings.subtitle', '灵构助手控制台')}
                 </div>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="关闭设置"
+              aria-label={t('settings.close', '关闭设置')}
               className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-200/80 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/12 dark:hover:text-white sm:hidden"
             >
               <X className="h-4 w-4" />
@@ -654,17 +673,17 @@ export default function LingGoSettingsModal({
                 }`}
               />
               <span className="truncate font-mono">
-                {configAdminView?.model || '未配置模型'}
+                {configAdminView?.model || t('settings.noModel', '未配置模型')}
               </span>
             </div>
             <div className="mt-1 text-[10px] text-neutral-400 dark:text-neutral-500">
               {configAdminView?.source === 'database'
-                ? '来源：数据库配置'
+                ? t('settings.sourcePrefix.db', '来源：数据库配置')
                 : configAdminView?.source === 'env'
-                  ? '来源：环境变量'
+                  ? t('settings.sourcePrefix.env', '来源：环境变量')
                   : configAdminView?.source === 'mixed'
-                    ? '来源：数据库 + 环境变量'
-                    : '请在右侧完成配置'}
+                    ? t('settings.sourcePrefix.mixed', '来源：数据库 + 环境变量')
+                    : t('settings.sourcePrefix.none', '请在右侧完成配置')}
             </div>
           </div>
         </aside>
@@ -689,12 +708,12 @@ export default function LingGoSettingsModal({
                     }
                   >
                     {configAdminView.source === 'database'
-                      ? '数据库配置'
+                      ? t('settings.sourceBadge.db', '数据库配置')
                       : configAdminView.source === 'env'
-                        ? '环境变量'
+                        ? t('settings.sourceBadge.env', '环境变量')
                         : configAdminView.source === 'mixed'
-                          ? '混合来源'
-                          : '未配置'}
+                          ? t('settings.sourceBadge.mixed', '混合来源')
+                          : t('settings.sourceBadge.none', '未配置')}
                   </Badge>
                 )}
               </div>
@@ -706,7 +725,7 @@ export default function LingGoSettingsModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="关闭设置"
+              aria-label={t('settings.close', '关闭设置')}
               className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-200/80 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/12 dark:hover:text-white sm:inline-flex"
             >
               <X className="h-4 w-4" />
@@ -719,7 +738,7 @@ export default function LingGoSettingsModal({
                 {configLoading ? (
                   <div className="flex items-center justify-center gap-2 py-16 text-xs text-neutral-500 dark:text-neutral-400">
                     <Sparkles className="h-4 w-4 animate-pulse text-[var(--bbg-skel-accent)]" />
-                    <span>正在读取当前配置…</span>
+                    <span>{t('settings.loadingConfig', '正在读取当前配置…')}</span>
                   </div>
                 ) : (
                   <>
@@ -758,10 +777,10 @@ export default function LingGoSettingsModal({
                       <>
                         <div className="space-y-1">
                           <div className="text-xs font-medium text-[var(--bbg-text,#171716)]">
-                            已批准网关连接 <span className="text-red-500">*</span>
+                            {t('settings.gatewayConnLabel', '已批准网关连接')} <span className="text-red-500">*</span>
                           </div>
                           <div className="text-[11px] text-[var(--bbg-text-muted,#73736e)]">
-                            生产模式仅允许选择当前工作区已授权的连接，密钥由服务端托管
+                            {t('settings.gatewayConnDesc', '生产模式仅允许选择当前工作区已授权的连接，密钥由服务端托管')}
                           </div>
                           <Select
                             className="w-full"
@@ -782,10 +801,10 @@ export default function LingGoSettingsModal({
 
                         <div className="space-y-1">
                           <div className="text-xs font-medium text-[var(--bbg-text,#171716)]">
-                            默认模型名称 <span className="text-red-500">*</span>
+                            {t('settings.managedModelLabel', '默认模型名称')} <span className="text-red-500">*</span>
                           </div>
                           <div className="text-[11px] text-[var(--bbg-text-muted,#73736e)]">
-                            仅可从该连接授权的模型白名单中选择
+                            {t('settings.managedModelDesc', '仅可从该连接授权的模型白名单中选择')}
                           </div>
                           <Select
                             className="w-full"
@@ -802,7 +821,7 @@ export default function LingGoSettingsModal({
                       <>
                         <TextInput
                           label="API Base URL"
-                          description={gatewayManagedByDeployment ? "由部署配置管理，后台只读" : "兼容 OpenAI /v1/responses 的网关地址"}
+                          description={gatewayManagedByDeployment ? t('settings.baseUrlDescManaged', '由部署配置管理，后台只读') : t('settings.baseUrlDesc', '兼容 OpenAI /v1/responses 的网关地址')}
                           readOnly={gatewayManagedByDeployment}
                           placeholder="https://ai.example.com/v1"
                           required
@@ -820,14 +839,16 @@ export default function LingGoSettingsModal({
                           label="API Key"
                           disabled={gatewayManagedByDeployment}
                           description={
-                            gatewayManagedByDeployment ? "由部署 Secret 注入，后台不可修改" : configAdminView?.hasApiKey
-                              ? `当前已配置（${configAdminView.apiKeyMasked}），留空则保留原密钥`
-                              : '将私有保存于数据库，不会暴露给前台'
+                            gatewayManagedByDeployment
+                              ? t('settings.apiKeyDescManaged', '由部署 Secret 注入，后台不可修改')
+                              : configAdminView?.hasApiKey
+                                ? t('settings.apiKeyDescSaved', '当前已配置（{masked}），留空则保留原密钥', { masked: configAdminView.apiKeyMasked ?? '***' })
+                                : t('settings.apiKeyDescEmpty', '将私有保存于数据库，不会暴露给前台')
                           }
                           placeholder={
                             configAdminView?.hasApiKey
-                              ? '留空保持原有 API Key 不变'
-                              : '请输入 API Key'
+                              ? t('settings.apiKeyPlaceholderSaved', '留空保持原有 API Key 不变')
+                              : t('settings.apiKeyPlaceholderEmpty', '请输入 API Key')
                           }
                           value={configApiKey}
                           onChange={setConfigApiKey}
@@ -840,9 +861,9 @@ export default function LingGoSettingsModal({
                         />
 
                         <TextInput
-                          label="默认模型名称"
-                          description="需支持 /v1/responses 与 Tool Calling"
-                          placeholder="例如 deepseek-v4.1-flash / gpt-5 / claude-sonnet-4-5"
+                          label={t('settings.modelLabel', '默认模型名称')}
+                          description={t('settings.modelDesc', '需支持 /v1/responses 与 Tool Calling')}
+                          placeholder={t('settings.modelPlaceholder', '例如 deepseek-v4.1-flash / gpt-5 / claude-sonnet-4-5')}
                           required
                           value={configModel}
                           onChange={setConfigModel}
@@ -859,8 +880,8 @@ export default function LingGoSettingsModal({
                     <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
                       <LingGoDotPerimeterOverlay radius={12} hoverOnly />
                       <Switch
-                        label="启用多模态识图"
-                        description="开启后可直接理解对话中上传或粘贴的截图与图片"
+                        label={t('settings.visionLabel', '启用多模态识图')}
+                        description={t('settings.visionDesc', '开启后可直接理解对话中上传或粘贴的截图与图片')}
                         checked={configVisionEnabled}
                         onChange={setConfigVisionEnabled}
                       />
@@ -880,7 +901,7 @@ export default function LingGoSettingsModal({
                           }
                           onClick={() => void handleTestConfig()}
                         >
-                          测试连通性
+                          {t('settings.testConn', '测试连通性')}
                         </Button>
                         <LingGoDotPerimeterOverlay
                           radius={6}
@@ -908,7 +929,7 @@ export default function LingGoSettingsModal({
                           }
                           onClick={() => void handleSaveConfig()}
                         >
-                          保存并生效
+                          {t('settings.saveApply', '保存并生效')}
                         </Button>
                         <LingGoDotPerimeterOverlay
                           radius={6}
@@ -937,9 +958,9 @@ export default function LingGoSettingsModal({
                       value={usageDays}
                       onChange={(v) => setUsageDays(v as '7' | '30' | 'all')}
                       data={[
-                        { label: '近 7 天', value: '7' },
-                        { label: '近 30 天', value: '30' },
-                        { label: '全部', value: 'all' },
+                        { label: t('settings.range.7', '近 7 天'), value: '7' },
+                        { label: t('settings.range.30', '近 30 天'), value: '30' },
+                        { label: t('settings.range.all', '全部'), value: 'all' },
                       ]}
                     />
                     {showScopeFilter && (
@@ -947,9 +968,11 @@ export default function LingGoSettingsModal({
                           value={usageScope}
                         onChange={(v) => setUsageScope(v as 'self' | 'workspace')}
                         data={[
-                          { label: '个人明细', value: 'self' },
+                          { label: t('settings.scope.self', '个人明细'), value: 'self' },
                           {
-                            label: activeSiteName ? `${activeSiteName} 汇总` : '工作区汇总',
+                            label: activeSiteName
+                              ? t('settings.scope.site', '{site} 汇总', { site: activeSiteName })
+                              : t('settings.scope.workspace', '工作区汇总'),
                             value: 'workspace',
                           },
                         ]}
@@ -965,12 +988,12 @@ export default function LingGoSettingsModal({
                         { label: '$ USD', value: 'usd' },
                       ]}
                     />
-                    <ActionIcon title="刷新统计"
+                    <ActionIcon title={t('settings.refreshUsage', '刷新统计')}
                         size="sm"
                         variant="default"
                         loading={usageLoading}
                         onClick={() => void loadUsage()}
-                        aria-label="刷新统计"
+                        aria-label={t('settings.refreshUsage', '刷新统计')}
                       >
                         <RefreshCw className="h-3.5 w-3.5" />
                       </ActionIcon>
@@ -989,7 +1012,7 @@ export default function LingGoSettingsModal({
                 {usageLoading && !usageSummary ? (
                   <div className="flex items-center justify-center gap-2 py-16 text-xs text-neutral-500 dark:text-neutral-400">
                     <Sparkles className="h-4 w-4 animate-pulse text-[var(--bbg-skel-accent)]" />
-                    <span>正在汇总 Token 与费用账单…</span>
+                    <span>{t('settings.loadingUsage', '正在汇总 Token 与费用账单…')}</span>
                   </div>
                 ) : (
                   <>
@@ -997,7 +1020,7 @@ export default function LingGoSettingsModal({
                       <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
                         <LingGoDotPerimeterOverlay radius={12} hoverOnly />
                         <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                          预估总费用
+                          {t('settings.totalCost', '预估总费用')}
                         </div>
                         <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--bbg-skel-accent)]">
                           {formatCost(
@@ -1007,7 +1030,7 @@ export default function LingGoSettingsModal({
                           )}
                         </div>
                         <div className="mt-0.5 font-mono text-[10px] tabular-nums text-neutral-400 dark:text-neutral-500">
-                          约{' '}
+                          {t('settings.approx', '约 ')}
                           {formatCost(
                             usageSummary?.estimatedCostUsd ?? 0,
                             currencyMode === 'cny' ? 'usd' : 'cny',
@@ -1019,40 +1042,46 @@ export default function LingGoSettingsModal({
                       <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
                         <LingGoDotPerimeterOverlay radius={12} hoverOnly />
                         <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                          总 Token 消耗
+                          {t('settings.totalTokens', '总 Token 消耗')}
                         </div>
                         <div className="mt-1 font-mono text-lg font-bold tabular-nums text-neutral-900 dark:text-neutral-100">
                           {formatCompactTokens(usageSummary?.totalTokens ?? 0)}
                         </div>
                         <div className="mt-0.5 text-[10px] text-neutral-400 dark:text-neutral-500">
-                          输入 {formatCompactTokens(usageSummary?.totalInputTokens ?? 0)} · 输出{' '}
-                          {formatCompactTokens(usageSummary?.totalOutputTokens ?? 0)}
+                          {t('settings.inOut', '输入 {in} · 输出 {out}', {
+                            in: formatCompactTokens(usageSummary?.totalInputTokens ?? 0),
+                            out: formatCompactTokens(usageSummary?.totalOutputTokens ?? 0),
+                          })}
                         </div>
                       </div>
 
                       <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
                         <LingGoDotPerimeterOverlay radius={12} hoverOnly />
                         <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                          调用轮次
+                          {t('settings.runs', '调用轮次')}
                         </div>
                         <div className="mt-1 font-mono text-lg font-bold tabular-nums text-neutral-900 dark:text-neutral-100">
-                          {usageSummary?.totalRuns ?? 0} 次
+                          {t('settings.runsCount', '{count} 次', { count: usageSummary?.totalRuns ?? 0 })}
                         </div>
                         <div className="mt-0.5 text-[10px] text-neutral-400 dark:text-neutral-500">
-                          平均耗时 {formatDurationMs(usageSummary?.avgDurationMs ?? 0)}
+                          {t('settings.avgDuration', '平均耗时 {duration}', {
+                            duration: formatDurationMs(usageSummary?.avgDurationMs ?? 0),
+                          })}
                         </div>
                       </div>
 
                       <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
                         <LingGoDotPerimeterOverlay radius={12} hoverOnly />
                         <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                          工具与会话
+                          {t('settings.toolsSessions', '工具与会话')}
                         </div>
                         <div className="mt-1 font-mono text-lg font-bold tabular-nums text-neutral-900 dark:text-neutral-100">
-                          {usageSummary?.totalToolCalls ?? 0} 次工具
+                          {t('settings.toolsCount', '{count} 次工具', { count: usageSummary?.totalToolCalls ?? 0 })}
                         </div>
                         <div className="mt-0.5 text-[10px] text-neutral-400 dark:text-neutral-500">
-                          覆盖 {usageSummary?.totalConversations ?? 0} 个会话
+                          {t('settings.sessionsCount', '覆盖 {count} 个会话', {
+                            count: usageSummary?.totalConversations ?? 0,
+                          })}
                         </div>
                       </div>
                     </div>
@@ -1061,16 +1090,16 @@ export default function LingGoSettingsModal({
                       <LingGoDotPerimeterOverlay radius={12} hoverOnly />
                       <div className="mb-3 flex items-center justify-between">
                         <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                          每日 Token 消耗趋势
+                          {t('settings.dailyTrend', '每日 Token 消耗趋势')}
                         </span>
                         <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
-                          悬停柱体查看当日明细
+                          {t('settings.hoverTrend', '悬停柱体查看当日明细')}
                         </span>
                       </div>
 
                       {usageDaily.length === 0 || maxDailyTokens === 0 ? (
                         <div className="py-8 text-center text-xs text-neutral-400 dark:text-neutral-500">
-                          当前时间范围内暂无消耗记录
+                          {t('settings.noTrend', '当前时间范围内暂无消耗记录')}
                         </div>
                       ) : (
                         <div>
@@ -1089,7 +1118,7 @@ export default function LingGoSettingsModal({
                                   className="flex h-full flex-1 cursor-default items-end"
                                 >
                                   {pt.totalTokens > 0 ? (
-                                    <div title={`${pt.date} · ${pt.runs} 次 · ${formatCompactTokens(
+                                    <div title={`${pt.date} · ${t('settings.runsCount', '{count} 次', { count: pt.runs })} · ${formatCompactTokens(
                                         pt.totalTokens
                                       )} tokens · ${formatCost(
                                         pt.estimatedCostUsd,
@@ -1122,16 +1151,16 @@ export default function LingGoSettingsModal({
                       <LingGoDotPerimeterOverlay radius={12} hoverOnly glint={false} />
                       <div className="mb-2.5 flex items-center justify-between">
                         <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                          按模型费用明细
+                          {t('settings.modelBreakdown', '按模型费用明细')}
                         </span>
                         <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
-                          费率单位：USD / 1M Tokens（支持自定义校准）
+                          {t('settings.rateUnit', '费率单位：USD / 1M Tokens（支持自定义校准）')}
                         </span>
                       </div>
 
                       {usageByModel.length === 0 ? (
                         <div className="py-6 text-center text-xs text-neutral-400 dark:text-neutral-500">
-                          暂无模型消耗数据
+                          {t('settings.noModelData', '暂无模型消耗数据')}
                         </div>
                       ) : (
                         <div className="space-y-2">
@@ -1149,16 +1178,16 @@ export default function LingGoSettingsModal({
                                       {item.model}
                                     </span>
                                     <Badge size="xs" variant="light" color="blue">
-                                      {item.runs} 次
+                                      {t('settings.runsCount', '{count} 次', { count: item.runs })}
                                     </Badge>
                                     {item.isCustomRate && (
                                       <Badge size="xs" variant="light" color="teal">
-                                        自定义单价
+                                        {t('settings.customPriceBadge', '自定义单价')}
                                       </Badge>
                                     )}
                                     {item.isDefaultFallback && (
                                       <Badge size="xs" variant="light" color="gray">
-                                        默认估算
+                                        {t('settings.defaultPriceBadge', '默认估算')}
                                       </Badge>
                                     )}
                                   </div>
@@ -1170,7 +1199,7 @@ export default function LingGoSettingsModal({
                                         usdToCny
                                       )}
                                     </span>
-                                    <ActionIcon title="自定义该模型单价"
+                                    <ActionIcon title={t('settings.customizePrice', '自定义该模型单价')}
                                                           variant="subtle"
                                         onClick={() => {
                                           if (isEditing) {
@@ -1181,7 +1210,7 @@ export default function LingGoSettingsModal({
                                             setEditOutputPrice(item.outputPer1M);
                                           }
                                         }}
-                                        aria-label="自定义单价"
+                                        aria-label={t('settings.customizePriceAria', '自定义单价')}
                                       >
                                         <Edit3 className="h-3 w-3" />
                                       </ActionIcon>
@@ -1190,9 +1219,11 @@ export default function LingGoSettingsModal({
 
                                 <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
                                   <span>
-                                    输入 {formatCompactTokens(item.inputTokens)} · 输出{' '}
-                                    {formatCompactTokens(item.outputTokens)} · 共{' '}
-                                    {formatCompactTokens(item.totalTokens)}
+                                    {t('settings.inOutTotal', '输入 {in} · 输出 {out} · 共 {total}', {
+                                      in: formatCompactTokens(item.inputTokens),
+                                      out: formatCompactTokens(item.outputTokens),
+                                      total: formatCompactTokens(item.totalTokens),
+                                    })}
                                   </span>
                                   <span className="font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
                                     ${item.inputPer1M} / ${item.outputPer1M} per 1M
@@ -1202,7 +1233,7 @@ export default function LingGoSettingsModal({
                                 {isEditing && (
                                   <div className="mt-2.5 flex flex-wrap items-end gap-2 border-t border-[var(--bbg-skel-card-border)] pt-2.5">
                                     <NumberInput
-                                                      label="输入单价 ($/1M)"
+                                                      label={t('settings.inputPriceLabel', '输入单价 ($/1M)')}
                                       className="w-32"
                                       min={0}
                                       step={0.05}
@@ -1210,7 +1241,7 @@ export default function LingGoSettingsModal({
                                       onChange={setEditInputPrice}
                                     />
                                     <NumberInput
-                                                      label="输出单价 ($/1M)"
+                                                      label={t('settings.outputPriceLabel', '输出单价 ($/1M)')}
                                       className="w-32"
                                       min={0}
                                       step={0.1}
@@ -1225,7 +1256,7 @@ export default function LingGoSettingsModal({
                                         leftSection={<Check className="h-3 w-3" />}
                                         onClick={() => void handleSaveModelPricing(item.model)}
                                       >
-                                        保存
+                                        {t('settings.save', '保存')}
                                       </Button>
                                       {item.isCustomRate && (
                                         <Button
@@ -1236,7 +1267,7 @@ export default function LingGoSettingsModal({
                                             void handleSaveModelPricing(item.model, true)
                                           }
                                         >
-                                          恢复默认
+                                          {t('settings.resetPrice', '恢复默认')}
                                         </Button>
                                       )}
                                       <Button
@@ -1244,7 +1275,7 @@ export default function LingGoSettingsModal({
                                         variant="subtle"
                                         onClick={() => setEditingPriceModel(null)}
                                       >
-                                        取消
+                                        {t('settings.cancel', '取消')}
                                       </Button>
                                     </div>
                                   </div>
@@ -1265,7 +1296,7 @@ export default function LingGoSettingsModal({
                 <div className="flex flex-wrap items-center gap-2">
                   <TextInput
                     className="min-w-[180px] flex-1"
-                    placeholder="搜索用户输入、会话标题、模型或回复摘要…"
+                    placeholder={t('settings.recordsSearch', '搜索用户输入、会话标题、模型或回复摘要…')}
                     leftSection={<Search className="h-3.5 w-3.5 text-neutral-400" />}
                     value={recordSearch}
                     onChange={setRecordSearch}
@@ -1281,20 +1312,22 @@ export default function LingGoSettingsModal({
                       value={usageScope}
                       onChange={(v) => setUsageScope(v as 'self' | 'workspace')}
                       data={[
-                        { label: '个人明细', value: 'self' },
+                        { label: t('settings.scope.self', '个人明细'), value: 'self' },
                         {
-                          label: activeSiteName ? `${activeSiteName} 汇总` : '工作区汇总',
+                          label: activeSiteName
+                            ? t('settings.scope.site', '{site} 汇总', { site: activeSiteName })
+                            : t('settings.scope.workspace', '工作区汇总'),
                           value: 'workspace',
                         },
                       ]}
                     />
                   )}
-                  <ActionIcon title="刷新记录"
+                  <ActionIcon title={t('settings.refreshRecords', '刷新记录')}
                       size="sm"
                       variant="default"
                       loading={usageLoading}
                       onClick={() => void loadUsage()}
-                      aria-label="刷新记录"
+                      aria-label={t('settings.refreshRecords', '刷新记录')}
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                     </ActionIcon>
@@ -1303,17 +1336,17 @@ export default function LingGoSettingsModal({
                 {usageLoading && usageRecords.length === 0 ? (
                   <div className="flex items-center justify-center gap-2 py-16 text-xs text-neutral-500 dark:text-neutral-400">
                     <Sparkles className="h-4 w-4 animate-pulse text-[var(--bbg-skel-accent)]" />
-                    <span>正在加载使用记录…</span>
+                    <span>{t('settings.loadingRecords', '正在加载使用记录…')}</span>
                   </div>
                 ) : filteredRecords.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-[var(--bbg-skel-card-border)] py-12 text-center text-xs text-neutral-400 dark:text-neutral-500">
-                    暂无匹配的调用记录
+                    {t('settings.noRecords', '暂无匹配的调用记录')}
                   </div>
                 ) : (
                   <div className="min-w-0 space-y-2">
                     <div className="flex items-center justify-between px-0.5 text-[11px] text-neutral-400 dark:text-neutral-500">
-                      <span>显示最近 {filteredRecords.length} 条记录（最多 100 条）</span>
-                      <span>点击当前会话可直接跳转</span>
+                      <span>{t('settings.recordsShowing', '显示最近 {count} 条记录（最多 100 条）', { count: filteredRecords.length })}</span>
+                      <span>{t('settings.recordsClickJump', '点击当前会话可直接跳转')}</span>
                     </div>
                     {filteredRecords.map((rec) => {
                       const canJump =
@@ -1322,7 +1355,7 @@ export default function LingGoSettingsModal({
                       const displayTitle = rec.userPrompt || rec.conversationTitle;
                       const titleHint =
                         rec.userPrompt && rec.userPrompt !== rec.conversationTitle
-                          ? `所属会话：${rec.conversationTitle}`
+                          ? t('settings.recordSession', '所属会话：{title}', { title: rec.conversationTitle })
                           : undefined;
                       const isInterrupted = Boolean(rec.interrupted);
                       const hasError = Boolean(rec.hasError || (rec.errorCount ?? 0) > 0);
@@ -1379,7 +1412,7 @@ export default function LingGoSettingsModal({
                                   className="shrink-0"
                                   leftSection={<AlertTriangle className="h-2.5 w-2.5" />}
                                 >
-                                  中途中断
+                                  {t('settings.recordInterrupted', '中途中断')}
                                 </Badge>
                               )}
                               {hasError && (
@@ -1389,8 +1422,8 @@ export default function LingGoSettingsModal({
                                   leftSection={<AlertTriangle className="h-2.5 w-2.5" />}
                                 >
                                   {rec.errorCount && rec.errorCount > 0
-                                    ? `报错 ${rec.errorCount} 次`
-                                    : '执行出错'}
+                                    ? t('settings.recordErrorCount', '报错 {count} 次', { count: rec.errorCount })
+                                    : t('settings.recordError', '执行出错')}
                                 </Badge>
                               )}
                               {showScopeFilter && (
@@ -1418,19 +1451,23 @@ export default function LingGoSettingsModal({
 
                           <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[10.5px] text-neutral-400 dark:text-neutral-500">
                             <span className="font-mono">
-                              Token：{formatCompactTokens(rec.inputTokens)} 入 /{' '}
-                              {formatCompactTokens(rec.outputTokens)} 出（共{' '}
-                              {formatCompactTokens(rec.totalTokens)}）
+                              {t('settings.recordTokens', 'Token：{in} 入 / {out} 出（共 {total}）', {
+                                in: formatCompactTokens(rec.inputTokens),
+                                out: formatCompactTokens(rec.outputTokens),
+                                total: formatCompactTokens(rec.totalTokens),
+                              })}
                             </span>
                             <span className="inline-flex items-center gap-1">
                               <Clock className="h-3 w-3" />
                               {formatDurationMs(rec.durationMs)}
                             </span>
-                            {rec.steps > 1 && <span>{rec.steps} 步推理</span>}
+                            {rec.steps > 1 && (
+                              <span>{t('settings.recordSteps', '{count} 步推理', { count: rec.steps })}</span>
+                            )}
                             {rec.toolCount > 0 && (
                               <span className="inline-flex items-center gap-1">
                                 <Wrench className="h-3 w-3" />
-                                {rec.toolCount} 次工具
+                                {t('settings.recordTools', '{count} 次工具', { count: rec.toolCount })}
                               </span>
                             )}
                           </div>
@@ -1446,10 +1483,10 @@ export default function LingGoSettingsModal({
               <div className="flex flex-col gap-4">
                 <div>
                   <div className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                    助手界面配色
+                    {t('settings.appearanceColor', '助手界面配色')}
                   </div>
                   <div className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
-                    即时切换灵构侧栏的气泡、图标与强调色
+                    {t('settings.appearanceColorDesc', '即时切换灵构侧栏的气泡、图标与强调色')}
                   </div>
                   <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {THEME_OPTIONS.map((item) => {
@@ -1470,15 +1507,15 @@ export default function LingGoSettingsModal({
                             <span className={`h-3.5 w-3.5 rounded-full ${item.swatchClass}`} />
                             {active && (
                               <Badge size="xs" variant="light" color={item.mantineColor}>
-                                使用中
+                                {t('settings.activeBadge', '使用中')}
                               </Badge>
                             )}
                           </div>
                           <div className="mt-2 text-xs font-semibold text-neutral-900 dark:text-neutral-100">
-                            {item.label}
+                            {t(item.labelKey, item.labelFallback)}
                           </div>
                           <div className="mt-0.5 text-[10.5px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-                            {item.desc}
+                            {t(item.descKey, item.descFallback)}
                           </div>
                         </button>
                       );
@@ -1491,20 +1528,20 @@ export default function LingGoSettingsModal({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                        全局字体大小
+                        {t('settings.appearanceFont', '全局字体大小')}
                       </div>
                       <div className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
-                        同步调整灵构对话、侧栏、输入框与设置面板的字号
+                        {t('settings.appearanceFontDesc', '同步调整灵构对话、侧栏、输入框与设置面板的字号')}
                       </div>
                     </div>
                     <SegmentedControl
                       value={agentFontSize}
                       onChange={(v) => onChangeFontSize(v as LingGoFontSizeKey)}
                       data={[
-                        { label: '紧凑', value: 'sm' },
-                        { label: '标准', value: 'md' },
-                        { label: '偏大', value: 'lg' },
-                        { label: '大号', value: 'xl' },
+                        { label: t('settings.font.sm', '紧凑'), value: 'sm' },
+                        { label: t('settings.font.md', '标准'), value: 'md' },
+                        { label: t('settings.font.lg', '偏大'), value: 'lg' },
+                        { label: t('settings.font.xl', '大号'), value: 'xl' },
                       ]}
                     />
                   </div>
@@ -1515,18 +1552,18 @@ export default function LingGoSettingsModal({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                        费用默认显示币种
+                        {t('settings.appearanceCurrency', '费用默认显示币种')}
                       </div>
                       <div className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
-                        按 1 USD ≈ {usdToCny} CNY 实时换算显示预估费用
+                        {t('settings.appearanceCurrencyDesc', '按 1 USD ≈ {rate} CNY 实时换算显示预估费用', { rate: usdToCny })}
                       </div>
                     </div>
                     <SegmentedControl
                       value={currencyMode}
                       onChange={(v) => handleChangeCurrency(v as LingGoCurrencyMode)}
                       data={[
-                        { label: '人民币 (¥)', value: 'cny' },
-                        { label: '美元 ($)', value: 'usd' },
+                        { label: t('settings.currency.cny', '人民币 (¥)'), value: 'cny' },
+                        { label: t('settings.currency.usd', '美元 ($)'), value: 'usd' },
                       ]}
                     />
                   </div>
@@ -1537,11 +1574,12 @@ export default function LingGoSettingsModal({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                        侧栏宽度
+                        {t('settings.appearanceWidth', '侧栏宽度')}
                       </div>
                       <div className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
-                        当前宽度 <span className="font-mono font-semibold">{drawerWidth}px</span>
-                        （可直接拖动左侧边缘自由缩放）
+                        {t('settings.appearanceWidthDescBefore', '当前宽度 ')}
+                        <span className="font-mono font-semibold">{drawerWidth}px</span>
+                        {t('settings.appearanceWidthDescAfter', '（可直接拖动左侧边缘自由缩放）')}
                       </div>
                     </div>
                     <Button
@@ -1550,7 +1588,7 @@ export default function LingGoSettingsModal({
                       leftSection={<RotateCcw className="h-3 w-3" />}
                       onClick={onResetDrawerWidth}
                     >
-                      恢复默认宽度
+                      {t('settings.resetWidth', '恢复默认宽度')}
                     </Button>
                   </div>
                 </div>

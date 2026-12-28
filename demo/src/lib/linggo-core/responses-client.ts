@@ -343,14 +343,28 @@ export async function parseResponsesSseStream(
       options?.onChunk?.();
       buffer += decoder.decode(value, { stream: true });
 
-      let match: RegExpExecArray | null;
-      const separator = /\r?\n\r?\n/;
-      while ((match = separator.exec(buffer)) !== null) {
-        const block = buffer.slice(0, match.index);
-        buffer = buffer.slice(match.index + match[0].length);
+      let cursor = 0;
+      while (true) {
+        const nnIdx = buffer.indexOf('\n\n', cursor);
+        const rnIdx = buffer.indexOf('\r\n\r\n', cursor);
+        let sepIdx = -1;
+        let sepLen = 0;
+        if (rnIdx !== -1 && (nnIdx === -1 || rnIdx < nnIdx)) {
+          sepIdx = rnIdx;
+          sepLen = 4;
+        } else if (nnIdx !== -1) {
+          sepIdx = nnIdx;
+          sepLen = 2;
+        }
+        if (sepIdx === -1) break;
+        const block = buffer.slice(cursor, sepIdx);
+        cursor = sepIdx + sepLen;
         if (block.trim()) {
           processEventBlock(block);
         }
+      }
+      if (cursor > 0) {
+        buffer = buffer.slice(cursor);
       }
     }
 
@@ -372,6 +386,36 @@ export async function parseResponsesSseStream(
 
 const RETRYABLE_GATEWAY_STATUSES = new Set([502, 503, 504]);
 const MAX_GATEWAY_RETRIES = 2;
+const MAX_GATEWAY_ERROR_BYTES = 2048;
+
+async function readErrorTextWithLimit(res: Response, maxBytes: number): Promise<string> {
+  if (!res.body) {
+    return (await res.text().catch(() => '')).slice(0, maxBytes);
+  }
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (total < maxBytes) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const remaining = maxBytes - total;
+      if (value.byteLength > remaining) {
+        chunks.push(value.subarray(0, remaining));
+        total += remaining;
+        await reader.cancel().catch(() => {});
+        break;
+      }
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } catch {
+    // ignore stream error when extracting error preview
+  } finally {
+    reader.releaseLock();
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks, total));
+}
 
 function formatGatewayErrorMessage(
   status: number,
@@ -496,7 +540,7 @@ export async function callResponsesApiStream(params: {
       });
 
       if (!res.ok) {
-        const errText = await res.text().catch(() => '');
+        const errText = await readErrorTextWithLimit(res, MAX_GATEWAY_ERROR_BYTES);
         if (
           RETRYABLE_GATEWAY_STATUSES.has(res.status) &&
           attempt < MAX_GATEWAY_RETRIES
@@ -555,7 +599,10 @@ export async function callResponsesApiStream(params: {
     }
 
     if (shouldRetry) {
-      await sleepWithAbort(800 * (attempt + 1), params.signal);
+      await sleepWithAbort(
+        800 * (attempt + 1) + Math.floor(Math.random() * 400),
+        params.signal
+      );
     }
   }
 

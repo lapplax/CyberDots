@@ -23,6 +23,7 @@ import {
   DEMO_VISION_SAMPLE_SVGS,
   DEMO_VISION_SAMPLE_URLS,
 } from '../../demo/src/lib/demo-shared-frames.mjs';
+import { buildRegistryDist } from '../../scripts/build-registry-dist.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..', '..');
@@ -286,18 +287,23 @@ export default nextConfig;
 
     rmSync(distDir, { recursive: true, force: true });
     cpSync(outDir, distDir, { recursive: true });
+
+    const stagedRegistryDir = path.join(stagingRoot, 'registry-dist');
+    buildRegistryDist({
+      repoRoot,
+      outDir: stagedRegistryDir,
+      baseUrl: 'https://linggo.lapplax.com',
+    });
+    cpSync(stagedRegistryDir, distDir, { recursive: true });
+
     writeFileSync(
       path.join(distDir, '_headers'),
       `/
-  Cache-Control: no-cache, no-store, must-revalidate
-  CDN-Cache-Control: no-store
-  Pragma: no-cache
-  Expires: 0
+  Cache-Control: public, max-age=0, must-revalidate
+  CDN-Cache-Control: public, s-maxage=300, stale-while-revalidate=86400
 /index.html
-  Cache-Control: no-cache, no-store, must-revalidate
-  CDN-Cache-Control: no-store
-  Pragma: no-cache
-  Expires: 0
+  Cache-Control: public, max-age=0, must-revalidate
+  CDN-Cache-Control: public, s-maxage=300, stale-while-revalidate=86400
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 `,

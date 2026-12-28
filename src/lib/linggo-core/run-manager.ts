@@ -13,6 +13,7 @@ export interface ActiveRunEventEntry {
   seq: number;
   event: SequencedAgentStreamEvent;
   encoded?: Uint8Array;
+  bytes: number;
 }
 
 interface RunSubscriber {
@@ -29,8 +30,8 @@ export interface ActiveAgentRun {
   startedAt: number;
   status: AgentRunStatus;
   abortController: AbortController;
-  events: AgentStreamEvent[];
   eventEntries: ActiveRunEventEntry[];
+  eventEntriesBytes: number;
   nextSeq: number;
   pendingVerifyRequests: Map<string, ClientVerifyRequestEvent>;
   subscribers: Set<RunSubscriber>;
@@ -38,7 +39,11 @@ export interface ActiveAgentRun {
 }
 
 const FINISHED_RUN_TTL_MS = 60_000;
+const MAX_EVENT_ENTRIES = 2000;
+const MAX_EVENT_ENTRIES_BYTES = 4 * 1024 * 1024;
+const HEARTBEAT_INTERVAL_MS = 20_000;
 const sharedTextEncoder = new TextEncoder();
+const HEARTBEAT_BYTES = sharedTextEncoder.encode('\n');
 
 const globalStore = globalThis as typeof globalThis & {
   __linggoAgentRunManager?: Map<number, ActiveAgentRun>;
@@ -54,8 +59,51 @@ function getRunMap(): Map<number, ActiveAgentRun> {
 function encodeStreamEntry(entry: ActiveRunEventEntry): Uint8Array {
   if (!entry.encoded) {
     entry.encoded = sharedTextEncoder.encode(`${JSON.stringify(entry.event)}\n`);
+    entry.bytes = entry.encoded.byteLength;
   }
   return entry.encoded;
+}
+
+function appendRunEventEntry(run: ActiveAgentRun, entry: ActiveRunEventEntry): void {
+  run.eventEntries.push(entry);
+  run.eventEntriesBytes += entry.bytes;
+  if (
+    run.eventEntries.length > MAX_EVENT_ENTRIES ||
+    run.eventEntriesBytes > MAX_EVENT_ENTRIES_BYTES
+  ) {
+    let removeCount = 0;
+    let freedBytes = 0;
+    while (
+      run.eventEntries.length - removeCount > MAX_EVENT_ENTRIES ||
+      (run.eventEntriesBytes - freedBytes > MAX_EVENT_ENTRIES_BYTES &&
+        run.eventEntries.length - removeCount > 1)
+    ) {
+      freedBytes += run.eventEntries[removeCount].bytes;
+      removeCount += 1;
+    }
+    if (removeCount > 0) {
+      run.eventEntries.splice(0, removeCount);
+      run.eventEntriesBytes = Math.max(0, run.eventEntriesBytes - freedBytes);
+    }
+  }
+}
+
+function findFirstSeqGreaterThan(
+  entries: ReadonlyArray<ActiveRunEventEntry>,
+  afterSeq: number
+): number {
+  if (afterSeq <= 0 || entries.length === 0) return 0;
+  let lo = 0;
+  let hi = entries.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (entries[mid].seq <= afterSeq) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
 }
 
 export function getActiveRun(
@@ -81,8 +129,19 @@ export function createActiveRun(params: {
 }): ActiveAgentRun {
   const map = getRunMap();
   const prev = map.get(params.conversationId);
-  if (prev?.cleanupTimer) {
-    clearTimeout(prev.cleanupTimer);
+  if (prev) {
+    if (prev.cleanupTimer) {
+      clearTimeout(prev.cleanupTimer);
+    }
+    prev.pendingVerifyRequests.clear();
+    for (const sub of prev.subscribers) {
+      try {
+        sub.onEnd();
+      } catch {
+        // ignore
+      }
+    }
+    prev.subscribers.clear();
   }
 
   const run: ActiveAgentRun = {
@@ -94,8 +153,8 @@ export function createActiveRun(params: {
     startedAt: Date.now(),
     status: 'running',
     abortController: new AbortController(),
-    events: [],
     eventEntries: [],
+    eventEntriesBytes: 0,
     nextSeq: 1,
     pendingVerifyRequests: new Map(),
     subscribers: new Set(),
@@ -106,39 +165,26 @@ export function createActiveRun(params: {
 }
 
 export function emitRunEvent(run: ActiveAgentRun, event: AgentStreamEvent): void {
-  let sequencedEvent: SequencedAgentStreamEvent;
-  let preEncoded: Uint8Array | undefined;
-
   if (event.type === 'client_verify_request') {
     run.pendingVerifyRequests.set(event.requestId, event);
   }
 
-  if (event.type === 'text_delta' || event.type === 'thinking_delta') {
-    const seq = run.nextSeq++;
-    sequencedEvent = { ...event, seq };
-    preEncoded = sharedTextEncoder.encode(`${JSON.stringify(sequencedEvent)}\n`);
+  const seq = run.nextSeq++;
+  const sequencedEvent: SequencedAgentStreamEvent = { ...event, seq };
+  const preEncoded = sharedTextEncoder.encode(`${JSON.stringify(sequencedEvent)}\n`);
+  const entry: ActiveRunEventEntry = {
+    seq,
+    event: sequencedEvent,
+    encoded: preEncoded,
+    bytes: preEncoded.byteLength,
+  };
+  appendRunEventEntry(run, entry);
 
-    const last = run.events[run.events.length - 1];
-    if (last && last.type === event.type) {
-      last.delta += event.delta;
-    } else {
-      run.events.push({ ...event });
-    }
-    run.eventEntries.push({ seq, event: sequencedEvent, encoded: preEncoded });
-  } else {
-    const seq = run.nextSeq++;
-    sequencedEvent = { ...event, seq };
-    run.events.push(event);
-    const entry: ActiveRunEventEntry = { seq, event: sequencedEvent };
-    preEncoded = encodeStreamEntry(entry);
-    run.eventEntries.push(entry);
-  }
-
-  for (const sub of Array.from(run.subscribers)) {
+  for (const sub of run.subscribers) {
     try {
       sub.onEvent(sequencedEvent, preEncoded);
     } catch {
-      // ignore closed subscriber
+      run.subscribers.delete(sub);
     }
   }
 }
@@ -173,8 +219,9 @@ export function subscribeToRun(
       : 0;
 
   const replayedVerifyIds = new Set<string>();
-  for (const entry of run.eventEntries) {
-    if (entry.seq <= afterSeq) continue;
+  const startIdx = findFirstSeqGreaterThan(run.eventEntries, afterSeq);
+  for (let i = startIdx; i < run.eventEntries.length; i += 1) {
+    const entry = run.eventEntries[i];
     if (entry.event.type === 'client_verify_request') {
       replayedVerifyIds.add(entry.event.requestId);
     }
@@ -214,15 +261,14 @@ export function finishRun(run: ActiveAgentRun, status: Exclude<AgentRunStatus, '
   run.status = status;
   run.pendingVerifyRequests.clear();
 
-  const subs = Array.from(run.subscribers);
-  run.subscribers.clear();
-  for (const sub of subs) {
+  for (const sub of run.subscribers) {
     try {
       sub.onEnd();
     } catch {
       // ignore
     }
   }
+  run.subscribers.clear();
 
   if (run.cleanupTimer) {
     clearTimeout(run.cleanupTimer);
@@ -233,6 +279,7 @@ export function finishRun(run: ActiveAgentRun, status: Exclude<AgentRunStatus, '
       map.delete(run.conversationId);
     }
   }, FINISHED_RUN_TTL_MS);
+  run.cleanupTimer.unref?.();
 }
 
 export function abortActiveRun(
@@ -258,7 +305,7 @@ export function clearActiveRun(conversationId: number): void {
     clearTimeout(existing.cleanupTimer);
   }
   existing.pendingVerifyRequests.clear();
-  for (const sub of Array.from(existing.subscribers)) {
+  for (const sub of existing.subscribers) {
     try {
       sub.onEnd();
     } catch {
@@ -275,15 +322,25 @@ export function createRunNdjsonResponse(
   options?: { afterSeq?: number }
 ): Response {
   let unsubscribe = () => {};
+  let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+  let cleanupListeners = () => {};
   let closed = false;
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
+      const cleanup = () => {
+        if (heartbeatTimer) {
+          clearInterval(heartbeatTimer);
+          heartbeatTimer = null;
+        }
+        cleanupListeners();
+        unsubscribe();
+      };
+
       const closeStream = () => {
         if (closed) return;
         closed = true;
-        unsubscribe();
-        requestSignal.removeEventListener('abort', onClientDisconnect);
+        cleanup();
         try {
           controller.close();
         } catch {
@@ -296,6 +353,10 @@ export function createRunNdjsonResponse(
         closeStream();
       };
 
+      cleanupListeners = () => {
+        requestSignal.removeEventListener('abort', onClientDisconnect);
+      };
+
       if (requestSignal.aborted) {
         closeStream();
         return;
@@ -303,11 +364,32 @@ export function createRunNdjsonResponse(
 
       requestSignal.addEventListener('abort', onClientDisconnect, { once: true });
 
+      heartbeatTimer = setInterval(() => {
+        if (closed) return;
+        if (controller.desiredSize !== null && controller.desiredSize <= 0) {
+          return;
+        }
+        try {
+          controller.enqueue(HEARTBEAT_BYTES);
+        } catch {
+          closeStream();
+        }
+      }, HEARTBEAT_INTERVAL_MS);
+      heartbeatTimer.unref?.();
+
       unsubscribe = subscribeToRun(
         run,
         {
           onEvent(event, encoded) {
             if (closed) return;
+            if (
+              controller.desiredSize !== null &&
+              controller.desiredSize <= 0 &&
+              (event.type === 'text_delta' || event.type === 'thinking_delta')
+            ) {
+              // 慢客户端背压保护：跳过非关键增量，避免节点内存堆积
+              return;
+            }
             try {
               controller.enqueue(
                 encoded ?? sharedTextEncoder.encode(`${JSON.stringify(event)}\n`)
@@ -325,6 +407,11 @@ export function createRunNdjsonResponse(
     },
     cancel() {
       closed = true;
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+      cleanupListeners();
       unsubscribe();
     },
   });

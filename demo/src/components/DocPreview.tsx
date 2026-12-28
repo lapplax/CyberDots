@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { Check, Code2, Copy, Eye } from 'lucide-react';
+import { useLingGoLocale } from '@/lib/linggo-i18n';
 
 interface DocPreviewProps {
   children: ReactNode;
@@ -12,6 +13,14 @@ interface DocPreviewProps {
   minHeight?: number;
 }
 
+const PREVIEW_COPY = {
+  zh_CN: { preview: '预览', code: '代码', copyTitle: '复制代码', copied: '已复制', copy: '复制' },
+  zh_HK: { preview: '預覽', code: '程式碼', copyTitle: '複製程式碼', copied: '已複製', copy: '複製' },
+  en_US: { preview: 'Preview', code: 'Code', copyTitle: 'Copy code', copied: 'Copied', copy: 'Copy' },
+  ja_JP: { preview: 'プレビュー', code: 'コード', copyTitle: 'コードをコピー', copied: 'コピー済み', copy: 'コピー' },
+  ko_KR: { preview: '미리보기', code: '코드', copyTitle: '코드 복사', copied: '복사됨', copy: '복사' },
+} as const;
+
 export function DocPreview({
   children,
   code,
@@ -20,6 +29,8 @@ export function DocPreview({
   dotted = false,
   minHeight,
 }: DocPreviewProps) {
+  const { locale } = useLingGoLocale();
+  const c = PREVIEW_COPY[locale] ?? PREVIEW_COPY.zh_CN;
   const [tab, setTab] = useState<'preview' | 'code'>('preview');
   const [copied, setCopied] = useState(false);
 
@@ -48,7 +59,7 @@ export function DocPreview({
               onClick={() => setTab('preview')}
             >
               <Eye size={13} />
-              <span>预览</span>
+              <span>{c.preview}</span>
             </button>
             <button
               type="button"
@@ -59,7 +70,7 @@ export function DocPreview({
               onClick={() => setTab('code')}
             >
               <Code2 size={13} />
-              <span>代码</span>
+              <span>{c.code}</span>
             </button>
           </div>
 
@@ -67,10 +78,10 @@ export function DocPreview({
             type="button"
             className="docs-copy-btn"
             onClick={handleCopy}
-            title="复制代码"
+            title={c.copyTitle}
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
-            <span>{copied ? '已复制' : '复制'}</span>
+            <span>{copied ? c.copied : c.copy}</span>
           </button>
         </div>
       )}

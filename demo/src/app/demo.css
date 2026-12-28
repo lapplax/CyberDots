@@ -100,12 +100,13 @@ html {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 6px;
+  border-radius: 7px;
   border: 1px solid var(--bbg-border, rgba(23, 23, 22, 0.14));
   background: var(--bbg-surface, transparent);
   color: var(--bbg-text-muted, #575752);
   text-decoration: none;
   flex-shrink: 0;
+  outline-offset: 2px;
   transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
 }
 
@@ -113,6 +114,42 @@ html {
   color: var(--bbg-text, #171716);
   background: var(--bbg-surface-hover, rgba(23, 23, 22, 0.06));
   border-color: var(--bbg-border-strong, rgba(23, 23, 22, 0.28));
+}
+
+.docs-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--bbg-border, rgba(23, 23, 22, 0.14));
+  background: var(--bbg-surface, #ffffff);
+  color: var(--bbg-text, #171716);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  outline-offset: 2px;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.docs-ai-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.docs-ai-btn:hover {
+  background: var(--bbg-surface-hover, rgba(23, 23, 22, 0.06));
+  border-color: var(--bbg-border-strong, rgba(23, 23, 22, 0.28));
+}
+
+.docs-icon-link:focus-visible,
+.docs-ai-btn:focus-visible {
+  outline: 2px solid var(--bbg-border-strong, rgba(23, 23, 22, 0.45));
 }
 
 .docs-top-link:hover {
@@ -138,7 +175,7 @@ html {
 }
 
 .landing-hero {
-  max-width: 740px;
+  max-width: 780px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -185,9 +222,16 @@ html {
 .landing-subtitle {
   margin: 0;
   font-size: 16.5px;
-  line-height: 1.65;
+  line-height: 1.68;
   color: var(--bbg-text-muted, #73736e);
-  max-width: 640px;
+  max-width: 740px;
+  text-wrap: balance;
+}
+
+@media (max-width: 640px) {
+  .landing-subtitle-br {
+    display: none;
+  }
 }
 
 .landing-actions {

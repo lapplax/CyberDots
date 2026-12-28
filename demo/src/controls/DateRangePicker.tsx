@@ -4,6 +4,7 @@ import { Calendar, X } from 'lucide-react';
 import { DateCalendar } from './DateCalendar';
 import { formatLocalDateTime, getDateRangePresets, parseDateTimeString } from './datePresets';
 import { TimezoneTip, type TimezoneEntry } from './TimezoneTip';
+import { useControlsT } from './i18n-bridge';
 
 export interface DateRangePickerProps {
   label?: string;
@@ -19,7 +20,7 @@ export interface DateRangePickerProps {
 }
 
 export function DateRangePicker({
-  label = '时间范围',
+  label,
   startValue,
   endValue,
   onChange,
@@ -30,12 +31,17 @@ export function DateRangePicker({
   zones = [],
   sourceTimezone,
 }: DateRangePickerProps) {
+  const { locale, t } = useControlsT();
+  const resolvedLabel = label === undefined ? t('range.label', '时间范围') : label;
   const [opened, setOpened] = useState(false);
   const [draftStart, setDraftStart] = useState(startValue);
   const [draftEnd, setDraftEnd] = useState(endValue);
   const [selectingEnd, setSelectingEnd] = useState(false);
 
-  const presets = useMemo(() => getDateRangePresets(), []);
+  const presets = useMemo(() => {
+    void locale;
+    return getDateRangePresets();
+  }, [locale]);
   const startDate = useMemo(() => parseDateTimeString(draftStart), [draftStart]);
   const endDate = useMemo(() => parseDateTimeString(draftEnd), [draftEnd]);
 
@@ -104,13 +110,16 @@ export function DateRangePicker({
     setOpened(false);
   };
 
+  const unsetText = t('range.unset', '未设置');
   const displayText =
-    startValue || endValue ? `${startValue || '未设置'} ~ ${endValue || '未设置'}` : '请选择时间范围';
+    startValue || endValue
+      ? `${startValue || unsetText} ~ ${endValue || unsetText}`
+      : t('range.placeholder', '请选择时间范围');
   const heightClass = size === 'xs' ? 'h-[30px]' : size === 'md' ? 'h-[42px]' : 'h-[36px]';
 
   return (
     <div className="flex flex-col gap-1" style={{ width: w }}>
-      {label && <span className="text-[13px] font-medium text-[var(--bbg-text-primary)]">{label}</span>}
+      {resolvedLabel && <span className="text-[13px] font-medium text-[var(--bbg-text-primary)]">{resolvedLabel}</span>}
       <Popover opened={opened} onChange={setOpened} position="bottom-start" shadow="md" radius="md" withinPortal>
         <Popover.Target>
           <div
@@ -138,7 +147,7 @@ export function DateRangePicker({
                 variant="subtle"
                 size="xs"
                 color="gray"
-                aria-label="清除时间范围"
+                aria-label={t('range.clear', '清除时间范围')}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleClear();
@@ -187,7 +196,7 @@ export function DateRangePicker({
                   onClick={() => setSelectingEnd(false)}
                   className={`cursor-pointer rounded-md border px-2 py-1 font-mono ${!selectingEnd ? 'border-[var(--bbg-border-strong)] bg-[var(--bbg-hover-surface)] text-[var(--bbg-text-primary)] font-semibold' : 'border-[var(--bbg-border)] text-[var(--bbg-text-muted)]'}`}
                 >
-                  {draftStart || '开始时间'}
+                  {draftStart || t('range.startTime', '开始时间')}
                 </button>
                 <span className="text-[var(--bbg-text-muted)]">~</span>
                 <button
@@ -195,7 +204,7 @@ export function DateRangePicker({
                   onClick={() => setSelectingEnd(true)}
                   className={`cursor-pointer rounded-md border px-2 py-1 font-mono ${selectingEnd ? 'border-[var(--bbg-border-strong)] bg-[var(--bbg-hover-surface)] text-[var(--bbg-text-primary)] font-semibold' : 'border-[var(--bbg-border)] text-[var(--bbg-text-muted)]'}`}
                 >
-                  {draftEnd || '结束时间'}
+                  {draftEnd || t('range.endTime', '结束时间')}
                 </button>
               </div>
               <DateCalendar
@@ -211,14 +220,14 @@ export function DateRangePicker({
                 onSelectDay={handleSelectDay}
                 timeValue={selectingEnd ? (endDate ?? new Date()) : (startDate ?? new Date())}
                 onTimeChange={handleTimeChange}
-                timeLabel={selectingEnd ? '结束时间' : '开始时间'}
+                timeLabel={selectingEnd ? t('range.endTime', '结束时间') : t('range.startTime', '开始时间')}
               />
               <div className="flex items-center justify-end gap-2 border-t border-[var(--bbg-border)] pt-2">
                 <Button size="xs" variant="default" onClick={() => setOpened(false)}>
-                  取消
+                  {t('range.cancel', '取消')}
                 </Button>
                 <Button size="xs" onClick={handleConfirm}>
-                  确定
+                  {t('range.confirm', '确定')}
                 </Button>
               </div>
             </div>

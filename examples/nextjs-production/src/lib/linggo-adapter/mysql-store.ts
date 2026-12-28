@@ -31,7 +31,11 @@ import {
   type WorkspaceUsageSummaryRow,
 } from '@linggo/server/index';
 import { Prisma } from '@prisma/client';
-import { getPrismaClient, isMySqlAvailable } from '../prisma';
+import {
+  getPrismaClient,
+  invalidateMySqlAvailabilityCache,
+  isMySqlAvailable,
+} from '../prisma';
 
 function encodeCursor(updatedAt: Date, id: number): string {
   return Buffer.from(
@@ -209,41 +213,72 @@ function isDuplicateKeyError(err: unknown): boolean {
 export const mysqlLingGoStore: LingGoProductionStore = {
   isAvailable: isMySqlAvailable,
 
-  async recoverInterruptedOnStartup() {
+  async recoverInterruptedOnStartup(options) {
     const prisma = getPrismaClient();
     if (!prisma) {
       return { interruptedRuns: 0, interruptedExecutions: 0, interruptedActions: 0 };
     }
+    const envTtlMs = Number.parseInt(process.env.LINGGO_STALE_RUN_TTL_MS ?? '', 10);
+    const defaultTtlMs =
+      Number.isFinite(envTtlMs) && envTtlMs >= 0 ? envTtlMs : 5 * 60_000;
+    const staleAfterMs = options?.staleAfterMs ?? defaultTtlMs;
     const now = new Date();
-    return prisma.$transaction(async (tx) => {
-      const runs = await tx.lingGoRun.updateMany({
-        where: { status: 'running' },
-        data: { status: 'interrupted', finishedAt: now },
+    const cutoff = new Date(now.getTime() - staleAfterMs);
+
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const staleRuns = await tx.lingGoRun.findMany({
+          where: { status: 'running', updatedAt: { lt: cutoff } },
+          select: { runId: true },
+        });
+        const staleRunIds = staleRuns.map((r) => r.runId);
+
+        const runs =
+          staleRunIds.length > 0
+            ? await tx.lingGoRun.updateMany({
+                where: {
+                  runId: { in: staleRunIds },
+                  status: 'running',
+                  updatedAt: { lt: cutoff },
+                },
+                data: { status: 'interrupted', finishedAt: now },
+              })
+            : { count: 0 };
+
+        await tx.lingGoConversation.updateMany({
+          where: {
+            OR: [
+              ...(staleRunIds.length > 0 ? [{ activeRunId: { in: staleRunIds } }] : []),
+              { activeRunId: { not: null }, updatedAt: { lt: cutoff } },
+            ],
+          },
+          data: { activeRunId: null },
+        });
+
+        const execs = await tx.lingGoToolExecution.updateMany({
+          where: { status: 'running', updatedAt: { lt: cutoff } },
+          data: {
+            status: 'interrupted',
+            sanitizedError: '服务重启导致执行结果未知，请先人工核对外部状态后再决定是否重新发起',
+          },
+        });
+        const actions = await tx.lingGoPendingAction.updateMany({
+          where: { status: 'executing', updatedAt: { lt: cutoff } },
+          data: {
+            status: 'interrupted',
+            errorMessage: '服务重启导致确认动作执行状态未知，请先核对业务状态后再重新发起',
+          },
+        });
+        return {
+          interruptedRuns: runs.count,
+          interruptedExecutions: execs.count,
+          interruptedActions: actions.count,
+        };
       });
-      await tx.lingGoConversation.updateMany({
-        where: { activeRunId: { not: null } },
-        data: { activeRunId: null },
-      });
-      const execs = await tx.lingGoToolExecution.updateMany({
-        where: { status: 'running' },
-        data: {
-          status: 'interrupted',
-          sanitizedError: '服务重启导致执行结果未知，请先人工核对外部状态后再决定是否重新发起',
-        },
-      });
-      const actions = await tx.lingGoPendingAction.updateMany({
-        where: { status: 'executing' },
-        data: {
-          status: 'interrupted',
-          errorMessage: '服务重启导致确认动作执行状态未知，请先核对业务状态后再重新发起',
-        },
-      });
-      return {
-        interruptedRuns: runs.count,
-        interruptedExecutions: execs.count,
-        interruptedActions: actions.count,
-      };
-    });
+    } catch (err) {
+      invalidateMySqlAvailabilityCache();
+      throw err;
+    }
   },
 
   forContext<TExtras = Record<string, unknown>>(
@@ -793,6 +828,7 @@ export const mysqlLingGoStore: LingGoProductionStore = {
               409
             );
           }
+          invalidateMySqlAvailabilityCache();
           throw err;
         }
       },
@@ -1001,6 +1037,7 @@ export const mysqlLingGoStore: LingGoProductionStore = {
               409
             );
           }
+          invalidateMySqlAvailabilityCache();
           throw err;
         }
       },
@@ -1152,6 +1189,7 @@ export const mysqlLingGoStore: LingGoProductionStore = {
               409
             );
           }
+          invalidateMySqlAvailabilityCache();
           throw err;
         }
       },

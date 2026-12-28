@@ -2,19 +2,17 @@ import crypto from 'node:crypto';
 import { Agent } from '@earendil-works/pi-agent-core';
 import type { AssistantMessage } from '@earendil-works/pi-ai';
 import { prunePiAgentMessages } from '../../linggo-core/context-pruner';
-import type { StoredAgentMessageRow } from '../../linggo-core/history';
 import {
   buildLingGoPiTools,
   buildPiModel,
-  buildPiUserMessageFromRow,
-  convertStoredRowsToPiMessages,
+  buildPiUserMessage,
+  convertMessageViewsToPiMessages,
   createLingGoResponsesStreamFn,
   type LingGoPiToolSpec,
   type LingGoVisionErrorEvent,
 } from '../../linggo-core/pi-runtime';
 import type {
   AgentAttachment,
-  AgentMessageView,
   AgentPendingActionPreview,
   AgentRunStats,
   AgentRuntimeConfig,
@@ -74,26 +72,6 @@ function isToolAdapter<TExtras>(
   return 'definition' in item;
 }
 
-function toStoredMessageRows(
-  history: ReadonlyArray<AgentMessageView>,
-  conversationId: number
-): StoredAgentMessageRow[] {
-  return history.map((m) => ({
-    id: m.id,
-    conversationId,
-    role: m.role,
-    content: m.content,
-    callId: m.callId,
-    functionCallsJson: null,
-    toolEventsJson: m.toolEvents.length > 0 ? JSON.stringify(m.toolEvents) : null,
-    attachmentsJson: m.attachments.length > 0 ? JSON.stringify(m.attachments) : null,
-    thinking: m.thinking ?? null,
-    runStatsJson: m.runStats ? JSON.stringify(m.runStats) : null,
-    metaJson: m.meta ? JSON.stringify(m.meta) : null,
-    createdAt: new Date(m.createdAt),
-  }));
-}
-
 interface PiRunnerOutcome {
   ok: boolean;
   outputText: string;
@@ -120,15 +98,13 @@ export function createPiAgentChatRunner<TExtras = Record<string, unknown>>(
   return async (input) => {
     const startedAt = Date.now();
     const runtimeConfig = await config.resolveRuntimeConfig(input.ctx, input);
-    const baseInstructions = await config.buildInstructions(input.ctx, input);
+    const instructions = await config.buildInstructions(input.ctx, input);
     const pageContextText = input.pageContext
       ? `\n\n[当前页面上下文]\n${JSON.stringify(input.pageContext)}`
       : '';
-    const instructions = `${baseInstructions}${pageContextText}`;
 
     const model = buildPiModel(runtimeConfig);
-    const storedRows = toStoredMessageRows(input.history, input.conversationId);
-    const historyMessages = convertStoredRowsToPiMessages(storedRows, model, {
+    const historyMessages = convertMessageViewsToPiMessages(input.history, model, {
       maxTurns: config.maxTurns ?? 10,
       visionEnabled: runtimeConfig.visionEnabled,
       resolveImageUrl: config.resolveUserAttachmentImageUrl,
@@ -378,24 +354,18 @@ export function createPiAgentChatRunner<TExtras = Record<string, unknown>>(
     });
 
     try {
-      const currentRow: StoredAgentMessageRow = {
-        id: 0,
-        conversationId: input.conversationId,
-        role: 'user',
-        content: input.userContent,
-        callId: null,
-        functionCallsJson: null,
-        toolEventsJson: null,
-        attachmentsJson:
-          input.attachments && input.attachments.length > 0
-            ? JSON.stringify(input.attachments)
-            : null,
-        createdAt: new Date(),
-      };
-      const promptMsg = buildPiUserMessageFromRow(currentRow, {
-        visionEnabled: runtimeConfig.visionEnabled,
-        resolveImageUrl: config.resolveUserAttachmentImageUrl,
-      });
+      const userContent = pageContextText
+        ? `${input.userContent}${pageContextText}`
+        : input.userContent;
+      const promptMsg = buildPiUserMessage(
+        userContent,
+        input.attachments ?? [],
+        Date.now(),
+        {
+          visionEnabled: runtimeConfig.visionEnabled,
+          resolveImageUrl: config.resolveUserAttachmentImageUrl,
+        }
+      );
       await agent.prompt(promptMsg);
       await agent.waitForIdle();
     } finally {

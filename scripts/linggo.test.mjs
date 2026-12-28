@@ -87,12 +87,12 @@ function makeMinimalNextHost(dir, { withDrawer = true, withDbStore = true } = {}
   }
 }
 
-test('1. 拓扑依赖解析、23 个 Item 声明、过滤规则、安全拦截与依赖体检', () => {
+test('1. 拓扑依赖解析、24 个 Item 声明、过滤规则、安全拦截与依赖体检', () => {
   const registry = loadRegistry(realRepoRoot);
   const deps = JSON.parse(readFileSync(join(realRepoRoot, 'package.deps.json'), 'utf8'));
   assert.equal(registry.version, deps.version);
   assert.match(registry.version, /^\d+\.\d+\.\d+$/);
-  assert.equal(Object.keys(registry.items).length, 23);
+  assert.equal(Object.keys(registry.items).length, 24);
 
   assert.deepEqual(resolveItems(registry, ['core-starter']), [
     'core-runtime',
@@ -122,7 +122,7 @@ test('1. 拓扑依赖解析、23 个 Item 声明、过滤规则、安全拦截�
   const listRes = runNode(join(realRepoRoot, 'scripts/linggo.mjs'), ['list', '--json']);
   assert.equal(listRes.status, 0);
   const parsedList = JSON.parse(listRes.stdout);
-  assert.equal(Object.keys(parsedList.items).length, 23);
+  assert.equal(Object.keys(parsedList.items).length, 24);
 
   // Verify symlink blocking and ignored files (.DS_Store / __pycache__ / *.pyc)
   const mockRepo = createIsolatedRepo();
@@ -630,7 +630,7 @@ test('零框架解耦边界：ui-tokens、core-runtime、core、server 与全部
     'server',
     ...Object.keys(reg.items).filter((id) => id.startsWith('addon-')),
   ];
-  assert.ok(zeroMantineIds.length >= 15, '应至少覆盖 dot-wipe + ui-tokens + core-runtime + core + server + 10 个 addon');
+  assert.ok(zeroMantineIds.length >= 16, '应至少覆盖 dot-wipe + ui-tokens + core-runtime + core + server + 11 个 addon');
 
   const scanFile = (absPath, relLabel) => {
     if (!/\.(ts|tsx|js|jsx|mjs)$/.test(absPath)) return;
@@ -862,4 +862,23 @@ test('13. linggo init 自动探测目录生成 linggo.config.json 与 add 安装
   } finally {
     rmSync(host, { recursive: true, force: true });
   }
+});
+
+test('官网首页文案已针对当前主/次版本（major.minor）同步审校', () => {
+  const reg = JSON.parse(readFileSync(join(realRepoRoot, 'registry.json'), 'utf8'));
+  const minorMatch = /^(\d+\.\d+)\./.exec(reg.version);
+  assert.ok(minorMatch, `registry.json version 格式无效: ${reg.version}`);
+  const expectedMinor = minorMatch[1];
+
+  const landingCopySrc = readFileSync(
+    join(realRepoRoot, 'demo/src/lib/landing-copy.ts'),
+    'utf8',
+  );
+  const reviewedMatch = /reviewedForMinor:\s*'(\d+\.\d+)'/.exec(landingCopySrc);
+  assert.ok(reviewedMatch, 'demo/src/lib/landing-copy.ts 缺少 reviewedForMinor 字段');
+  assert.equal(
+    reviewedMatch[1],
+    expectedMinor,
+    `registry.json 已升级至 v${reg.version}（${expectedMinor}），请同步审校 demo/src/lib/landing-copy.ts 中的首页文案并将 reviewedForMinor 更新为 '${expectedMinor}'`,
+  );
 });

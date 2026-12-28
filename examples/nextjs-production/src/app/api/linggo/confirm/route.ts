@@ -6,6 +6,9 @@ import {
 import { mysqlLingGoStore } from '@/lib/linggo-adapter/mysql-store';
 import { getProductionTools } from '@/lib/linggo-adapter/tools';
 
+export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
+
 const handlers = createConfirmHandler({
   resolveContext: resolveHostContext,
   store: mysqlLingGoStore,

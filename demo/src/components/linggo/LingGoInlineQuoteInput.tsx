@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { translateLingGoUi, useLingGoUiT } from './i18n-bridge';
 
 export interface AgentInlineQuoteInputHandle {
   focus: () => void;
@@ -47,7 +48,7 @@ function createQuotePillElement(quoteText: string): HTMLSpanElement {
   const removeBtn = document.createElement('button');
   removeBtn.type = 'button';
   removeBtn.dataset.quoteRemove = 'true';
-  removeBtn.setAttribute('aria-label', '移除引用');
+  removeBtn.setAttribute('aria-label', translateLingGoUi('quote.remove', '移除引用'));
   removeBtn.className =
     'ml-0.5 shrink-0 cursor-pointer rounded px-0.5 text-[11px] leading-none opacity-55 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10';
   removeBtn.textContent = '×';
@@ -168,11 +169,21 @@ const LingGoInlineQuoteInput = forwardRef<
   { value, onChange, placeholder, disabled = false, isStreaming = false, onSubmit, onPasteImages },
   ref
 ) {
+  const { locale, t } = useLingGoUiT();
   const editorRef = useRef<HTMLDivElement | null>(null);
   const lastRangeRef = useRef<Range | null>(null);
   const lastSerializedRef = useRef<string>(value);
   const isComposingRef = useRef(false);
   const [hasContent, setHasContent] = useState(Boolean(value.trim()));
+
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!el) return;
+    const label = t('quote.remove', '移除引用');
+    el.querySelectorAll('[data-quote-remove="true"]').forEach((btn) => {
+      btn.setAttribute('aria-label', label);
+    });
+  }, [locale, t]);
 
   const saveSelectionRange = useCallback(() => {
     const el = editorRef.current;

@@ -19,6 +19,13 @@ const BINARY_EXT_RE = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|eot|pdf|zip)$/i;
 const IGNORED_NAMES = new Set(['.DS_Store', '__pycache__']);
 const EDGE_CACHE_TTL_SECONDS = 3600;
 const STALE_WHILE_REVALIDATE_SECONDS = 86400;
+const MAX_DEMO_CONVERSATIONS = 50;
+const MAX_DEMO_MESSAGES_PER_CONV = 200;
+const MAX_DEMO_PENDING_ACTIONS = 50;
+const MAX_DEMO_ATTACHMENT_BYTES = 128 * 1024;
+const MAX_PARSE_FILE_BYTES = 64 * 1024;
+const UPSTREAM_FETCH_CONCURRENCY = 6;
+let cachedAddonData = null;
 
 const DEMO_TOOLS = [
   {
@@ -187,12 +194,65 @@ function corsHeaders(extra = {}) {
   };
 }
 
+function mapWithConcurrency(items, limit, fn) {
+  const results = new Array(items.length);
+  let nextIdx = 0;
+  async function worker() {
+    while (nextIdx < items.length) {
+      const idx = nextIdx++;
+      results[idx] = await fn(items[idx], idx);
+    }
+  }
+  const workerCount = Math.min(Math.max(1, limit), items.length);
+  return Promise.all(Array.from({ length: workerCount }, () => worker())).then(() => results);
+}
+
+function enforceDemoBounds() {
+  while (demoState.conversations.length > MAX_DEMO_CONVERSATIONS) {
+    const removed = demoState.conversations.pop();
+    if (removed) {
+      demoState.messagesByConv.delete(removed.id);
+    }
+  }
+  if (demoState.pendingActions.size > MAX_DEMO_PENDING_ACTIONS) {
+    const excess = demoState.pendingActions.size - MAX_DEMO_PENDING_ACTIONS;
+    let deleted = 0;
+    for (const key of demoState.pendingActions.keys()) {
+      demoState.pendingActions.delete(key);
+      deleted += 1;
+      if (deleted >= excess) break;
+    }
+  }
+}
+
+function sanitizeDemoAttachments(rawAttachments) {
+  if (!Array.isArray(rawAttachments)) return [];
+  const safe = [];
+  for (const item of rawAttachments.slice(0, 8)) {
+    if (!item || typeof item !== 'object') continue;
+    const jsonSize = JSON.stringify(item).length;
+    if (jsonSize > MAX_DEMO_ATTACHMENT_BYTES) {
+      safe.push({
+        kind: item.kind,
+        filename: String(item.filename || 'attachment').slice(0, 120),
+        contentType: String(item.contentType || 'application/octet-stream').slice(0, 80),
+        size: Number(item.size) || jsonSize,
+        truncated: true,
+        summary: '在线沙箱已省略超大附件正文',
+      });
+    } else {
+      safe.push(item);
+    }
+  }
+  return safe;
+}
+
 function jsonResponse(
   data,
   status = 200,
   cacheControl = `public, max-age=300, s-maxage=${EDGE_CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_WHILE_REVALIDATE_SECONDS}`
 ) {
-  return new Response(`${JSON.stringify(data, null, 2)}\n`, {
+  return new Response(`${JSON.stringify(data)}\n`, {
     status,
     headers: corsHeaders({
       'content-type': 'application/json; charset=utf-8',
@@ -219,12 +279,16 @@ function textResponse(
   });
 }
 
-async function fetchUpstreamJson(url) {
+async function fetchUpstreamJson(url, env = {}) {
+  const headers = {
+    accept: 'application/json',
+    'user-agent': 'linggo-registry-worker/1.8.0',
+  };
+  if (env.GITHUB_TOKEN && url.startsWith('https://api.github.com/')) {
+    headers.authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  }
   const res = await fetch(url, {
-    headers: {
-      accept: 'application/json',
-      'user-agent': 'linggo-registry-worker/1.8.0',
-    },
+    headers,
     cf: {
       cacheEverything: true,
       cacheTtl: EDGE_CACHE_TTL_SECONDS,
@@ -292,6 +356,17 @@ function listDirectFileSpecs(item, treePaths) {
   return specs;
 }
 
+async function loadRegistryOnly(env) {
+  const repo = env.GITHUB_REPO || DEFAULT_REPO;
+  const ref = env.GITHUB_REF || DEFAULT_REF;
+  const registryUrl = `https://raw.githubusercontent.com/${repo}/${ref}/registry.json`;
+  const registry = await fetchUpstreamJson(registryUrl, env);
+  if (!registry || typeof registry.items !== 'object') {
+    throw new Error('Upstream registry.json is invalid: missing items');
+  }
+  return { repo, ref, registry };
+}
+
 async function loadRegistryAndTree(env) {
   const repo = env.GITHUB_REPO || DEFAULT_REPO;
   const ref = env.GITHUB_REF || DEFAULT_REF;
@@ -299,8 +374,8 @@ async function loadRegistryAndTree(env) {
   const treeUrl = `https://api.github.com/repos/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`;
 
   const [registry, treeData] = await Promise.all([
-    fetchUpstreamJson(registryUrl),
-    fetchUpstreamJson(treeUrl),
+    fetchUpstreamJson(registryUrl, env),
+    fetchUpstreamJson(treeUrl, env),
   ]);
 
   if (!registry || typeof registry.items !== 'object') {
@@ -397,8 +472,10 @@ async function buildItemPayload(id, repo, ref, registry, treePaths) {
   const directSpecs = listDirectFileSpecs(item, treePaths);
   const decoder = new TextDecoder('utf-8', { fatal: false });
 
-  const files = await Promise.all(
-    directSpecs.map(async (spec) => {
+  const files = await mapWithConcurrency(
+    directSpecs,
+    UPSTREAM_FETCH_CONCURRENCY,
+    async (spec) => {
       const rawUrl = `https://raw.githubusercontent.com/${repo}/${ref}/${spec.source}`;
       const bytes = await fetchUpstreamBytes(rawUrl);
       const sha256 = await sha256Hex(bytes);
@@ -412,7 +489,7 @@ async function buildItemPayload(id, repo, ref, registry, treePaths) {
         encoding: isBinary ? 'base64' : 'utf8',
         content: isBinary ? bytesToBase64(bytes) : decoder.decode(bytes),
       };
-    })
+    }
   );
 
   return {
@@ -468,13 +545,16 @@ async function handleApiRequest(request, env) {
 
   // 2. /api/demo/addon-run (serves real build-time sharp/pixelmatch results)
   if (pathname === '/api/demo/addon-run') {
-    const assetRes = await env.ASSETS.fetch(
-      new Request(new URL('/uploads/demo-samples/addon-results.json', request.url))
-    );
-    if (!assetRes.ok) {
-      return noStoreJson({ ok: false, message: '演示样本资源未就绪' }, 500);
+    if (!cachedAddonData) {
+      const assetRes = await env.ASSETS.fetch(
+        new Request(new URL('/uploads/demo-samples/addon-results.json', request.url))
+      );
+      if (!assetRes.ok) {
+        return noStoreJson({ ok: false, message: '演示样本资源未就绪' }, 500);
+      }
+      cachedAddonData = await assetRes.json();
     }
-    const addonData = await assetRes.json();
+    const addonData = cachedAddonData;
     if (request.method === 'GET') {
       return noStoreJson({ ok: true, samples: addonData.samples });
     }
@@ -530,11 +610,13 @@ async function handleApiRequest(request, env) {
           400
         );
       }
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      const truncated = file.size > MAX_PARSE_FILE_BYTES;
+      const headBlob = truncated ? file.slice(0, MAX_PARSE_FILE_BYTES) : file;
+      const bytes = new Uint8Array(await headBlob.arrayBuffer());
       const rawText = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
       const maxChars = 16000;
-      const truncated = rawText.length > maxChars;
-      const extractedText = truncated ? rawText.slice(0, maxChars) : rawText;
+      const charTruncated = truncated || rawText.length > maxChars;
+      const extractedText = rawText.length > maxChars ? rawText.slice(0, maxChars) : rawText;
       const lines = rawText ? rawText.split('\n').length : 0;
       return noStoreJson({
         ok: true,
@@ -544,8 +626,8 @@ async function handleApiRequest(request, env) {
           contentType: file.type || 'text/plain',
           size: file.size,
           extractedText,
-          truncated,
-          summary: `${ext.toUpperCase()} 文本 · ${lines} 行 · ${rawText.length} 字符${truncated ? '（已按 16KB 上限截断）' : ''}`,
+          truncated: charTruncated,
+          summary: `${ext.toUpperCase()} 文本 · ${lines} 行 · ${rawText.length} 字符${charTruncated ? '（已按 16KB / 64KB 上限截断）' : ''}`,
         },
       });
     } catch (err) {
@@ -586,6 +668,7 @@ async function handleApiRequest(request, env) {
       };
       demoState.conversations.unshift(conv);
       demoState.messagesByConv.set(id, []);
+      enforceDemoBounds();
       return noStoreJson({ ok: true, conversation: conv }, 201);
     }
   }
@@ -742,6 +825,14 @@ async function handleApiRequest(request, env) {
       };
       demoState.conversations.unshift(conv);
       demoState.messagesByConv.set(convId, []);
+      enforceDemoBounds();
+    } else {
+      const existingIdx = demoState.conversations.findIndex((c) => c.id === convId);
+      if (existingIdx > 0) {
+        demoState.conversations.splice(existingIdx, 1);
+        demoState.conversations.unshift(conv);
+      }
+      conv.updatedAt = now;
     }
 
     const convMsgs = demoState.messagesByConv.get(convId) || [];
@@ -751,12 +842,15 @@ async function handleApiRequest(request, env) {
       role: 'user',
       content: message,
       thinking: null,
-      attachments: Array.isArray(body.attachments) ? body.attachments : [],
+      attachments: sanitizeDemoAttachments(body.attachments),
       toolEvents: [],
       pendingActions: [],
       createdAt: now,
     };
     convMsgs.push(userMsg);
+    if (convMsgs.length > MAX_DEMO_MESSAGES_PER_CONV) {
+      convMsgs.splice(0, convMsgs.length - MAX_DEMO_MESSAGES_PER_CONV);
+    }
 
     const wantsClearDemo = /清空|删除备忘|高危|确认/i.test(message);
     const assistantId = demoState.nextMsgId++;
@@ -825,6 +919,10 @@ async function handleApiRequest(request, env) {
       },
     };
     convMsgs.push(assistantMsg);
+    if (convMsgs.length > MAX_DEMO_MESSAGES_PER_CONV) {
+      convMsgs.splice(0, convMsgs.length - MAX_DEMO_MESSAGES_PER_CONV);
+    }
+    enforceDemoBounds();
     demoState.messagesByConv.set(convId, convMsgs);
 
     const events = [
@@ -846,7 +944,8 @@ async function handleApiRequest(request, env) {
       status: 200,
       headers: corsHeaders({
         'content-type': 'application/x-ndjson; charset=utf-8',
-        'cache-control': 'no-store',
+        'cache-control': 'no-cache, no-transform',
+        'x-accel-buffering': 'no',
       }),
     });
   }
@@ -928,22 +1027,48 @@ export default {
       }
 
       try {
-        const { repo, ref: effectiveRef, registry, treePaths } = await loadRegistryAndTree(env);
-        let response;
-
-        if (pathname === '/index.json') {
-          response = jsonResponse(buildIndexPayload(registry, treePaths, baseUrl));
-        } else if (pathname === '/registry.json') {
-          response = jsonResponse(registry);
-        } else if (pathname === '/llms.txt') {
-          response = textResponse(buildLlmsTxt(registry, baseUrl, repo));
-        } else {
-          const rawId = decodeURIComponent(pathname.slice('/items/'.length, -'.json'.length));
-          if (!rawId || rawId.includes('/') || !registry.items?.[rawId]) {
-            return jsonResponse({ ok: false, error: `Registry item not found: ${rawId}` }, 404, 'no-store');
+        if (env.ASSETS) {
+          const staticAssetRes = await env.ASSETS.fetch(
+            new Request(new URL(pathname, request.url), { method: 'GET' })
+          );
+          if (staticAssetRes.ok) {
+            const headers = new Headers(corsHeaders());
+            const staticCt = staticAssetRes.headers.get('content-type');
+            if (staticCt) headers.set('content-type', staticCt);
+            headers.set(
+              'cache-control',
+              `public, max-age=300, s-maxage=${EDGE_CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_WHILE_REVALIDATE_SECONDS}`
+            );
+            const staticOut = new Response(staticAssetRes.body, {
+              status: staticAssetRes.status,
+              headers,
+            });
+            ctx.waitUntil(cache.put(cacheKey, staticOut.clone()));
+            return request.method === 'HEAD'
+              ? new Response(null, { status: staticOut.status, headers: staticOut.headers })
+              : staticOut;
           }
-          const itemPayload = await buildItemPayload(rawId, repo, effectiveRef, registry, treePaths);
-          response = jsonResponse(itemPayload);
+        }
+
+        let response;
+        if (pathname === '/registry.json' || pathname === '/llms.txt') {
+          const { repo, registry } = await loadRegistryOnly(env);
+          response =
+            pathname === '/registry.json'
+              ? jsonResponse(registry)
+              : textResponse(buildLlmsTxt(registry, baseUrl, repo));
+        } else {
+          const { repo, ref: effectiveRef, registry, treePaths } = await loadRegistryAndTree(env);
+          if (pathname === '/index.json') {
+            response = jsonResponse(buildIndexPayload(registry, treePaths, baseUrl));
+          } else {
+            const rawId = decodeURIComponent(pathname.slice('/items/'.length, -'.json'.length));
+            if (!rawId || rawId.includes('/') || !registry.items?.[rawId]) {
+              return jsonResponse({ ok: false, error: `Registry item not found: ${rawId}` }, 404, 'no-store');
+            }
+            const itemPayload = await buildItemPayload(rawId, repo, effectiveRef, registry, treePaths);
+            response = jsonResponse(itemPayload);
+          }
         }
 
         if (response.ok) {
@@ -974,10 +1099,10 @@ export default {
     const contentType = assetRes.headers.get('content-type') || '';
     if (contentType.includes('text/html')) {
       const headers = new Headers(assetRes.headers);
-      headers.set('cache-control', 'no-cache, no-store, must-revalidate');
-      headers.set('cdn-cache-control', 'no-store');
-      headers.set('pragma', 'no-cache');
-      headers.set('expires', '0');
+      headers.set('cache-control', 'public, max-age=0, must-revalidate');
+      headers.set('cdn-cache-control', 'public, s-maxage=300, stale-while-revalidate=86400');
+      headers.delete('pragma');
+      headers.delete('expires');
       return new Response(assetRes.body, {
         status: assetRes.status,
         statusText: assetRes.statusText,

@@ -21,6 +21,7 @@ import { demoOwner, linggoStore, toPendingView } from '@/lib/linggo-adapter/stor
 import {
   LINGGO_TOOLS,
   buildSystemPrompt,
+  formatPageContextMessage,
   type LingGoToolExecutionResult,
 } from '@/lib/linggo-adapter/tools';
 
@@ -111,7 +112,8 @@ export async function POST(req: Request) {
         }
 
         const model = buildPiModel(runtimeConfig);
-        const systemPrompt = buildSystemPrompt(body.pageContext);
+        const systemPrompt = buildSystemPrompt();
+        const pageContextText = formatPageContextMessage(body.pageContext);
         const historyRows = linggoStore.getRawMessages(convId!).slice(0, -1);
         const priorPiMessages = convertStoredRowsToPiMessages(historyRows, model, {
           visionEnabled: runtimeConfig.visionEnabled,
@@ -227,9 +229,12 @@ export async function POST(req: Request) {
           }
         });
 
-        const currentUserMessage = buildPiUserMessageFromRow(userMsg, {
-          visionEnabled: runtimeConfig.visionEnabled,
-        });
+        const currentUserMessage = buildPiUserMessageFromRow(
+          pageContextText
+            ? { ...userMsg, content: `${userMsg.content}\n\n${pageContextText}` }
+            : userMsg,
+          { visionEnabled: runtimeConfig.visionEnabled }
+        );
         try {
           await agent.prompt(currentUserMessage);
         } finally {

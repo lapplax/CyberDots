@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import LingGoDotPerimeterOverlay from './LingGoDotPerimeterOverlay';
 import LingGoMark from './LingGoMark';
+import { translateLingGoUi, useLingGoUiT } from './i18n-bridge';
 import type {
   AgentMessageView,
   AgentPendingActionView,
@@ -118,7 +119,11 @@ function resolveToolEventsWithPending(
       case 'pending':
         return { ...ev, status: 'pending_confirmation' };
       case 'executing':
-        return { ...ev, status: 'running', summary: '正在执行高危操作...' };
+        return {
+          ...ev,
+          status: 'running',
+          summary: translateLingGoUi('timeline.executingHighRisk', '正在执行高危操作...'),
+        };
       case 'confirmed':
         return {
           ...ev,
@@ -134,7 +139,7 @@ function resolveToolEventsWithPending(
           status: 'cancelled',
           ok: false,
           writtenToDraft: false,
-          summary: matched.resultSummary || '已取消',
+          summary: matched.resultSummary || translateLingGoUi('timeline.cancelled', '已取消'),
           errorMessage: undefined,
         };
       case 'expired':
@@ -143,7 +148,9 @@ function resolveToolEventsWithPending(
           status: 'expired',
           ok: false,
           writtenToDraft: false,
-          summary: matched.resultSummary || '已超过 30 分钟有效期并失效',
+          summary:
+            matched.resultSummary ||
+            translateLingGoUi('timeline.expired', '已超过 30 分钟有效期并失效'),
           errorMessage: undefined,
         };
       case 'failed':
@@ -152,7 +159,7 @@ function resolveToolEventsWithPending(
           status: 'error',
           ok: false,
           writtenToDraft: false,
-          summary: matched.resultSummary || '执行失败',
+          summary: matched.resultSummary || translateLingGoUi('timeline.failed', '执行失败'),
           errorMessage: matched.errorMessage || ev.errorMessage,
         };
       case 'interrupted':
@@ -161,8 +168,15 @@ function resolveToolEventsWithPending(
           status: 'error',
           ok: false,
           writtenToDraft: false,
-          summary: matched.resultSummary || '执行中断（状态待核对）',
-          errorMessage: matched.errorMessage || '执行结果尚未确认，请先核对业务状态',
+          summary:
+            matched.resultSummary ||
+            translateLingGoUi('timeline.interrupted', '执行中断（状态待核对）'),
+          errorMessage:
+            matched.errorMessage ||
+            translateLingGoUi(
+              'timeline.interruptedError',
+              '执行结果尚未确认，请先核对业务状态'
+            ),
         };
     }
   });
@@ -179,21 +193,26 @@ export function AgentThinkingIndicator({
   timeline: TimelineEntry[];
   accentClass?: string;
 }) {
-  let statusLabel = '正在思考';
+  const { t } = useLingGoUiT();
+  let statusLabel = t('timeline.statusThinking', '正在思考');
+  let callingTool = false;
   for (let i = timeline.length - 1; i >= 0; i -= 1) {
     const entry = timeline[i];
     if (entry.kind === 'tools') {
       const running = [...entry.events].reverse().find((ev) => ev.status === 'running');
       if (running) {
-        statusLabel = `正在调用 ${running.title || running.toolName}`;
+        statusLabel = t('timeline.statusCalling', '正在调用 {tool}', {
+          tool: running.title || running.toolName,
+        });
+        callingTool = true;
         break;
       }
     }
   }
-  if (statusLabel === '正在思考' && timeline.length > 0) {
+  if (!callingTool && timeline.length > 0) {
     const latest = timeline[timeline.length - 1];
     if (latest.kind === 'thinking') {
-      statusLabel = '正在深度思考';
+      statusLabel = t('timeline.statusDeepThinking', '正在深度思考');
     }
   }
 
@@ -247,6 +266,7 @@ export function ThinkingBlock({
   stepLabel?: string;
   theme?: LingGoThemeTokens;
 }) {
+  const { t } = useLingGoUiT();
   const [opened, setOpened] = useState(defaultOpened);
   const userToggledRef = useRef(false);
   const prevStreamingRef = useRef(isStreaming);
@@ -286,10 +306,13 @@ export function ThinkingBlock({
           <Brain className={`h-3.5 w-3.5 shrink-0 ${theme.iconClass}`} />
         )}
         <span className="font-medium">
-          {stepLabel || (isStreaming ? '思考中' : '思考过程')}
+          {stepLabel ||
+            (isStreaming
+              ? t('timeline.thinkingLive', '思考中')
+              : t('timeline.thinkingDone', '思考过程'))}
         </span>
         <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
-          {trimmed.length} 字
+          {t('timeline.charCount', '{count} 字', { count: trimmed.length })}
         </span>
         {opened ? (
           <ChevronUp className="h-3 w-3 opacity-70" />
@@ -326,6 +349,7 @@ export function ToolEventsBlock({
   defaultOpened?: boolean;
   theme?: LingGoThemeTokens;
 }) {
+  const { t } = useLingGoUiT();
   const [opened, setOpened] = useState(defaultOpened);
   if (!events || events.length === 0) return null;
 
@@ -346,7 +370,9 @@ export function ToolEventsBlock({
         ) : (
           <Wrench className={`h-3.5 w-3.5 shrink-0 ${theme.iconClass}`} />
         )}
-        <span className="font-medium">调用了 {resolvedEvents.length} 个工具</span>
+        <span className="font-medium">
+          {t('timeline.calledTools', '调用了 {count} 个工具', { count: resolvedEvents.length })}
+        </span>
         {!opened && hasRunning && (
           <Badge
             size="xs"
@@ -354,17 +380,17 @@ export function ToolEventsBlock({
             variant="light"
             leftSection={<Loader2 className="h-2.5 w-2.5 animate-spin" />}
           >
-            执行中
+            {t('timeline.stateRunning', '执行中')}
           </Badge>
         )}
         {hasWrite && (
           <Badge size="xs" color="teal" variant="light">
-            已写草稿
+            {t('timeline.stateDraft', '已写草稿')}
           </Badge>
         )}
         {hasError && (
           <Badge size="xs" color="red" variant="light">
-            含错误
+            {t('timeline.stateHasError', '含错误')}
           </Badge>
         )}
         {opened ? <ChevronUp className="h-3 w-3 opacity-70" /> : <ChevronDown className="h-3 w-3 opacity-70" />}
@@ -402,21 +428,21 @@ export function ToolEventsBlock({
                 >
                   {ev.status === 'completed'
                     ? ev.writtenToDraft
-                      ? '已写草稿'
-                      : '已读取'
+                      ? t('timeline.stateDraft', '已写草稿')
+                      : t('timeline.stateRead', '已读取')
                     : ev.status === 'pending_confirmation'
-                      ? '待确认'
+                      ? t('timeline.statePending', '待确认')
                       : ev.status === 'running'
-                        ? '执行中'
+                        ? t('timeline.stateRunning', '执行中')
                         : ev.status === 'cancelled'
-                          ? '已取消'
+                          ? t('timeline.stateCancelled', '已取消')
                           : ev.status === 'expired'
-                            ? '已过期'
-                            : '失败'}
+                            ? t('timeline.stateExpired', '已过期')
+                            : t('timeline.stateFailed', '失败')}
                 </Badge>
                 {ev.truncated && (
                   <Badge size="xs" color="orange" variant="outline">
-                    结果已截断
+                    {t('timeline.truncated', '结果已截断')}
                   </Badge>
                 )}
               </div>
@@ -449,6 +475,7 @@ export function InterleavedTimelineBlock({
   isStreaming?: boolean;
   theme?: LingGoThemeTokens;
 }) {
+  const { t } = useLingGoUiT();
   const [outerOpened, setOuterOpened] = useState(isStreaming);
   if (!entries || entries.length === 0) return null;
 
@@ -476,7 +503,11 @@ export function InterleavedTimelineBlock({
             content={entry.content}
             isStreaming={isStreaming && isLatest}
             defaultOpened={isStreaming && isLatest}
-            stepLabel={isStreaming && isLatest ? `第 ${thinkSeq} 轮思考（实时）` : `第 ${thinkSeq} 轮思考`}
+            stepLabel={
+              isStreaming && isLatest
+                ? t('timeline.roundLive', '第 {seq} 轮思考（实时）', { seq: thinkSeq })
+                : t('timeline.roundDone', '第 {seq} 轮思考', { seq: thinkSeq })
+            }
             theme={theme}
           />
         );
@@ -505,20 +536,20 @@ export function InterleavedTimelineBlock({
         className="inline-flex cursor-pointer items-center gap-1.5 py-0.5 text-left text-neutral-500 transition-colors hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200"
       >
         <Sparkles className={`h-3.5 w-3.5 shrink-0 ${theme.iconClass}`} />
-        <span className="font-medium">思考与执行过程</span>
+        <span className="font-medium">{t('timeline.groupTitle', '思考与执行过程')}</span>
         <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
           {thinkingCount > 0
-            ? `${thinkingCount} 轮思考${totalTools > 0 ? ` · ${totalTools} 次工具` : ''}`
-            : `${totalTools} 次工具`}
+            ? `${t('timeline.groupMetaThink', '{count} 轮思考', { count: thinkingCount })}${totalTools > 0 ? ` · ${t('timeline.groupMetaTools', '{count} 次工具', { count: totalTools })}` : ''}`
+            : t('timeline.groupMetaTools', '{count} 次工具', { count: totalTools })}
         </span>
         {hasWrite && (
           <Badge size="xs" color="teal" variant="light">
-            已写草稿
+            {t('timeline.stateDraft', '已写草稿')}
           </Badge>
         )}
         {hasError && (
           <Badge size="xs" color="red" variant="light">
-            含错误
+            {t('timeline.stateHasError', '含错误')}
           </Badge>
         )}
         {outerOpened ? (

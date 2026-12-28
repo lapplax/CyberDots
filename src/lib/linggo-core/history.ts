@@ -304,6 +304,7 @@ export function toAgentMessageView<TDiffLine = unknown>(
       : parsedToolMeta.thinking;
   const runStats = safeParseRunStats(row.runStatsJson) ?? parsedToolMeta.runStats;
   const meta = safeParseJsonObject(row.metaJson);
+  const functionCalls = safeParseJsonArray<StoredFunctionCall>(row.functionCallsJson);
 
   return {
     id: row.id,
@@ -311,6 +312,7 @@ export function toAgentMessageView<TDiffLine = unknown>(
     role,
     content: row.content,
     callId: row.callId,
+    ...(functionCalls.length > 0 ? { functionCalls } : {}),
     toolEvents: parsedToolMeta.toolEvents,
     attachments: safeParseJsonArray<AgentAttachment>(row.attachmentsJson),
     pendingActions: pendingActionsByMessageId.get(row.id) ?? [],

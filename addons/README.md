@@ -1,11 +1,11 @@
 # LingGo Kit 可选附带工具包（Add-ons）
 
-> **重要说明：本目录下的全部 8 个工具与 QA 插件均为「完全可选（Optional）」组件。**
+> **重要说明：本目录下的全部 9 个前端/工具与 QA 插件均为「完全可选（Optional）」组件（另含 2 个服务端插件 `addon-tool-loopback`、`addon-pi-runner`，共 11 个）。**
 > - **不需要时**：完全不用安装，也不会影响灵构核心运行，不增加任何额外依赖。
 > - **需要时**：通过 `node scripts/linggo.mjs add addon-<名称> --target <目标项目>` 按需安装（会自动体检并提示缺失依赖）。
 > - 原 `addons/admin-controls/` 已收口为 UI 层标准表单控件包 `ui/controls/`（Item ID：`ui-controls`），请通过 `node scripts/linggo.mjs add ui-controls --target <目标项目>` 接入。
 
-## 一、可选工具包总览（共 8 个）
+## 一、可选工具包总览（前端/工具 9 个，另含 2 个服务端插件共 11 个）
 
 | Registry Item | 目录 | 暴露的工具 / 接口 | 适用场景 | 额外依赖 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -14,6 +14,7 @@
 | `addon-image-tools` | `addons/image-tools/` | `image_inspect`（只读）<br>`image_crop`（写入） | 让模型主动加载图片看图读尺寸；按像素或百分比精准裁剪图片生成新 PNG | 无（复用核心 `sharp`） |
 | `addon-doc-parser` | `addons/doc-parser/` | `POST /api/linggo/parse-file` | 对话框拖入 `.xlsx` / `.docx` / `.pdf` / `.csv` / `.md` / `.txt` / `.json` 自动提取文本（`parser.ts` 受控，`route.ts` 归宿主 `owned`） | 按需装 `exceljs` / `mammoth` / `unpdf` |
 | `addon-live-viewport` | `addons/live-viewport/` | `LiveViewportCard.tsx`<br>`createMjpegStreamResponse` | 浏览器 16:9 实时直播视口（呼吸绿点 LIVE、分段切换、防闪烁底图、坐标拾取、Lightbox）+ 按需 MJPEG 推流（锁让路） | `lucide-react`（零 UI 框架依赖） |
+| `addon-i18n` | `addons/i18n/` | `LingGoLocaleProvider`<br>`LingGoLocaleSwitcher`<br>`registerLingGoI18nBridge` | 可插拔 5 语种国际化（`zh_CN` / `zh_HK` / `en_US` / `ja_JP` / `ko_KR`）、零 UI 框架语言切换器与全组件词典桥接 | `lucide-react`（零 UI 框架依赖） |
 | `addon-vision-hybrid` | `addons/vision-hybrid/` | `vision_ocr.swift`<br>`pixel_match.py` | macOS 本地简繁英 Vision OCR（纯 CPU、热态约 300ms）+ 红点/色彩占比/1px 模板混合定位 | `Pillow`（Python） |
 | `addon-net-observer` | `addons/net-observer/` | `net_observer.py` | 只读被动 TCP 抓包、`/dev/bpf0` 权限检测、点击回包校验与协议映射沉淀 | macOS `tcpdump` |
 | `addon-game-qa-kit` | `addons/game-qa-kit/` | `profile.schema.json`、`state_engine.py`、`case_runner.py`、`gm-commands.example.json` | 标准化手游测试适配器框架（数据驱动状态机、GM 造数驱动接口、四级用例与 `NEEDS_CLARIFY` 留证契约） | Python 3.10+ |
@@ -31,8 +32,8 @@ node scripts/linggo.mjs add addon-vision-locate addon-vision-diff addon-image-to
 # 如需文档解析（自动落盘受控 parser.ts 与归宿主自由修改的 parse-file/route.ts）：
 node scripts/linggo.mjs add addon-doc-parser --target <目标项目>
 
-# 如需实时直播视口或本机/手游 QA 工具集：
-node scripts/linggo.mjs add addon-live-viewport --target <目标项目>
+# 如需实时直播视口、可插拔多语言或本机/手游 QA 工具集：
+node scripts/linggo.mjs add addon-live-viewport addon-i18n --target <目标项目>
 node scripts/linggo.mjs add addon-vision-hybrid addon-net-observer addon-game-qa-kit --target <目标项目>
 ```
 

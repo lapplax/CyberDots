@@ -14,6 +14,20 @@ const BINARY_EXT_RE = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|eot|pdf|zip)$/i;
 const IGNORED_NAMES = new Set(['.DS_Store', '__pycache__']);
 const EDGE_CACHE_TTL_SECONDS = 3600;
 const STALE_WHILE_REVALIDATE_SECONDS = 86400;
+const UPSTREAM_FETCH_CONCURRENCY = 6;
+
+function mapWithConcurrency(items, limit, fn) {
+  const results = new Array(items.length);
+  let nextIdx = 0;
+  async function worker() {
+    while (nextIdx < items.length) {
+      const idx = nextIdx++;
+      results[idx] = await fn(items[idx], idx);
+    }
+  }
+  const workerCount = Math.min(Math.max(1, limit), items.length);
+  return Promise.all(Array.from({ length: workerCount }, () => worker())).then(() => results);
+}
 
 function isIgnoredSegment(name) {
   return IGNORED_NAMES.has(name) || name.endsWith('.pyc');
@@ -90,7 +104,7 @@ function corsHeaders(extra = {}) {
 }
 
 function jsonResponse(data, status = 200, cacheControl = `public, max-age=300, s-maxage=${EDGE_CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_WHILE_REVALIDATE_SECONDS}`) {
-  return new Response(`${JSON.stringify(data, null, 2)}\n`, {
+  return new Response(`${JSON.stringify(data)}\n`, {
     status,
     headers: corsHeaders({
       'content-type': 'application/json; charset=utf-8',
@@ -109,11 +123,16 @@ function textResponse(text, status = 200, cacheControl = `public, max-age=300, s
   });
 }
 
-async function fetchUpstreamJson(url, ctx, headers = {}) {
+async function fetchUpstreamJson(url, ctx, headers = {}, env = {}) {
+  const authHeaders =
+    env?.GITHUB_TOKEN && url.startsWith('https://api.github.com/')
+      ? { authorization: `Bearer ${env.GITHUB_TOKEN}` }
+      : {};
   const res = await fetch(url, {
     headers: {
       accept: 'application/json',
       'user-agent': 'linggo-registry-worker/1.8.0',
+      ...authHeaders,
       ...headers,
     },
     cf: {
@@ -193,6 +212,17 @@ function listDirectFileSpecs(item, treePaths) {
   return specs;
 }
 
+async function loadRegistryOnly(env, ctx) {
+  const repo = env.GITHUB_REPO || DEFAULT_REPO;
+  const ref = env.GITHUB_REF || DEFAULT_REF;
+  const registryUrl = `https://raw.githubusercontent.com/${repo}/${ref}/registry.json`;
+  const registry = await fetchUpstreamJson(registryUrl, ctx, {}, env);
+  if (!registry || typeof registry.items !== 'object') {
+    throw new Error('Upstream registry.json is invalid: missing items');
+  }
+  return { repo, ref, registry };
+}
+
 async function loadRegistryAndTree(env, ctx) {
   const repo = env.GITHUB_REPO || DEFAULT_REPO;
   const ref = env.GITHUB_REF || DEFAULT_REF;
@@ -200,8 +230,8 @@ async function loadRegistryAndTree(env, ctx) {
   const treeUrl = `https://api.github.com/repos/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`;
 
   const [registry, treeData] = await Promise.all([
-    fetchUpstreamJson(registryUrl, ctx),
-    fetchUpstreamJson(treeUrl, ctx),
+    fetchUpstreamJson(registryUrl, ctx, {}, env),
+    fetchUpstreamJson(treeUrl, ctx, {}, env),
   ]);
 
   if (!registry || typeof registry.items !== 'object') {
@@ -300,8 +330,10 @@ async function buildItemPayload(id, repo, ref, registry, treePaths) {
   const directSpecs = listDirectFileSpecs(item, treePaths);
   const decoder = new TextDecoder('utf-8', { fatal: false });
 
-  const files = await Promise.all(
-    directSpecs.map(async (spec) => {
+  const files = await mapWithConcurrency(
+    directSpecs,
+    UPSTREAM_FETCH_CONCURRENCY,
+    async (spec) => {
       const rawUrl = `https://raw.githubusercontent.com/${repo}/${ref}/${spec.source}`;
       const bytes = await fetchUpstreamBytes(rawUrl);
       const sha256 = await sha256Hex(bytes);
@@ -315,7 +347,7 @@ async function buildItemPayload(id, repo, ref, registry, treePaths) {
         encoding: isBinary ? 'base64' : 'utf8',
         content: isBinary ? bytesToBase64(bytes) : decoder.decode(bytes),
       };
-    })
+    }
   );
 
   return {
@@ -368,25 +400,30 @@ export default {
     }
 
     try {
-      const { repo, ref: effectiveRef, registry, treePaths } = await loadRegistryAndTree(env, ctx);
       let response;
 
-      if (pathname === '/' || pathname === '/index.json') {
-        const payload = buildIndexPayload(registry, treePaths, baseUrl);
-        response = jsonResponse(payload);
-      } else if (pathname === '/registry.json') {
-        response = jsonResponse(registry);
-      } else if (pathname === '/llms.txt') {
-        response = textResponse(buildLlmsTxt(registry, baseUrl, repo));
-      } else if (pathname.startsWith('/items/') && pathname.endsWith('.json')) {
-        const rawId = decodeURIComponent(pathname.slice('/items/'.length, -'.json'.length));
-        if (!rawId || rawId.includes('/') || !registry.items?.[rawId]) {
-          return jsonResponse({ ok: false, error: `Registry item not found: ${rawId}` }, 404, 'no-store');
-        }
-        const itemPayload = await buildItemPayload(rawId, repo, effectiveRef, registry, treePaths);
-        response = jsonResponse(itemPayload);
+      if (pathname === '/registry.json' || pathname === '/llms.txt') {
+        const { repo, registry } = await loadRegistryOnly(env, ctx);
+        response =
+          pathname === '/registry.json'
+            ? jsonResponse(registry)
+            : textResponse(buildLlmsTxt(registry, baseUrl, repo));
       } else {
-        return jsonResponse({ ok: false, error: 'Not Found' }, 404, 'no-store');
+        const { repo, ref: effectiveRef, registry, treePaths } = await loadRegistryAndTree(env, ctx);
+
+        if (pathname === '/' || pathname === '/index.json') {
+          const payload = buildIndexPayload(registry, treePaths, baseUrl);
+          response = jsonResponse(payload);
+        } else if (pathname.startsWith('/items/') && pathname.endsWith('.json')) {
+          const rawId = decodeURIComponent(pathname.slice('/items/'.length, -'.json'.length));
+          if (!rawId || rawId.includes('/') || !registry.items?.[rawId]) {
+            return jsonResponse({ ok: false, error: `Registry item not found: ${rawId}` }, 404, 'no-store');
+          }
+          const itemPayload = await buildItemPayload(rawId, repo, effectiveRef, registry, treePaths);
+          response = jsonResponse(itemPayload);
+        } else {
+          return jsonResponse({ ok: false, error: 'Not Found' }, 404, 'no-store');
+        }
       }
 
       if (response.ok) {

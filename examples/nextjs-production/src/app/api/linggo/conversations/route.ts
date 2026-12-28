@@ -6,6 +6,9 @@ import {
 } from '@/lib/linggo-adapter/config';
 import { mysqlLingGoStore } from '@/lib/linggo-adapter/mysql-store';
 
+export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
+
 const handlers = createConversationsHandlers({
   resolveContext: resolveHostContext,
   store: mysqlLingGoStore,

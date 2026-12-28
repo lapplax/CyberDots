@@ -448,6 +448,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 .bbg-theme-track {
   background-color: #f3f3f0;
   border: 1px solid #e5e5e2;
+  border-radius: 8px;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-track {
   background-color: #1c1c1a;
@@ -460,7 +461,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   bottom: 4px;
   left: 4px;
   width: calc(50% - 6px);
-  border-radius: 9999px;
+  border-radius: 6px;
   background-color: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   transform: translateX(0);
@@ -472,38 +473,43 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   transform: translateX(calc(100% + 4px));
 }
 
-/* 顶栏通用胶囊滑块主题开关 */
+/* 顶栏紧凑圆角点阵主题滑块开关 */
 .bbg-theme-switch {
-  background-color: #ededeb;
-  border: 1px solid #dfdfd9;
+  background-color: var(--bbg-surface-subtle, #f3f3f0);
+  background-image: radial-gradient(circle, rgba(23, 23, 22, 0.06) 0.75px, transparent 1px);
+  background-size: 4px 4px;
+  border: 1px solid var(--bbg-border, rgba(23, 23, 22, 0.14));
+  outline-offset: 2px;
 }
 .bbg-theme-switch:hover {
-  border-color: #cfcfc8;
+  border-color: var(--bbg-border-strong, rgba(23, 23, 22, 0.28));
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-switch {
-  background-color: #222220;
-  border-color: #343430;
+  background-color: #1c1c1a;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.06) 0.75px, transparent 1px);
+  background-size: 4px 4px;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-switch:hover {
-  border-color: #464640;
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .bbg-theme-switch-thumb {
   position: absolute;
   top: 3px;
-  left: 4px;
+  left: 3px;
   width: 24px;
   height: 24px;
-  border-radius: 9999px;
+  border-radius: 6px;
   background-color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.09), 0 0 0 1px rgba(0, 0, 0, 0.045);
   transform: translateX(0);
   pointer-events: none;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb {
-  background-color: #3a3a36;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  transform: translateX(24px);
+  background-color: #2e2e2b;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: translateX(28px);
 }
 
 /* 应用中心卡片主入口按钮：克制浅灰底/深炭底，避免亮色模式下整排纯黑条过重 */
@@ -534,12 +540,24 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 .bbg-theme-btn {
   color: #52524e;
   background-color: transparent;
+  transition: color 140ms ease, opacity 140ms ease;
+}
+.bbg-theme-btn .bbg-dot-icon {
+  opacity: 0.48;
+  transition: opacity 160ms ease, transform 180ms ease;
 }
 .bbg-theme-btn:hover {
   color: #171716;
 }
+.bbg-theme-switch:hover .bbg-theme-btn .bbg-dot-icon,
+.bbg-theme-btn:hover .bbg-dot-icon {
+  opacity: 0.85;
+}
 .bbg-theme-btn-light {
   color: #171716;
+}
+.bbg-theme-btn-light .bbg-dot-icon {
+  opacity: 1;
 }
 .bbg-theme-btn-light svg {
   color: #171716;
@@ -552,11 +570,20 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 :root[data-mantine-color-scheme="dark"] .bbg-theme-btn:hover {
   color: #f5f5f3;
 }
+:root[data-mantine-color-scheme="dark"] .bbg-theme-btn-light .bbg-dot-icon {
+  opacity: 0.46;
+}
+:root[data-mantine-color-scheme="dark"] .bbg-theme-switch:hover .bbg-theme-btn-light .bbg-dot-icon {
+  opacity: 0.85;
+}
 :root[data-mantine-color-scheme="dark"] .bbg-theme-btn-light svg {
   color: inherit;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-btn-dark {
   color: #ffffff;
+}
+:root[data-mantine-color-scheme="dark"] .bbg-theme-btn-dark .bbg-dot-icon {
+  opacity: 1;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-btn-dark svg {
   color: #f5f5f3;

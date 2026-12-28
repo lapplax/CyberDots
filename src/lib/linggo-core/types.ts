@@ -84,6 +84,7 @@ export interface AgentMessageView<TDiffLine = LingGoDiffLine> {
   role: 'user' | 'assistant' | 'tool';
   content: string;
   callId: string | null;
+  functionCalls?: StoredFunctionCall[];
   toolEvents: AgentToolEvent[];
   attachments: AgentAttachment[];
   pendingActions: AgentPendingActionView<TDiffLine>[];

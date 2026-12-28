@@ -1,4 +1,5 @@
 import { SegmentedControl, TextInput } from '@mantine/core';
+import { useControlsT } from './i18n-bridge';
 
 export interface MultiTypeOption {
   value: string;
@@ -22,6 +23,7 @@ export function MultiTypeInput({
   size = 'sm',
   w,
 }: MultiTypeInputProps) {
+  const { t } = useControlsT();
   const keys = Object.keys(value ?? {});
   const activeType = keys[0] ?? options[0]?.value ?? '';
   const activeText = activeType ? (value?.[activeType] ?? '') : '';
@@ -47,7 +49,7 @@ export function MultiTypeInput({
         <TextInput
           size={size}
           className="flex-1"
-          placeholder={`请输入${activeLabel}`}
+          placeholder={t('multiType.placeholder', '请输入{label}', { label: activeLabel })}
           value={activeText}
           onChange={(e) => {
             const nextVal = e.currentTarget.value;

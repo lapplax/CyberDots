@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ActionIcon, Badge, Popover, Tabs, TextInput } from '@mantine/core';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
+import { useControlsT } from './i18n-bridge';
 
 export interface GroupedSelectOption {
   value: string;
@@ -48,19 +49,20 @@ export interface MultiGroupedSelectProps extends BaseGroupedSelectProps {
 export type GroupedSelectProps = SingleGroupedSelectProps | MultiGroupedSelectProps;
 
 export function GroupedSelect(props: GroupedSelectProps) {
+  const { t } = useControlsT();
   const {
     label,
-    placeholder = props.multiple ? '请选择（支持多选）' : '请选择或输入',
+    placeholder = props.multiple ? t('select.placeholderMulti', '请选择（支持多选）') : t('select.placeholderSingle', '请选择或输入'),
     tabs,
     options,
     icon,
-    searchPlaceholder = '搜索名称或 ID',
-    manualPlaceholder = props.multiple ? '直填 ID（逗号分隔）' : '直填 ID',
-    emptyText = '暂无匹配项',
-    noDataText = '暂无可选项，可在上方输入框直填 ID 后按回车添加',
-    selectAllLabel = '全选本组',
-    selectedCountFormatter = (count: number) => `已选 ${count} 项`,
-    clearAriaLabel = '清除选择',
+    searchPlaceholder = t('select.searchPlaceholder', '搜索名称或 ID'),
+    manualPlaceholder = props.multiple ? t('select.manualPlaceholderMulti', '直填 ID（逗号分隔）') : t('select.manualPlaceholderSingle', '直填 ID'),
+    emptyText = t('select.emptyText', '暂无匹配项'),
+    noDataText = t('select.noDataText', '暂无可选项，可在上方输入框直填 ID 后按回车添加'),
+    selectAllLabel = t('select.selectAll', '全选本组'),
+    selectedCountFormatter = (count: number) => t('select.selectedCount', '已选 {count} 项', { count }),
+    clearAriaLabel = t('select.clear', '清除选择'),
     clearable = true,
     disabled = false,
     size = 'sm',
@@ -94,7 +96,7 @@ export function GroupedSelect(props: GroupedSelectProps) {
     }
   };
 
-  const effectiveTabs = tabs.length > 0 ? tabs : [{ code: 'all', name: '全部' }];
+  const effectiveTabs = tabs.length > 0 ? tabs : [{ code: 'all', name: t('select.allTab', '全部') }];
   const [activeTab, setActiveTab] = useState<string | null>(effectiveTabs[0]?.code ?? 'all');
 
   useEffect(() => {

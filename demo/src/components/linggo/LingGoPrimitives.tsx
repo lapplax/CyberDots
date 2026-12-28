@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Eye, EyeOff, Loader2, X } from 'lucide-react';
+import { useLingGoUiT } from './i18n-bridge';
 
 export type LgTone = 'blue' | 'teal' | 'yellow' | 'orange' | 'red' | 'gray';
 
@@ -186,6 +187,7 @@ export function LgAlert({
   className?: string;
   children: React.ReactNode;
 }) {
+  const { t } = useLingGoUiT();
   return (
     <div
       role="alert"
@@ -197,7 +199,7 @@ export function LgAlert({
         <button
           type="button"
           onClick={onClose}
-          aria-label="关闭提示"
+          aria-label={t('primitives.closeAlert', '关闭提示')}
           className="shrink-0 cursor-pointer rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
         >
           <X className="h-3.5 w-3.5" />
@@ -364,6 +366,7 @@ export function LgPasswordInput({
   onChange: (val: string) => void;
   wrapInput?: (node: React.ReactNode) => React.ReactNode;
 }) {
+  const { t } = useLingGoUiT();
   const [visible, setVisible] = useState(false);
   const inputNode = (
     <div className="relative flex items-center">
@@ -379,7 +382,7 @@ export function LgPasswordInput({
         type="button"
         disabled={disabled}
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? '隐藏密钥' : '显示密钥'}
+        aria-label={visible ? t('primitives.hideKey', '隐藏密钥') : t('primitives.showKey', '显示密钥')}
         className="absolute right-2 inline-flex cursor-pointer items-center text-[var(--bbg-text-muted,#73736e)] hover:text-[var(--bbg-text,#171716)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {visible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -470,6 +473,7 @@ export function LgModal({
   bare?: boolean;
   children: React.ReactNode;
 }) {
+  const { t } = useLingGoUiT();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -512,7 +516,7 @@ export function LgModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="关闭弹窗"
+              aria-label={t('primitives.closeModal', '关闭弹窗')}
               className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--bbg-text-muted,#73736e)] transition-colors hover:bg-[var(--bbg-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--bbg-text,#171716)]"
             >
               <X className="h-4 w-4" />
@@ -543,6 +547,7 @@ export function LgDrawer({
   className?: string;
   children: React.ReactNode;
 }) {
+  const { t } = useLingGoUiT();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -588,7 +593,7 @@ export function LgDrawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭助手抽屉"
+            aria-label={t('primitives.closeDrawer', '关闭助手抽屉')}
             className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--bbg-text-muted,#73736e)] transition-colors hover:bg-[var(--bbg-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--bbg-text,#171716)]"
           >
             <X className="h-4 w-4" />

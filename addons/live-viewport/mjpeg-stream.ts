@@ -63,8 +63,14 @@ export function createMjpegStreamResponse(
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      let droppedFrames = 0;
+
       const enqueueFrame = (frame: Buffer, contentType: string): boolean => {
         if (closed || signal.aborted) return false;
+        if (controller.desiredSize !== null && controller.desiredSize <= 0) {
+          droppedFrames += 1;
+          return true;
+        }
         try {
           controller.enqueue(buildPartHeader(frame.length, contentType, boundary));
           controller.enqueue(new Uint8Array(frame.buffer, frame.byteOffset, frame.byteLength));
@@ -79,6 +85,7 @@ export function createMjpegStreamResponse(
       const safeClose = () => {
         if (closed) return;
         closed = true;
+        signal.removeEventListener("abort", safeClose);
         try {
           controller.close();
         } catch {
@@ -88,47 +95,54 @@ export function createMjpegStreamResponse(
 
       signal.addEventListener("abort", safeClose, { once: true });
 
-      let lastDiskUpdatedAt = "";
-      const initial = await options.getDiskFrame();
-      if (initial) {
-        lastDiskUpdatedAt = initial.updatedAt;
-        enqueueFrame(initial.buffer, initial.contentType ?? "image/png");
-      }
-
-      while (!closed && !signal.aborted) {
-        const busy = options.isBusy ? await options.isBusy() : false;
-        if (busy) {
-          const disk = await options.getDiskFrame();
-          if (disk && disk.updatedAt !== lastDiskUpdatedAt) {
-            lastDiskUpdatedAt = disk.updatedAt;
-            enqueueFrame(disk.buffer, disk.contentType ?? "image/png");
-          }
-          await sleep(busyWaitMs, signal);
-          continue;
+      try {
+        let lastDiskUpdatedAt = "";
+        const initial = await options.getDiskFrame();
+        if (initial) {
+          lastDiskUpdatedAt = initial.updatedAt;
+          enqueueFrame(initial.buffer, initial.contentType ?? "image/png");
         }
 
-        const captureStartMs = Date.now();
-        const live = await options.captureLiveFrame();
-        if (live) {
-          if (!enqueueFrame(live.buffer, live.contentType ?? "image/png")) {
-            break;
+        while (!closed && !signal.aborted) {
+          if (controller.desiredSize !== null && controller.desiredSize <= 0) {
+            await sleep(Math.min(intervalMs, 250), signal);
+            continue;
           }
-          const elapsedMs = Date.now() - captureStartMs;
-          const remainingMs = Math.max(0, intervalMs - elapsedMs);
-          if (remainingMs > 0) {
-            await sleep(remainingMs, signal);
+          const busy = options.isBusy ? await options.isBusy() : false;
+          if (busy) {
+            const disk = await options.getDiskFrame();
+            if (disk && disk.updatedAt !== lastDiskUpdatedAt) {
+              lastDiskUpdatedAt = disk.updatedAt;
+              enqueueFrame(disk.buffer, disk.contentType ?? "image/png");
+            }
+            await sleep(busyWaitMs, signal);
+            continue;
           }
-        } else {
-          const disk = await options.getDiskFrame();
-          if (disk && disk.updatedAt !== lastDiskUpdatedAt) {
-            lastDiskUpdatedAt = disk.updatedAt;
-            enqueueFrame(disk.buffer, disk.contentType ?? "image/png");
-          }
-          await sleep(retryWaitMs, signal);
-        }
-      }
 
-      safeClose();
+          const captureStartMs = Date.now();
+          const live = await options.captureLiveFrame();
+          if (live) {
+            if (!enqueueFrame(live.buffer, live.contentType ?? "image/png")) {
+              break;
+            }
+            const elapsedMs = Date.now() - captureStartMs;
+            const remainingMs = Math.max(0, intervalMs - elapsedMs);
+            if (remainingMs > 0) {
+              await sleep(remainingMs, signal);
+            }
+          } else {
+            const disk = await options.getDiskFrame();
+            if (disk && disk.updatedAt !== lastDiskUpdatedAt) {
+              lastDiskUpdatedAt = disk.updatedAt;
+              enqueueFrame(disk.buffer, disk.contentType ?? "image/png");
+            }
+            await sleep(retryWaitMs, signal);
+          }
+        }
+      } finally {
+        void droppedFrames;
+        safeClose();
+      }
     },
     cancel() {
       closed = true;

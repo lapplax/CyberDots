@@ -56,7 +56,7 @@ export async function getProductionModelStatus(
 }
 
 const AUDIT_RING_KEY = '__linggoProductionAuditEvents__';
-const RECOVERY_KEY = '__linggoProductionRecovered__';
+const RECOVERY_PROMISE_KEY = '__linggoProductionRecoveryPromise__';
 
 export function recordProductionAudit(event: LingGoAuditEvent): void {
   const g = globalThis as Record<string, unknown>;
@@ -73,13 +73,21 @@ export function getRecordedProductionAudits(): LingGoAuditEvent[] {
 
 export async function ensureStartupRecoveryOnce(): Promise<void> {
   const g = globalThis as Record<string, unknown>;
-  if (g[RECOVERY_KEY]) return;
-  g[RECOVERY_KEY] = true;
-  if (mysqlLingGoStore.recoverInterruptedOnStartup) {
-    try {
-      await mysqlLingGoStore.recoverInterruptedOnStartup();
-    } catch {
-      g[RECOVERY_KEY] = false;
-    }
+  const existing = g[RECOVERY_PROMISE_KEY] as Promise<void> | undefined;
+  if (existing) {
+    await existing;
+    return;
   }
+  const run = (async () => {
+    try {
+      if (mysqlLingGoStore.recoverInterruptedOnStartup) {
+        await mysqlLingGoStore.recoverInterruptedOnStartup();
+      }
+    } catch (err) {
+      g[RECOVERY_PROMISE_KEY] = undefined;
+      throw err;
+    }
+  })();
+  g[RECOVERY_PROMISE_KEY] = run;
+  await run;
 }

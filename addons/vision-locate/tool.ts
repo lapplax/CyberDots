@@ -11,14 +11,51 @@ export interface VisionLocateToolOptions {
   loadImageBuffer?: (url: string) => Promise<Buffer | null>;
 }
 
+const IMAGE_FETCH_TIMEOUT_MS = 15_000;
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+
+async function readResponseWithLimit(resp: Response, maxBytes: number): Promise<Buffer | null> {
+  const contentLen = resp.headers.get('content-length');
+  if (contentLen) {
+    const parsed = Number(contentLen);
+    if (Number.isFinite(parsed) && parsed > maxBytes) {
+      return null;
+    }
+  }
+  if (!resp.body) {
+    const buf = Buffer.from(await resp.arrayBuffer());
+    return buf.byteLength > maxBytes ? null : buf;
+  }
+  const reader = resp.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+  return Buffer.concat(chunks, total);
+}
+
 async function defaultLoadImageBuffer(rawUrl: string): Promise<Buffer | null> {
   const clean = (rawUrl || '').trim();
   if (!clean) return null;
   if (clean.startsWith('http://') || clean.startsWith('https://')) {
     try {
-      const resp = await fetch(clean);
+      const resp = await fetch(clean, {
+        signal: AbortSignal.timeout(IMAGE_FETCH_TIMEOUT_MS),
+      });
       if (!resp.ok) return null;
-      return Buffer.from(await resp.arrayBuffer());
+      return await readResponseWithLimit(resp, MAX_IMAGE_BYTES);
     } catch {
       return null;
     }
@@ -28,6 +65,8 @@ async function defaultLoadImageBuffer(rawUrl: string): Promise<Buffer | null> {
     const abs = path.resolve(publicDir, clean.replace(/^\/+/, ''));
     if (!abs.startsWith(publicDir + path.sep)) return null;
     try {
+      const stat = await fs.stat(abs);
+      if (stat.size > MAX_IMAGE_BYTES) return null;
       return await fs.readFile(abs);
     } catch {
       return null;
@@ -98,16 +137,8 @@ export function createVisionLocateTools(options?: VisionLocateToolOptions): Ling
           };
         }
 
-        const refBuf = await loadBuf(referenceUrl);
-        if (!refBuf) {
-          return {
-            ok: false,
-            summary: '无法读取参考大图',
-            outputText: JSON.stringify({ ok: false, error: `无法读取参考大图：${referenceUrl}` }),
-          };
-        }
-
-        const [anchorBuf, loadedSlices] = await Promise.all([
+        const [refBuf, anchorBuf, loadedSlices] = await Promise.all([
+          loadBuf(referenceUrl),
           anchorUrl ? loadBuf(anchorUrl) : Promise.resolve(null),
           Promise.all(
             sliceUrls.map(async (url) => ({
@@ -116,6 +147,14 @@ export function createVisionLocateTools(options?: VisionLocateToolOptions): Ling
             }))
           ),
         ]);
+
+        if (!refBuf) {
+          return {
+            ok: false,
+            summary: '无法读取参考大图',
+            outputText: JSON.stringify({ ok: false, error: `无法读取参考大图：${referenceUrl}` }),
+          };
+        }
 
         const validSlices = loadedSlices.filter(
           (item): item is { url: string; buf: Buffer } => Boolean(item.buf)

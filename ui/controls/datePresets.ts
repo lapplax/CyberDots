@@ -1,3 +1,5 @@
+import { translateControls } from './i18n-bridge';
+
 export const DATE_TIME_FORMAT = 'YYYY-MM-DD HH:mm:ss';
 
 export interface DateRangePreset {
@@ -92,20 +94,20 @@ export function getDateRangePresets(now: Date = new Date()): DateRangePreset[] {
   const nextYearDate = new Date(now.getFullYear() + 1, 0, 1);
 
   return [
-    makePreset('today', '今日', startOfDay(now), endOfDay(now)),
-    makePreset('prev_7_days', '前七日', startOfDay(addDays(now, -7)), endOfDay(now)),
-    makePreset('next_7_days', '后七日', startOfDay(now), endOfDay(addDays(now, 7))),
-    makePreset('prev_1_week', '上周', startOfIsoWeek(lastWeek), endOfIsoWeek(lastWeek)),
-    makePreset('this_week', '本周', startOfIsoWeek(now), endOfIsoWeek(now)),
-    makePreset('next_1_week', '下周', startOfIsoWeek(nextWeek), endOfIsoWeek(nextWeek)),
-    makePreset('prev_30_days', '前30天', startOfDay(addDays(now, -30)), endOfDay(now)),
-    makePreset('this_month', '本月', startOfMonth(now), endOfMonth(now)),
-    makePreset('prev_1_month', '上个月', startOfMonth(prevMonthDate), endOfMonth(prevMonthDate)),
-    makePreset('next_1_month', '下个月', startOfMonth(nextMonthDate), endOfMonth(nextMonthDate)),
-    makePreset('this_quarter', '本季', startOfQuarter(now), endOfQuarter(now)),
-    makePreset('this_year', '今年', startOfYear(now), endOfYear(now)),
-    makePreset('prev_year', '去年', startOfYear(prevYearDate), endOfYear(prevYearDate)),
-    makePreset('next_year', '明年', startOfYear(nextYearDate), endOfYear(nextYearDate)),
+    makePreset('today', translateControls('preset.today', '今日'), startOfDay(now), endOfDay(now)),
+    makePreset('prev_7_days', translateControls('preset.prev_7_days', '前七日'), startOfDay(addDays(now, -7)), endOfDay(now)),
+    makePreset('next_7_days', translateControls('preset.next_7_days', '后七日'), startOfDay(now), endOfDay(addDays(now, 7))),
+    makePreset('prev_1_week', translateControls('preset.prev_1_week', '上周'), startOfIsoWeek(lastWeek), endOfIsoWeek(lastWeek)),
+    makePreset('this_week', translateControls('preset.this_week', '本周'), startOfIsoWeek(now), endOfIsoWeek(now)),
+    makePreset('next_1_week', translateControls('preset.next_1_week', '下周'), startOfIsoWeek(nextWeek), endOfIsoWeek(nextWeek)),
+    makePreset('prev_30_days', translateControls('preset.prev_30_days', '前30天'), startOfDay(addDays(now, -30)), endOfDay(now)),
+    makePreset('this_month', translateControls('preset.this_month', '本月'), startOfMonth(now), endOfMonth(now)),
+    makePreset('prev_1_month', translateControls('preset.prev_1_month', '上个月'), startOfMonth(prevMonthDate), endOfMonth(prevMonthDate)),
+    makePreset('next_1_month', translateControls('preset.next_1_month', '下个月'), startOfMonth(nextMonthDate), endOfMonth(nextMonthDate)),
+    makePreset('this_quarter', translateControls('preset.this_quarter', '本季'), startOfQuarter(now), endOfQuarter(now)),
+    makePreset('this_year', translateControls('preset.this_year', '今年'), startOfYear(now), endOfYear(now)),
+    makePreset('prev_year', translateControls('preset.prev_year', '去年'), startOfYear(prevYearDate), endOfYear(prevYearDate)),
+    makePreset('next_year', translateControls('preset.next_year', '明年'), startOfYear(nextYearDate), endOfYear(nextYearDate)),
   ];
 }
 

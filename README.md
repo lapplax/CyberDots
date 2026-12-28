@@ -1,6 +1,6 @@
 # LingGo Kit（灵构 Agent & UI 开箱即用套件）
 
-一套面向 **Next.js App Router / React** 项目的源码复制分发套件，按 **UI（视觉底座与后台控件） / Core Runtime（零 UI 运行时内核） / Server（多租户生产服务端骨架） / Addons（10 个按需插件） / Templates（起步模板）** 模块化组织，由根目录 `registry.json` 统一声明依赖与受控边界，通过单一 CLI `scripts/linggo.mjs` 完成安装、同步、差异比对、回流与校验。
+一套面向 **Next.js App Router / React** 项目的源码复制分发套件，按 **UI（视觉底座与后台控件） / Core Runtime（零 UI 运行时内核） / Server（多租户生产服务端骨架） / Addons（11 个按需插件） / Templates（起步模板）** 模块化组织，由根目录 `registry.json` 统一声明依赖与受控边界，通过单一 CLI `scripts/linggo.mjs` 完成安装、同步、差异比对、回流与校验。
 
 ---
 
@@ -38,7 +38,7 @@ node scripts/linggo.mjs add core-starter --target /path/to/project
 | `src/lib/linggo-core/` | 纯 Agent 运行时内核（`core-runtime`：流式增量、图片 LRU、$O(N)$ 裁剪、计费，零 UI 依赖） | `src/lib/linggo-core/` | **`managed`** | 整目录备份后重建（保留同目录其他受控项） |
 | `src/lib/linggo-server/` | 多租户生产服务端骨架（`server`：鉴权/租户隔离、抢占幂等、`use()` 中间件与 `guards` 原语，零 UI 依赖） | `src/lib/linggo-server/` | **`managed`** | 按清单受控同步；可独立于前端 UI 局部升级 |
 | `src/components/linggo/` | 悬浮按钮、侧边栏抽屉、确认卡片、设置弹窗、动态骨架屏 | `src/components/linggo/` | **`managed`** | 整目录备份后重建（与 `dot-wipe` 共存不冲突） |
-| `addons/` & `src/lib/linggo-server/addons/` | 10 个独立可选插件（8 个前端/工具包 + `addon-tool-loopback` / `addon-pi-runner`） | `src/lib/linggo-adapter/addons/*`、`src/lib/linggo-server/addons/*`、`tools/linggo-addons/*` | **`managed`**（`doc-parser/route.ts` 覆写为 `owned`） | 按需单独安装与升级，互不冲突 |
+| `addons/` & `src/lib/linggo-server/addons/` | 11 个独立可选插件（9 个前端/工具包 + `addon-tool-loopback` / `addon-pi-runner`） | `src/lib/linggo-adapter/addons/*`、`src/lib/linggo-server/addons/*`、`src/lib/linggo-i18n/*`、`tools/linggo-addons/*` | **`managed`**（`doc-parser/route.ts` 覆写为 `owned`） | 按需单独安装与升级，互不冲突 |
 | `templates/` | 宿主接入起步模板（`core-starter` / `production-starter`、`LingGoMount`、`RouteDotWipe`、`prisma`） | `src/lib/linggo-adapter/`、`src/app/api/linggo/`、`prisma/` 等 | **`owned`** | 拷入后归宿主自由改造，`sync` 永远跳过不覆盖 |
 
 > **核心铁律**：永远不要把业务工具、数据库查询或权限校验写进 `src/lib/linggo-core/`、`src/lib/linggo-server/`、`src/components/linggo/` 或 `ui/`。所有业务代码都放在 `src/lib/linggo-adapter/`、`src/app/api/linggo/` 或你项目自己的业务目录里，并通过 `U1/U2/U3` 扩展槽接入，这样后续执行 `linggo.mjs sync` 升级时不会与业务冲突。
@@ -57,7 +57,7 @@ node scripts/linggo.mjs add core-starter --target /path/to/project
 
 ```text
 ./
-├── registry.json                    # 统一分发清单（23 个 Item、拓扑依赖、落盘路径、managed/owned 边界）
+├── registry.json                    # 统一分发清单（24 个 Item、拓扑依赖、落盘路径、managed/owned 边界）
 ├── package.deps.json                # 核心必填与可选依赖版本参考清单
 ├── ui/                              # 【UI 层】视觉底座、点阵动效与通用后台表单控件（全仓唯一源）
 │   ├── styles/                      # tokens.css、mantine-overrides.css 与兼容入口 globals-custom.css
@@ -69,12 +69,13 @@ node scripts/linggo.mjs add core-starter --target /path/to/project
 │   ├── lib/linggo-core/             # core-runtime：纯运行时、增量流、图片 LRU 与上下文裁剪
 │   ├── lib/linggo-server/           # server：鉴权、抢占幂等、use() 中间件、guards 与 addons/
 │   └── components/linggo/           # core 专属抽屉、消息流、确认卡片、设置弹窗、动态骨架屏
-├── addons/                          # 【Addons 层】8 个完全可选工具与 QA 插件（详见 addons/README.md）
+├── addons/                          # 【Addons 层】9 个前端/工具与 QA 插件（另含 2 个服务端插件，共 11 个，详见 addons/README.md）
 │   ├── image-tools/                 # 看图元数据 + 像素/百分比裁图（image_inspect / image_crop）
 │   ├── vision-locate/               # 1px 级子图模板匹配定位（image_match_slices）
 │   ├── vision-diff/                 # 两张图像素级对比与差异图生成（image_pixel_diff）
 │   ├── doc-parser/                  # 多格式文档解析器（parser.ts 受控，route.ts 归宿主 owned）
 │   ├── live-viewport/               # 16:9 实时直播视口 + 按需 MJPEG 推流
+│   ├── i18n/                        # 可插拔 5 语种国际化插件（zh_CN/zh_HK/en_US/ja_JP/ko_KR、零 UI 切换器与词典桥接）
 │   ├── vision-hybrid/               # macOS Apple Vision 本地 OCR + Pillow 混合定位
 │   ├── net-observer/                # 只读被动 TCP 抓包与点击回包校验
 │   ├── game-qa-kit/                 # 手游测试标准化状态机与用例契约
@@ -118,7 +119,7 @@ node scripts/linggo.mjs add core-starter --target /path/to/project
 在 LingGo 仓库根目录下执行（把 `<目标项目>` 换成你的实际路径）：
 
 ```bash
-# 查看全部 23 个可分发模块
+# 查看全部 24 个可分发模块
 node scripts/linggo.mjs list
 
 # 一键安装 Agent 起步模板（自动拓扑展开 dot-wipe -> ui-tokens -> core -> core-starter）
@@ -292,7 +293,7 @@ if (!session) {
 - `pageContext`：把当前页面路由、选中记录 ID 等实时状态传进去，模型就能自动感知“用户正在看哪一页”。
 
 ### 4. 可选附带工具包（Add-ons）
-套件的 `addons/` 目录额外附带了 **8 套完全可选**的通用工具与 QA 插件（`image-tools`、`vision-locate`、`vision-diff`、`doc-parser`、`live-viewport`、`vision-hybrid`、`net-observer`、`game-qa-kit`）。不需要时可以完全忽略；需要哪一套就用 `node scripts/linggo.mjs add addon-<名称> --target <目标项目>` 单独接入。通用后台表单控件已归入 UI 层的 `ui/controls/`（Item ID：`ui-controls`）。完整安装命令、代码示例与自定义存储回调见 **[`addons/README.md`](./addons/README.md)**。
+套件的 `addons/` 目录额外附带了 **9 套完全可选**的前端/通用工具与 QA 插件（`image-tools`、`vision-locate`、`vision-diff`、`doc-parser`、`live-viewport`、`i18n`、`vision-hybrid`、`net-observer`、`game-qa-kit`），另含 2 个服务端插件（`addon-tool-loopback`、`addon-pi-runner`），共 11 个。不需要时可以完全忽略；需要哪一套就用 `node scripts/linggo.mjs add addon-<名称> --target <目标项目>` 单独接入。通用后台表单控件已归入 UI 层的 `ui/controls/`（Item ID：`ui-controls`）。完整安装命令、代码示例与自定义存储回调见 **[`addons/README.md`](./addons/README.md)**。
 
 ---
 
@@ -359,7 +360,7 @@ python3 scripts/dot-logo-tool.py emit /tmp/dot-work/grid_23.txt --svg ui/assets/
 
 - 原 `scripts/install.mjs`、`scripts/sync-ui.mjs` 与 `scripts/sync-from-host.mjs` 共用同一引擎，保留原有参数、退出码和 `linggo-ui.lock.json` 格式。
 - `linggo.lock.json` 与 `linggo-ui.lock.json` 共存时自动继承 `pathMap`、`verifyPaths`、`mode` 并联动刷新哈希；无锁老项目可通过 `linggo.mjs sync --target <项目> --items core --force --no-lock`（或 `install.mjs <项目> --upgrade-core`）无痛接管升级。
-- 维护者在发版前运行 `make test`、`node scripts/check-consumer.mjs` 与 `node scripts/check-upgrade.mjs`。本地已有版本标签时执行 `bash scripts/verify-release.sh v1.6.2`，从标签归档运行全套检查。升级演练需要本地 `v1.1.0-rc.1` 历史标签。候选版本见 [CHANGELOG](CHANGELOG.md)。
+- 维护者在发版前运行 `make test`、`node scripts/check-consumer.mjs` 与 `node scripts/check-upgrade.mjs`。本地已有版本标签时执行 `bash scripts/verify-release.sh v1.8.0`，从标签归档运行全套检查。升级演练需要本地 `v1.1.0-rc.1` 历史标签。大/次版本发版（如 `1.8 → 1.9`）须同步更新 `demo/src/lib/landing-copy.ts` 首页文案与 `reviewedForMinor`（`make test` 自动校验）。候选版本见 [CHANGELOG](CHANGELOG.md)。
 
 ---
 

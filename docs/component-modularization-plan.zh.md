@@ -1,0 +1,162 @@
+# LingGo 组件模块化与文件行数规范计划
+
+> 状态：待执行（建议在当前多语言改造收尾并验证通过后启动）
+> 基线日期：2026-12-28
+
+## 1. 背景与现状（2026-12-28 基线）
+
+### 1.1 仓库大文件现状
+
+统计口径：扫描仓库全部代码文件，排除 `.git`、`node_modules`、`.next`、`dist`、`build`、`out`、`.turbo`、`.vercel`、`coverage`、`.wrangler`、`.open-next`、`playwright-report`、`test-results`、lockfile 及二进制文件。
+
+去重后行数 Top 5：
+
+| 排名 | 文件 | 行数 | 说明 |
+| ---: | --- | ---: | --- |
+| 1 | `src/components/linggo/LingGoDrawer.tsx` | 3,198 | `demo/src/components/linggo/LingGoDrawer.tsx` 为同尺寸同步副本 |
+| 2 | `demo/src/components/DemoShowcase.tsx` | 2,014 | 仅上游 Demo 站使用 |
+| 3 | `src/components/linggo/LingGoSettingsModal.tsx` | 1,603 | `demo/src/components/linggo/LingGoSettingsModal.tsx` 为同尺寸同步副本 |
+| 4 | `scripts/lib/registry-engine.mjs` | 1,588 | 仅上游分发引擎脚本使用 |
+| 5 | `ui/styles/mantine-overrides.css` | 1,476 | `demo/src/app/mantine-overrides.css` 为同尺寸同步副本（样式覆盖表，豁免拆碎） |
+
+补充参考：其余超过 1,000 行的文件还包括 `examples/nextjs-production/src/lib/linggo-adapter/mysql-store.ts`（1,439 行）、`addons/i18n/messages/drawer.ts`（1,390 行，含 `demo` 副本）、`addons/vision-locate/slice-matcher.ts`（1,386 行）、`ui/effects/DotMatrixLoading.tsx`（1,378 行，含 `demo` 副本）、`deploy/cf-site/worker.mjs`（1,114 行）。
+
+### 1.2 膨胀原因
+
+以 `src/components/linggo/LingGoDrawer.tsx` 为例，单个文件混入了 5 块职责：
+
+- 工具函数、常量与默认骨架屏（附件校验、引用块解析、时长/Token 格式化、`localStorage` key、默认骨架屏）
+- 两个内联子组件：`StreamingMessagePanel`（流式输出面板）与 `LingGoHistoryMessagesList`（历史消息列表）
+- 主组件业务与状态逻辑：拖拽调宽、主题/字号切换、划词引用、会话增删改查、文件上传、SSE 流事件分发（`handleStreamEvent` 约 135 行，含外层 NDJSON 读取共约 170 行）、发送/停止/回退重编/审批
+- 巨型渲染模板：顶栏、侧边会话栏、消息区、底部输入/附件区、图片/视频/文档预览弹窗全挤在一个 `return` 中
+- 源码分发惯性：历史迭代直接往原文件追加逻辑最省事，不用同步文件清单，导致持续膨胀（`LingGoSettingsModal.tsx` 与 `DemoShowcase.tsx` 同理）
+
+### 1.3 下游宿主同步现状
+
+由于 LingGo 采用源码分发，上游单文件体量会直接同步到下游宿主项目，叠加宿主本地定制后甚至更大：
+
+| 项目 | `LingGoDrawer.tsx` | `LingGoSettingsModal.tsx` |
+| --- | ---: | ---: |
+| `linggo`（上游当前） | 3,198 行 | 1,603 行 |
+| `bbg-official-2026` | 3,241 行 | 1,977 行 |
+| `web-gm-2027` | 3,120 行 | 1,566 行 |
+| `kaiwu` | 3,048 行 | 1,387 行 |
+
+### 1.4 分发兼容性
+
+`registry.json` 中 `core` 模块以目录级方式分发：
+
+```json
+{
+  "source": "src/components/linggo",
+  "target": "src/components/linggo",
+  "kind": "dir"
+}
+```
+
+只要保持 `LingGoDrawer.tsx` 与 `LingGoSettingsModal.tsx` 原有的导入路径、导出符号及 Props 签名不变，在 `src/components/linggo/` 下拆分内部子目录与模块**无需修改 `registry.json` 文件列表**，下游升级保持结构兼容。
+
+## 2. 文件行数与拆分规范（软上限）
+
+建议采用**软上限 + 告警提醒**，不设硬报错，避免为了凑行数拆出过度碎片化的文件、增加跳转与上下文成本。
+
+| 文件类别 | 建议行数 | 说明 |
+| --- | --- | --- |
+| 普通组件 / Hook / 工具文件 | 200～400 行 | 人工审阅与 AI 编辑均能一次看全，变更稳定性最高 |
+| 复杂容器 / 状态编排文件 | 500～600 行 | 超过 600 行即视为重构信号，按职责拆分 |
+| 纯字典 / 样式覆盖表 / 配置表 | 不硬卡行数 | 如 `addons/i18n/messages/drawer.ts`、`ui/styles/mantine-overrides.css`，按领域分文件即可 |
+
+**治理方式：**
+
+- 不启用 ESLint `max-lines` 硬报错。
+- 将本规范作为工程约定保留在文档中。
+- 后续在检查脚本里对超过 **600 行** 的 `.ts` / `.tsx` 文件（排除字典等豁免路径）输出 **warning** 提示，提醒评估是否拆分。
+- **存量超限豁免说明**：`src/components/linggo/` 下另有 3 个存量文件已超过 600 行——`LingGoDynamicSkeleton.tsx`（881 行）、`LingGoTimelineBlocks.tsx`（665 行）、`LingGoPrimitives.tsx`（609 行），暂不在本次拆分范围内，后续告警脚本落地时需按存量项区分，避免与本次改造范围混淆。
+
+## 3. 分阶段拆分计划
+
+> [!IMPORTANT]
+> **前置条件**：等待当前多语言（i18n）改造收尾并验证通过后再启动阶段 1，避免并行编辑同一批文件引发冲突。
+
+### 阶段 1：拆分 `src/components/linggo/LingGoDrawer.tsx`（3,198 行 → 主文件约 380 行）
+
+在 `src/components/linggo/drawer/` 下新建内部模块，原 `LingGoDrawer.tsx` 保留为薄入口（拆分后因类型定义与 props 透传，总行数预计较原单文件增加约 5%～10%）：
+
+| 目标文件 | 预估行数 | 职责 |
+| --- | ---: | --- |
+| `drawer/utils.ts` | ~150 | 附件类型/大小校验、引用块解析、时长/Token 格式化、`localStorage` key 与宽度计算 |
+| `drawer/skeletons.tsx` | ~60 | 默认聊天骨架屏、会话列表骨架屏 |
+| `drawer/stream-parser.ts` | ~80 | 纯 NDJSON 流分片读取与行解析（无 React 依赖） |
+| `drawer/StreamingMessagePanel.tsx` | ~100 | 流式输出中的消息面板 |
+| `drawer/MessageItem.tsx` | ~300 | 单条消息气泡、引用块、附件展示与消息级操作按钮（默认拆分项） |
+| `drawer/HistoryMessagesList.tsx` | ~260 | 历史消息分组与列表容器（现有内联实现 530 行，抽离 `MessageItem.tsx` 后控在 600 行内） |
+| `drawer/useDrawerLayout.ts` | ~250 | 拖拽调宽、主题/字号/侧栏状态持久化、划词引用、滚动监听与跳至底部 |
+| `drawer/useDrawerSession.ts` | ~380 | 会话拉取/新建/切换/删除、消息列表状态及文件上传 |
+| `drawer/useDrawerStream.ts` | ~480 | SSE 事件分发（`handleStreamEvent`）、发送、停止、回退重编、审批操作与客户端错误上报 |
+| `drawer/DrawerHeader.tsx` | ~120 | 顶栏、标题/副标题、设置入口与快捷操作 |
+| `drawer/DrawerSidebar.tsx` | ~200 | 左侧会话列表栏与搜索过滤 |
+| `drawer/DrawerWelcome.tsx` | ~100 | 空对话欢迎卡片与快捷引导 |
+| `drawer/DrawerComposer.tsx` | ~280 | 底部输入框、附件列表、快捷操作与发送/停止控制 |
+| `drawer/MediaPreviewModals.tsx` | ~70 | 图片/视频预览弹窗、文档预览弹窗（对应现有约 45 行弹窗代码及类型/导入） |
+| `LingGoDrawer.tsx`（入口） | ~380 | 组装上述 Hook 与子视图，`forwardRef` 绑定 `LingGoDrawerHandle`，继续导出默认组件与 `LingGoDrawerProps`（`LingGoDrawerHandle` 由 `types.ts` / `index.ts` 统一导出） |
+
+**状态归属与性能防回归约定：**
+
+- `useDrawerSession` 唯一持有会话与消息状态（如 `conversations`、`activeConvId`、`messages`、`skipNextLoadConvIdRef` 等）；`useDrawerStream` 仅接收所需的 setter/ref 与 `streamingStore`，避免循环依赖或超长参数透传。
+- 保留 `streaming-store.ts`、`React.memo` 与 `*Stable` 回调引用稳定性，确保高频 `text_delta` / `thinking_delta` 仅更新流式面板，不击穿 memo 触发历史消息列表全量重渲染。
+
+### 阶段 2：拆分 `src/components/linggo/LingGoSettingsModal.tsx`（1,603 行 → 主文件约 280 行）
+
+按现有 4 个 Tab 边界拆入 `src/components/linggo/settings/`：
+
+| 目标文件 | 预估行数 | 职责 |
+| --- | ---: | --- |
+| `settings/constants.ts` | ~100 | 主题选项、货币配置与共享类型 |
+| `settings/ModelConfigTab.tsx` | ~420 | 模型配置、管理员/受控连接视图、配置拉取/测试连接/保存状态内聚 |
+| `settings/BillingTab.tsx` | ~360 | 费用统计、币种切换、模型单价配置 |
+| `settings/HistoryTab.tsx` | ~220 | 调用记录列表与筛选 |
+| `settings/PreferencesTab.tsx` | ~140 | 配色、字号、费用默认显示币种与侧栏宽度偏好（若后续 i18n 改造新增语言项再同步补充） |
+| `LingGoSettingsModal.tsx`（入口） | ~280 | 弹窗框架、Tab 导航、共享 `usage` / `currencyMode` 数据（也可视需要抽成 `settings/useUsageData.ts`），继续导出默认组件、`LingGoSettingsModalProps` 及 `AgentSettingsTab`、`AgentSettingsThemeKey`、`AgentFontSizeKey`、`CurrencyMode` 4 个类型别名 |
+
+**状态内聚约定：**
+
+- `ModelConfigTab` 自身的配置拉取、管理员视图、测试连接与保存相关状态直接下沉到 Tab 内部，避免入口文件继续堆砌十余个专用 `useState`。
+- `BillingTab` 与 `HistoryTab` 共享的 `usage` 拉取与 `currencyMode` 留在入口（或抽成 `settings/useUsageData.ts`），通过 props 透传。
+
+**跨目录相对路径规范（适用于阶段 1 与阶段 2）：**
+
+- 迁入 `drawer/`、`settings/` 子目录后**严禁引入 `@/` 路径别名**，统一使用相对路径（如 `../../lib/linggo-core/truncation` 改为 `../../../lib/linggo-core/truncation`），确保兼容非标准 `tsconfig` 的下游宿主。
+
+### 阶段 3（可选，仅上游自身）
+
+仅影响上游维护体验，不影响下游宿主分发：
+
+- `demo/src/components/DemoShowcase.tsx`（2,014 行）：按页面展示区块拆为独立 Section 子组件（每块 200～350 行）。
+- `scripts/lib/registry-engine.mjs`（1,588 行）：拆分为清单读取、文件同步/备份、依赖安装、校验 4 个模块。
+
+## 4. 验收标准与下游宿主升级注意事项
+
+### 4.1 阶段验收标准
+
+每阶段独立实施、独立验收：
+
+1. **同步与构建**：
+   - 优先使用仓库同步脚本将拆分结果同步至 `demo/`（如 `node scripts/linggo.mjs sync --target demo --items core`；当前 `demo/linggo.lock.json` 仅锁定 UI 相关项，未包含 `core`，操作时需同步核对并保持 `demo/linggo.lock.json` 一致，避免手工复制导致锁文件漂移）。
+   - 执行 `demo/` 的 `typecheck` 与 `build` 通过。
+2. **自动化回归与分发校验**：
+   - 运行 `node --test scripts/*.test.mjs`（覆盖 `wave2-wave3-perf.test.mjs` 与 `linggo.test.mjs`）。
+   - 运行 `node scripts/check-consumer.mjs` 与 `node scripts/build-registry-dist.mjs`，确认分发产物构建正常。
+   - 在 `scripts/linggo.test.mjs` 补充嵌套子目录（如 `src/components/linggo/drawer/*`）的同步、回流（`sync-from-host.mjs`）及孤儿文件清理测试用例。
+3. **核心交互与性能回归**：
+   - 阶段 1：抽屉打开/关闭、拖拽调宽、主题/字号切换、划词引用、会话新建/切换/删除、流式对话、停止/回退重编/审批、附件上传与图片/视频/文档预览；并核对高频 token 流式输出不会触发历史消息列表（`HistoryMessagesList`）全量重渲染。
+   - 阶段 2：设置弹窗打开/关闭及 `model`、`billing`、`history`、`preferences` 4 个 Tab 的读写与切换。
+4. **兼容与分发**：
+   - `LingGoDrawer.tsx` 继续导出默认组件与 `LingGoDrawerProps`（`forwardRef` 绑定 `LingGoDrawerHandle`，后者由 `types.ts` / `index.ts` 统一导出）。
+   - `LingGoSettingsModal.tsx` 继续导出默认组件、`LingGoSettingsModalProps`，以及 `AgentSettingsTab`、`AgentSettingsThemeKey`、`AgentFontSizeKey`、`CurrencyMode` 4 个类型别名。
+   - 确认 `registry.json` 无需变更文件列表即可完整分发 `src/components/linggo/` 目录及其子目录。
+5. **体量核对**：检查新增及改造后的 `.ts` / `.tsx` 文件（第 2 节注明的豁免项与存量超限文件除外），确认均控制在 600 行软上限以内。
+
+### 4.2 下游宿主升级注意事项
+
+- 对已有本地定制改动的下游宿主（`bbg-official-2026`、`web-gm-2027`、`kaiwu`），**首次升级**到拆分版时，需要将旧单文件中的本地改动对照迁入对应子模块（如 `drawer/useDrawerStream.ts`、`settings/BillingTab.tsx` 等）。
+- 建议升级前保留备份并逐模块核对差异；完成首次迁移后，后续同步上游更新的 diff 将明显缩小、也更易审查。
