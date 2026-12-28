@@ -250,9 +250,15 @@ function parseSingleBlock(blockText: string, keyPrefix: string): React.ReactNode
   }
 
   if (/^\s*\d+\.\s+/.test(line)) {
+    const startMatch = /^\s*(\d+)\.\s+/.exec(line);
+    const startNum = startMatch ? Number(startMatch[1]) : 1;
     const listItems = lines.map((l) => l.replace(/^\s*\d+\.\s+/, ''));
     return (
-      <ol key={keyPrefix} className="my-1.5 list-decimal space-y-1 pl-4">
+      <ol
+        key={keyPrefix}
+        start={startNum > 1 ? startNum : undefined}
+        className="my-1.5 list-decimal space-y-1 pl-4"
+      >
         {listItems.map((item, idx) => (
           <li key={idx}>{renderInline(item, `${keyPrefix}-ol-${idx}`)}</li>
         ))}

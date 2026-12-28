@@ -2966,7 +2966,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
                 isConfigured
                   ? inputPlaceholder ||
                     '输入指令（Enter 发送，Shift+Enter 换行，支持粘贴截图或上传 Excel / Word / PDF / Markdown）...'
-                  : '请先点击右上角「设置」填写 AI 参数'
+                  : '请先点击左下角「设置」填写 AI 参数'
               }
               value={inputValue}
               onChange={setInputValue}

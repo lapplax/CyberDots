@@ -152,7 +152,7 @@ export function createAgentConfigService(store: LingGoConfigStoreAdapter) {
     const resolved = await resolveEffectiveConfig();
     if (resolved.missing.length > 0) {
       throw new Error(
-        `尚未完成 AI 平台配置，请点击右上角「模型配置」填写（缺失：${resolved.missing.join('、')}）`
+        `尚未完成 AI 平台配置，请点击左下角「设置」填写（缺失：${resolved.missing.join('、')}）`
       );
     }
 

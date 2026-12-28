@@ -261,6 +261,96 @@ test('Wave 2: LingGoStreamingStore batches rAF deltas, flushes synchronously on 
   }
 });
 
+test('Wave 2: splitMarkdownBlocks splits blank-line ordered lists and keeps compact ordered lists intact', async () => {
+  const modUrl = pathToFileURL(
+    path.join(REPO_ROOT, 'src/components/linggo/markdown-blocks.ts')
+  ).href;
+  const { splitMarkdownBlocks } = await import(modUrl);
+
+  assert.deepEqual(splitMarkdownBlocks('1. A\n\n2. B\n\n3. C'), [
+    '1. A',
+    '2. B',
+    '3. C',
+  ]);
+  assert.deepEqual(splitMarkdownBlocks('1. A\n2. B'), ['1. A\n2. B']);
+});
+
+test('Wave 2: LingGoMarkdown preserves ordered list start numbering across blank lines and LRU cache hits', (t) => {
+  const nodeModulesDir = findConsumerNodeModules(['react', 'react-dom', 'typescript']);
+  if (!nodeModulesDir) {
+    t.skip('react / react-dom / typescript not installed in consumer workspace (e.g. git archive)');
+    return;
+  }
+
+  const req = createRequire(path.join(path.dirname(nodeModulesDir), 'package.json'));
+  const ts = req('typescript');
+  const React = req('react');
+  const { renderToStaticMarkup } = req('react-dom/server');
+
+  function loadTsModule(filePath, extraMocks = {}) {
+    const source = fs.readFileSync(filePath, 'utf8');
+    const { outputText } = ts.transpileModule(source, {
+      fileName: filePath,
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+        jsx: ts.JsxEmit.React,
+        esModuleInterop: true,
+      },
+    });
+    const mod = { exports: {} };
+    const localRequire = (specifier) => {
+      if (Object.prototype.hasOwnProperty.call(extraMocks, specifier)) {
+        return extraMocks[specifier];
+      }
+      return req(specifier);
+    };
+    const fn = new Function('exports', 'require', 'module', '__filename', '__dirname', outputText);
+    fn(mod.exports, localRequire, mod, filePath, path.dirname(filePath));
+    return mod.exports;
+  }
+
+  const blocksMod = loadTsModule(path.join(REPO_ROOT, 'src/components/linggo/markdown-blocks.ts'));
+  const mdMod = loadTsModule(path.join(REPO_ROOT, 'src/components/linggo/LingGoMarkdown.tsx'), {
+    'next/link': {
+      __esModule: true,
+      default: (props) => React.createElement('a', props, props.children),
+    },
+    './markdown-blocks': blocksMod,
+  });
+  const LingGoMarkdown = mdMod.default;
+
+  // 1. 带空行的有序列表（每条独立 <ol>）
+  const spacedInput = '1. **标题一**：A\n\n2. **标题二**：B\n\n3. **标题三**：C';
+  const spacedHtml = renderToStaticMarkup(React.createElement(LingGoMarkdown, { content: spacedInput }));
+  const spacedOls = Array.from(spacedHtml.matchAll(/<ol\b([^>]*)>([\s\S]*?)<\/ol>/g));
+  assert.equal(spacedOls.length, 3, spacedHtml);
+  assert.doesNotMatch(spacedOls[0][1], /\bstart=/, spacedOls[0][0]);
+  assert.match(spacedOls[1][1], /\bstart="2"/, spacedOls[1][0]);
+  assert.match(spacedOls[2][1], /\bstart="3"/, spacedOls[2][0]);
+  assert.doesNotMatch(spacedOls[0][2], /<li[^>]*>\s*1\./, spacedOls[0][2]);
+  assert.doesNotMatch(spacedOls[1][2], /<li[^>]*>\s*2\./, spacedOls[1][2]);
+  assert.doesNotMatch(spacedOls[2][2], /<li[^>]*>\s*3\./, spacedOls[2][2]);
+
+  // 2. 紧凑有序列表（1 开头）
+  const compactHtml = renderToStaticMarkup(React.createElement(LingGoMarkdown, { content: '1. A\n2. B' }));
+  const compactOls = Array.from(compactHtml.matchAll(/<ol\b([^>]*)>([\s\S]*?)<\/ol>/g));
+  assert.equal(compactOls.length, 1, compactHtml);
+  assert.doesNotMatch(compactOls[0][1], /\bstart=/, compactOls[0][0]);
+  assert.equal(Array.from(compactOls[0][2].matchAll(/<li\b/g)).length, 2, compactOls[0][2]);
+
+  // 3. 非 1 开头的紧凑有序列表
+  const offsetHtml = renderToStaticMarkup(React.createElement(LingGoMarkdown, { content: '3. C\n4. D' }));
+  const offsetOls = Array.from(offsetHtml.matchAll(/<ol\b([^>]*)>([\s\S]*?)<\/ol>/g));
+  assert.equal(offsetOls.length, 1, offsetHtml);
+  assert.match(offsetOls[0][1], /\bstart="3"/, offsetOls[0][0]);
+  assert.equal(Array.from(offsetOls[0][2].matchAll(/<li\b/g)).length, 2, offsetOls[0][2]);
+
+  // 4. 重复渲染命中 blockRenderCache LRU 缓存后结果保持一致
+  const cachedSpacedHtml = renderToStaticMarkup(React.createElement(LingGoMarkdown, { content: spacedInput }));
+  assert.equal(cachedSpacedHtml, spacedHtml);
+});
+
 // ============================================================================
 // Wave 3 Tests
 // ============================================================================
