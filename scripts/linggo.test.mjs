@@ -882,3 +882,103 @@ test('官网首页文案已针对当前主/次版本（major.minor）同步审�
     `registry.json 已升级至 v${reg.version}（${expectedMinor}），请同步审校 demo/src/lib/landing-copy.ts 中的首页文案并将 reviewedForMinor 更新为 '${expectedMinor}'`,
   );
 });
+
+test('14. 嵌套子目录（drawer/*、settings/*）的同步、本地改动拦停、孤儿清理与回流', () => {
+  const mockRepo = createIsolatedRepo();
+  const host = makeTempDir('linggo-host-nested-');
+  try {
+    makeMinimalNextHost(host, { withDrawer: false, withDbStore: true });
+
+    const addRes = runNode(
+      join(mockRepo, 'scripts/linggo.mjs'),
+      ['add', 'core', '--target', host],
+      mockRepo
+    );
+    assert.equal(addRes.status, 0, addRes.stderr);
+
+    const streamRel = 'src/components/linggo/drawer/useDrawerStream.ts';
+    const actionsRel = 'src/components/linggo/drawer/stream-actions.ts';
+    const billingRel = 'src/components/linggo/settings/BillingTab.tsx';
+    for (const rel of [streamRel, actionsRel, billingRel]) {
+      assert.equal(existsSync(join(host, rel)), true, `缺少嵌套文件 ${rel}`);
+    }
+
+    const lockAfterAdd = JSON.parse(readFileSync(join(host, LOCK_FILENAME), 'utf8'));
+    for (const rel of [streamRel, actionsRel, billingRel]) {
+      assert.equal(typeof lockAfterAdd.sha256[rel], 'string', `锁文件缺少嵌套记录 ${rel}`);
+    }
+
+    const streamPath = join(host, streamRel);
+    const originalStream = readFileSync(streamPath, 'utf8');
+    writeFileSync(streamPath, originalStream + '\n// nested local edit\n', 'utf8');
+    const nestedOrphanPath = join(host, 'src/components/linggo/drawer/OrphanNested.tsx');
+    writeFileSync(nestedOrphanPath, 'export const orphanNested = true;\n', 'utf8');
+
+    const blockedRes = runNode(
+      join(mockRepo, 'scripts/linggo.mjs'),
+      ['sync', '--target', host, '--items', 'core'],
+      mockRepo
+    );
+    assert.equal(blockedRes.status, 2);
+    assert.match(blockedRes.stderr, /useDrawerStream\.ts/);
+    assert.equal(readFileSync(streamPath, 'utf8').includes('// nested local edit'), true);
+
+    const forceRes = runNode(
+      join(mockRepo, 'scripts/linggo.mjs'),
+      ['sync', '--target', host, '--items', 'core', '--force'],
+      mockRepo
+    );
+    assert.equal(forceRes.status, 0, forceRes.stderr);
+    assert.equal(readFileSync(streamPath, 'utf8'), originalStream);
+    assert.equal(existsSync(nestedOrphanPath), false, '嵌套孤儿文件必须被清理');
+    assert.equal(
+      existsSync(join(host, 'src/components/linggo/LingGoDotWipeOverlay.tsx')),
+      true,
+      '同步嵌套目录时不得误删 dot-wipe 文件'
+    );
+
+    const backupStamps = readdirSync(join(host, '.linggo-backup'));
+    assert.equal(backupStamps.length, 1);
+    const bkpRoot = join(host, '.linggo-backup', backupStamps[0]);
+    assert.equal(existsSync(join(bkpRoot, streamRel)), true, '备份必须包含嵌套文件');
+    assert.equal(existsSync(join(bkpRoot, 'src/components/linggo/drawer/OrphanNested.tsx')), true);
+
+    // sync-from-host.mjs 回流嵌套文件修改与新增，同时跳过归属 dot-wipe 的文件
+    const billingPath = join(host, billingRel);
+    const originalBilling = readFileSync(billingPath, 'utf8');
+    writeFileSync(billingPath, originalBilling + '\n// host nested edit\n', 'utf8');
+    const hostNewRel = 'src/components/linggo/drawer/HostNestedHelper.ts';
+    writeFileSync(join(host, hostNewRel), 'export const hostNested = 1;\n', 'utf8');
+
+    const pushRes = runNode(
+      join(mockRepo, 'scripts/sync-from-host.mjs'),
+      [host, '--apply'],
+      mockRepo
+    );
+    assert.equal(pushRes.status, 0, pushRes.stderr);
+    assert.equal(
+      readFileSync(join(mockRepo, billingRel), 'utf8').includes('// host nested edit'),
+      true,
+      '嵌套修改必须回流到上游'
+    );
+    assert.equal(existsSync(join(mockRepo, hostNewRel)), true, '嵌套新增文件必须回流到上游');
+    assert.equal(
+      existsSync(join(mockRepo, 'src/components/linggo/LingGoDotWipeOverlay.tsx')),
+      false,
+      '归属 dot-wipe 的文件不得回流进 src/components/linggo/'
+    );
+
+    // 宿主删除新增的嵌套文件后再次回流，上游也应同步移除
+    rmSync(join(host, hostNewRel));
+    const pushRemoveRes = runNode(
+      join(mockRepo, 'scripts/sync-from-host.mjs'),
+      [host, '--apply'],
+      mockRepo
+    );
+    assert.equal(pushRemoveRes.status, 0, pushRemoveRes.stderr);
+    assert.equal(existsSync(join(mockRepo, hostNewRel)), false, '宿主删除的嵌套文件应从上游移除');
+  } finally {
+    rmSync(mockRepo, { recursive: true, force: true });
+    rmSync(host, { recursive: true, force: true });
+  }
+});
