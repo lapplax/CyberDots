@@ -21,7 +21,7 @@ export default function RootLayout({
         <ColorSchemeScript defaultColorScheme="light" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=new URLSearchParams(window.location.search).get('doc');if(d){document.documentElement.setAttribute('data-linggo-initial-doc',d);}}catch(e){}})();`,
+            __html: `(function(){try{var d=new URLSearchParams(window.location.search).get('doc');if(d){document.documentElement.setAttribute('data-linggo-initial-doc',d);}var t=window.localStorage.getItem('bbg_admin_theme_v1');if(t==='blue'){document.documentElement.setAttribute('data-admin-theme','blue');document.documentElement.setAttribute('data-bbg-theme','blue');}}catch(e){}})();`,
           }}
         />
       </head>

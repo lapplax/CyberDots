@@ -114,6 +114,9 @@ export interface ShowcaseCopy {
     readonly topTags: Record<LandingTab, string>;
     readonly themeTitle: string;
     readonly themeDesc: string;
+    readonly themePresetAria: string;
+    readonly themePresetMtai: string;
+    readonly themePresetBlue: string;
     readonly themeSwatches: readonly ThemeSwatchItem[];
     readonly effectsTriggerBtn: string;
     readonly effectsViewAllBtn: string;

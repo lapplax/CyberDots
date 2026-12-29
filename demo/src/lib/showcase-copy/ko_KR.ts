@@ -44,6 +44,9 @@ export const SHOWCASE_COPY_KO_KR: ShowcaseCopy = {
     themeTitle: '오른쪽에서 3가지 테마를 전환하며 표면, 테두리, 대비 변화를 확인하세요',
     themeDesc:
       'data-bbg-scheme / data-bbg-theme 및 기존 Mantine 속성을 깜빡임 없이 동기화합니다.',
+    themePresetAria: '컬러 테마 전환',
+    themePresetMtai: '모노크롬',
+    themePresetBlue: '미니멀 블루',
     themeSwatches: [
       { label: '주 표면', token: '--bbg-surface', bg: 'var(--bbg-surface)' },
       { label: '보조 표면', token: '--bbg-surface-subtle', bg: 'var(--bbg-surface-subtle)' },

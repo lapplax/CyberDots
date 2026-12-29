@@ -3,56 +3,57 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
 
-const SUN_CORE_DOTS: ReadonlyArray<readonly [number, number, number]> = [
-  [3, 3, 1.05],
-  [3, 2, 0.9], [2, 3, 0.9], [4, 3, 0.9], [3, 4, 0.9],
-  [2, 2, 0.78], [4, 2, 0.78], [2, 4, 0.78], [4, 4, 0.78],
-];
-
-const SUN_RAY_DOTS: ReadonlyArray<readonly [number, number]> = [
-  [3, 0], [3, 6], [0, 3], [6, 3],
-  [1, 1], [5, 1], [1, 5], [5, 5],
-];
-
-function DotMatrixSunIcon({ className }: { className?: string }) {
+function CyberDotSunIcon({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 18 18"
+      viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
       className={className}
     >
-      {SUN_CORE_DOTS.map(([gx, gy, r]) => (
-        <circle key={`c-${gx}-${gy}`} cx={2.1 + gx * 2.3} cy={2.1 + gy * 2.3} r={r} />
-      ))}
-      {SUN_RAY_DOTS.map(([gx, gy]) => (
-        <circle key={`r-${gx}-${gy}`} cx={2.1 + gx * 2.3} cy={2.1 + gy * 2.3} r="0.82" />
-      ))}
+      {/* 太阳核心 */}
+      <circle cx="12" cy="12" r="3.0" />
+      {/* 正向 4 颗星芒圆点 */}
+      <circle cx="12" cy="4.2" r="1.22" />
+      <circle cx="19.8" cy="12" r="1.22" />
+      <circle cx="12" cy="19.8" r="1.22" />
+      <circle cx="4.2" cy="12" r="1.22" />
+      {/* 斜向 4 颗星芒圆点 */}
+      <circle cx="6.48" cy="6.48" r="1.0" />
+      <circle cx="17.52" cy="6.48" r="1.0" />
+      <circle cx="17.52" cy="17.52" r="1.0" />
+      <circle cx="6.48" cy="17.52" r="1.0" />
     </svg>
   );
 }
 
-const MOON_CRESCENT_DOTS: ReadonlyArray<readonly [number, number]> = [
-  [3, 0],
-  [1, 1], [2, 1],
-  [1, 2], [2, 2],
-  [0, 3], [1, 3],
-  [1, 4], [2, 4], [3, 4], [5, 4],
-  [2, 5], [3, 5], [4, 5],
-];
-
-function DotMatrixMoonIcon({ className }: { className?: string }) {
+function CyberDotMoonIcon({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 18 18"
+      viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
       className={className}
     >
-      {MOON_CRESCENT_DOTS.map(([gx, gy]) => (
-        <circle key={`m-${gx}-${gy}`} cx={2.1 + gx * 2.3} cy={3.25 + gy * 2.3} r="0.9" />
-      ))}
-      <circle cx={2.1 + 5 * 2.3} cy={3.25 + 1 * 2.3} r="0.68" opacity="0.62" />
+      {/* 外弯月弧 10 点 */}
+      <circle cx="11.0" cy="4.6" r="0.95" />
+      <circle cx="7.55" cy="5.9" r="1.12" />
+      <circle cx="5.1" cy="8.65" r="1.22" />
+      <circle cx="4.2" cy="12.2" r="1.25" />
+      <circle cx="5.1" cy="15.75" r="1.22" />
+      <circle cx="7.55" cy="18.5" r="1.15" />
+      <circle cx="11.0" cy="19.8" r="1.18" />
+      <circle cx="14.65" cy="19.25" r="1.12" />
+      <circle cx="17.6" cy="17.1" r="1.05" />
+      <circle cx="19.2" cy="14.0" r="0.92" />
+      {/* 内月牙弧 4 点 */}
+      <circle cx="9.6" cy="8.2" r="0.92" />
+      <circle cx="8.8" cy="12.2" r="0.98" />
+      <circle cx="11.4" cy="15.6" r="0.98" />
+      <circle cx="15.0" cy="15.2" r="0.92" />
+      {/* 星点余晖 2 点 */}
+      <circle cx="17.2" cy="6.8" r="1.05" opacity="0.72" />
+      <circle cx="19.5" cy="9.6" r="0.68" opacity="0.45" />
     </svg>
   );
 }
@@ -149,7 +150,7 @@ export default function AdminThemeToggle({ fullWidth = false }: AdminThemeToggle
     const thumb = thumbRef.current;
     if (!thumb || typeof thumb.animate !== 'function') return;
 
-    const darkTransform = fullWidth ? 'translateX(calc(100% + 4px))' : 'translateX(28px)';
+    const darkTransform = fullWidth ? 'translateX(calc(100% + 4px))' : 'translateX(32px)';
     const fromTransform = prev === 'dark' ? darkTransform : 'translateX(0px)';
     const toTransform = computedScheme === 'dark' ? darkTransform : 'translateX(0px)';
 
@@ -178,18 +179,18 @@ export default function AdminThemeToggle({ fullWidth = false }: AdminThemeToggle
           onClick={() => setColorScheme('light')}
           title={t('theme.light', '浅色模式')}
           aria-label={t('theme.light', '浅色模式')}
-          className="bbg-theme-btn bbg-theme-btn-light relative z-[1] flex cursor-pointer items-center justify-center rounded-[6px] p-1.5 transition-colors"
+          className="bbg-theme-btn bbg-theme-btn-light relative z-[2] flex cursor-pointer items-center justify-center rounded-[6px] p-1.5 transition-colors"
         >
-          <DotMatrixSunIcon className="bbg-dot-icon h-[15px] w-[15px]" />
+          <CyberDotSunIcon className="bbg-dot-icon h-[17px] w-[17px]" />
         </button>
         <button
           type="button"
           onClick={() => setColorScheme('dark')}
           title={t('theme.dark', '深色模式')}
           aria-label={t('theme.dark', '深色模式')}
-          className="bbg-theme-btn bbg-theme-btn-dark relative z-[1] flex cursor-pointer items-center justify-center rounded-[6px] p-1.5 transition-colors"
+          className="bbg-theme-btn bbg-theme-btn-dark relative z-[2] flex cursor-pointer items-center justify-center rounded-[6px] p-1.5 transition-colors"
         >
-          <DotMatrixMoonIcon className="bbg-dot-icon h-[15px] w-[15px]" />
+          <CyberDotMoonIcon className="bbg-dot-icon h-[17px] w-[17px]" />
         </button>
       </div>
     );
@@ -203,14 +204,14 @@ export default function AdminThemeToggle({ fullWidth = false }: AdminThemeToggle
       aria-label={isDark ? t('theme.switchToLight', '切换到浅色模式') : t('theme.switchToDark', '切换到深色模式')}
       title={isDark ? t('theme.titleLight', '当前深色模式，点击切换浅色') : t('theme.titleDark', '当前浅色模式，点击切换深色')}
       onClick={() => setColorScheme(computedScheme === 'dark' ? 'light' : 'dark')}
-      className="bbg-theme-switch relative inline-flex h-8 w-[60px] shrink-0 cursor-pointer items-center rounded-[9px] p-[3px] transition-colors"
+      className="bbg-theme-switch relative inline-flex h-8 w-[64px] shrink-0 cursor-pointer items-center rounded-[8px] p-[1px] transition-colors"
     >
       <span ref={thumbRef} className="bbg-theme-switch-thumb" aria-hidden="true" />
-      <span className="bbg-theme-btn bbg-theme-btn-light relative z-[1] flex h-6 w-6 items-center justify-center">
-        <DotMatrixSunIcon className="bbg-dot-icon h-[15px] w-[15px]" />
+      <span className="bbg-theme-btn bbg-theme-btn-light relative z-[2] flex h-[28px] w-[28px] items-center justify-center pb-[3px]">
+        <CyberDotSunIcon className="bbg-dot-icon h-[17px] w-[17px]" />
       </span>
-      <span className="bbg-theme-btn bbg-theme-btn-dark relative z-[1] ml-auto flex h-6 w-6 items-center justify-center">
-        <DotMatrixMoonIcon className="bbg-dot-icon h-[15px] w-[15px]" />
+      <span className="bbg-theme-btn bbg-theme-btn-dark relative z-[2] ml-auto flex h-[28px] w-[28px] items-center justify-center pb-[3px]">
+        <CyberDotMoonIcon className="bbg-dot-icon h-[17px] w-[17px]" />
       </span>
     </button>
   );

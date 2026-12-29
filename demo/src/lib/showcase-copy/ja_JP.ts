@@ -44,6 +44,9 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
     themeTitle: '右側のトグルで 3 テーマを切り替え、背景・境界線・コントラストの変化を確認',
     themeDesc:
       'data-bbg-scheme / data-bbg-theme と旧 Mantine 属性を同期し、ちらつきなく切り替えます。',
+    themePresetAria: 'カラーテーマ切替',
+    themePresetMtai: 'モノクロ',
+    themePresetBlue: 'ミニマルブルー',
     themeSwatches: [
       { label: 'メイン面', token: '--bbg-surface', bg: 'var(--bbg-surface)' },
       { label: 'サブ面', token: '--bbg-surface-subtle', bg: 'var(--bbg-surface-subtle)' },

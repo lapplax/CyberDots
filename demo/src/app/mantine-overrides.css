@@ -446,12 +446,12 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 }
 
 .bbg-theme-track {
-  background-color: #f3f3f0;
+  background-color: transparent;
   border: 1px solid #e5e5e2;
   border-radius: 8px;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-track {
-  background-color: #1c1c1a;
+  background-color: transparent;
   border-color: #2e2e2b;
 }
 
@@ -462,50 +462,147 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   left: 4px;
   width: calc(50% - 6px);
   border-radius: 6px;
-  background-color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  background-color: rgba(23, 23, 22, 0.068);
+  box-shadow: none;
   transform: translateX(0);
   pointer-events: none;
 }
+.bbg-theme-thumb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2.5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: #171716;
+  box-shadow: 0 0 5px rgba(23, 23, 22, 0.32);
+}
 :root[data-mantine-color-scheme="dark"] .bbg-theme-thumb {
-  background-color: #30302d;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  background-color: rgba(255, 255, 255, 0.095);
+  box-shadow: none;
   transform: translateX(calc(100% + 4px));
 }
+:root[data-mantine-color-scheme="dark"] .bbg-theme-thumb::after {
+  background: #f5f5f3;
+  box-shadow: 0 0 6px rgba(245, 245, 243, 0.55);
+}
 
-/* 顶栏紧凑圆角主题滑块开关 */
+@keyframes bbg-theme-dot-sweep {
+  0% {
+    opacity: 0.9;
+    -webkit-mask-position: -65% 0;
+    mask-position: -65% 0;
+  }
+  75% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    -webkit-mask-position: 155% 0;
+    mask-position: 155% 0;
+  }
+}
+
+/* 顶栏紧凑圆角主题滑块开关（扁平赛博扫光 + 底部微光点） */
 .bbg-theme-switch {
-  background-color: var(--bbg-surface-subtle, #f3f3f0);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: transparent;
   border: 1px solid var(--bbg-border, rgba(23, 23, 22, 0.14));
+  box-shadow: none;
   outline-offset: 2px;
 }
+.bbg-theme-switch::before,
+.bbg-theme-switch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.bbg-theme-switch::before {
+  background: radial-gradient(circle, rgba(23, 23, 22, 0.1) 0.8px, transparent 1.1px) 0 0 / 4.5px 4.5px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 72%);
+  mask: linear-gradient(90deg, transparent, #000 72%);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.bbg-theme-switch::after {
+  opacity: 0;
+  background: radial-gradient(circle, rgba(23, 23, 22, 0.22) 0.9px, transparent 1.15px) 0 0 / 4.5px 4.5px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) -65% 0 / 46% 100% no-repeat;
+  mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) -65% 0 / 46% 100% no-repeat;
+}
 .bbg-theme-switch:hover {
-  border-color: var(--bbg-border-strong, rgba(23, 23, 22, 0.28));
+  background-color: rgba(23, 23, 22, 0.035);
+  border-color: var(--bbg-border-strong, rgba(23, 23, 22, 0.24));
+}
+.bbg-theme-switch:hover::before {
+  opacity: 0.65;
+}
+.bbg-theme-switch:hover::after {
+  animation: bbg-theme-dot-sweep 0.52s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+.bbg-theme-switch:focus:not(:focus-visible) {
+  outline: none;
+}
+.bbg-theme-switch:focus-visible {
+  outline: 2px solid var(--bbg-border-strong, rgba(23, 23, 22, 0.35));
+  outline-offset: 2px;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-switch {
-  background-color: #1c1c1a;
-  border-color: rgba(255, 255, 255, 0.12);
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+:root[data-mantine-color-scheme="dark"] .bbg-theme-switch::before {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 0.8px, transparent 1.1px) 0 0 / 4.5px 4.5px;
+}
+:root[data-mantine-color-scheme="dark"] .bbg-theme-switch::after {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0.9px, transparent 1.15px) 0 0 / 4.5px 4.5px;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-switch:hover {
+  background-color: rgba(255, 255, 255, 0.055);
   border-color: rgba(255, 255, 255, 0.24);
 }
 
 .bbg-theme-switch-thumb {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
-  background-color: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  top: 1px;
+  left: 1px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  z-index: 1;
+  background-color: rgba(23, 23, 22, 0.068);
+  box-shadow: none;
   transform: translateX(0);
   pointer-events: none;
 }
+.bbg-theme-switch-thumb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2.5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: #171716;
+  box-shadow: 0 0 5px rgba(23, 23, 22, 0.32);
+}
 :root[data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb {
-  background-color: #2e2e2b;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  transform: translateX(26px);
+  background-color: rgba(255, 255, 255, 0.095);
+  box-shadow: none;
+  transform: translateX(32px);
+}
+:root[data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb::after {
+  background: #f5f5f3;
+  box-shadow: 0 0 6px rgba(245, 245, 243, 0.55);
 }
 
 /* 应用中心卡片主入口按钮：克制浅灰底/深炭底，避免亮色模式下整排纯黑条过重 */
@@ -536,23 +633,41 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 .bbg-theme-btn {
   color: #52524e;
   background-color: transparent;
+  transition: color 140ms ease, opacity 140ms ease;
+}
+.bbg-theme-btn .bbg-dot-icon {
+  opacity: 0.48;
+  transition: opacity 160ms ease;
 }
 .bbg-theme-btn:hover {
   color: #171716;
 }
+.bbg-theme-switch:hover .bbg-theme-btn .bbg-dot-icon,
+.bbg-theme-btn:hover .bbg-dot-icon {
+  opacity: 0.85;
+}
 .bbg-theme-btn-light {
   color: #171716;
+}
+.bbg-theme-btn-light .bbg-dot-icon {
+  opacity: 1;
 }
 .bbg-theme-btn-light svg {
   color: #171716;
 }
 
 :root[data-mantine-color-scheme="dark"] .bbg-theme-btn {
-  color: #a3a39e;
+  color: #b4b4ae;
   background-color: transparent;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-btn:hover {
   color: #f5f5f3;
+}
+:root[data-mantine-color-scheme="dark"] .bbg-theme-btn-light .bbg-dot-icon {
+  opacity: 0.48;
+}
+:root[data-mantine-color-scheme="dark"] .bbg-theme-switch:hover .bbg-theme-btn-light .bbg-dot-icon {
+  opacity: 0.85;
 }
 :root[data-mantine-color-scheme="dark"] .bbg-theme-btn-light svg {
   color: inherit;
@@ -560,8 +675,20 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 :root[data-mantine-color-scheme="dark"] .bbg-theme-btn-dark {
   color: #ffffff;
 }
+:root[data-mantine-color-scheme="dark"] .bbg-theme-btn-dark .bbg-dot-icon {
+  opacity: 1;
+}
 :root[data-mantine-color-scheme="dark"] .bbg-theme-btn-dark svg {
   color: #f5f5f3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbg-theme-btn .bbg-dot-icon {
+    transition: none;
+  }
+  .bbg-theme-switch:hover::after {
+    animation: none;
+  }
 }
 
 .bbg-user-avatar {
@@ -748,17 +875,52 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 
 :root[data-admin-theme="blue"] .bbg-theme-track,
 :root[data-admin-theme="blue"] .bbg-theme-switch {
-  background-color: #f1f5f9;
-  border-color: #e2e8f0;
+  background-color: transparent;
+  border-color: rgba(37, 99, 235, 0.16);
+}
+:root[data-admin-theme="blue"] .bbg-theme-switch::before {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0.8px, transparent 1.1px) 0 0 / 4.5px 4.5px;
+}
+:root[data-admin-theme="blue"] .bbg-theme-switch::after {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.34) 0.9px, transparent 1.15px) 0 0 / 4.5px 4.5px;
+}
+:root[data-admin-theme="blue"] .bbg-theme-switch:hover {
+  background-color: rgba(37, 99, 235, 0.055);
+  border-color: rgba(37, 99, 235, 0.28);
+}
+:root[data-admin-theme="blue"] .bbg-theme-thumb,
+:root[data-admin-theme="blue"] .bbg-theme-switch-thumb {
+  background-color: rgba(37, 99, 235, 0.1);
+}
+:root[data-admin-theme="blue"] .bbg-theme-thumb::after,
+:root[data-admin-theme="blue"] .bbg-theme-switch-thumb::after {
+  background: #2563eb;
+  box-shadow: 0 0 6px rgba(37, 99, 235, 0.48);
 }
 :root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-track,
 :root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch {
-  background-color: #1a2234;
-  border-color: #253046;
+  background-color: transparent;
+  border-color: rgba(96, 165, 250, 0.18);
+}
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch::before {
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.18) 0.8px, transparent 1.1px) 0 0 / 4.5px 4.5px;
+}
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch::after {
+  background: radial-gradient(circle, rgba(147, 197, 253, 0.38) 0.9px, transparent 1.15px) 0 0 / 4.5px 4.5px;
+}
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch:hover {
+  background-color: rgba(59, 130, 246, 0.1);
+  border-color: rgba(96, 165, 250, 0.32);
 }
 :root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-thumb,
 :root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb {
-  background-color: #253654;
+  background-color: rgba(59, 130, 246, 0.18);
+  box-shadow: none;
+}
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-thumb::after,
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb::after {
+  background: #60a5fa;
+  box-shadow: 0 0 7px rgba(96, 165, 250, 0.65);
 }
 :root[data-admin-theme="blue"] .bbg-hub-enter-btn {
   background-color: rgba(239, 246, 255, 0.82) !important;
@@ -782,8 +944,14 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   color: #93c5fd !important;
 }
 
-:root[data-admin-theme="blue"] .bbg-theme-btn-light svg {
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) .bbg-theme-btn-light svg {
   color: #2563eb;
+}
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-btn {
+  color: #a8b8d0;
+}
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-btn:hover {
+  color: #e2e8f0;
 }
 :root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-btn-dark svg {
   color: #60a5fa;

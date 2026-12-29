@@ -44,6 +44,9 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
     themeTitle: 'Switch themes on the right to inspect surfaces, borders, and contrast',
     themeDesc:
       'Synchronizes data-bbg-scheme / data-bbg-theme with legacy Mantine attributes without flashing.',
+    themePresetAria: 'Switch color theme',
+    themePresetMtai: 'Monochrome',
+    themePresetBlue: 'Minimal Blue',
     themeSwatches: [
       { label: 'Surface', token: '--bbg-surface', bg: 'var(--bbg-surface)' },
       { label: 'Subtle', token: '--bbg-surface-subtle', bg: 'var(--bbg-surface-subtle)' },

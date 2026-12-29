@@ -10,6 +10,8 @@ export interface LingGoLocaleSwitcherProps {
   ariaLabel?: string;
   allowedLocales?: readonly SiteLocale[];
   compact?: boolean;
+  /** default：独立带边框按钮；dock：嵌入顶栏工具坞的无边框按键 */
+  variant?: 'default' | 'dock';
 }
 
 const SWITCHER_LABEL_BY_LOCALE: Record<SiteLocale, string> = {
@@ -20,35 +22,54 @@ const SWITCHER_LABEL_BY_LOCALE: Record<SiteLocale, string> = {
   ko_KR: '언어 전환',
 };
 
-function MinimalGlobeIcon() {
+function CyberDotGlobeIcon() {
   return (
     <svg
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="currentColor"
       aria-hidden="true"
+      style={{ display: 'block', flexShrink: 0 }}
     >
-      <circle cx="8" cy="8" r="6" />
-      <path d="M2.2 8h11.6" />
-      <ellipse cx="8" cy="8" rx="2.65" ry="6" />
+      {/* 外环 12 点 */}
+      <circle cx="12" cy="3.6" r="1.0" />
+      <circle cx="16.2" cy="4.73" r="1.0" />
+      <circle cx="19.27" cy="7.8" r="1.0" />
+      <circle cx="20.4" cy="12" r="1.0" />
+      <circle cx="19.27" cy="16.2" r="1.0" />
+      <circle cx="16.2" cy="19.27" r="1.0" />
+      <circle cx="12" cy="20.4" r="1.0" />
+      <circle cx="7.8" cy="19.27" r="1.0" />
+      <circle cx="4.73" cy="16.2" r="1.0" />
+      <circle cx="3.6" cy="12" r="1.0" />
+      <circle cx="4.73" cy="7.8" r="1.0" />
+      <circle cx="7.8" cy="4.73" r="1.0" />
+      {/* 经纬曲线 7 点 */}
+      <circle cx="8.9" cy="7.8" r="0.92" />
+      <circle cx="15.1" cy="7.8" r="0.92" />
+      <circle cx="7.8" cy="12" r="0.92" />
+      <circle cx="12" cy="12" r="0.95" />
+      <circle cx="16.2" cy="12" r="0.92" />
+      <circle cx="8.9" cy="16.2" r="0.92" />
+      <circle cx="15.1" cy="16.2" r="0.92" />
     </svg>
   );
 }
 
 /**
- * 零 UI 框架依赖的顶栏语言切换下拉（对齐 bbg-official-2026 的极简几何地球图标 + 短标签风格）。
+ * 零 UI 框架依赖的顶栏语言切换下拉（19 点球面经纬点阵地球 + 短标签，支持 default / dock 双形态）。
  */
 export default function LingGoLocaleSwitcher({
   className,
   ariaLabel,
   allowedLocales,
   compact = false,
+  variant = 'default',
 }: LingGoLocaleSwitcherProps) {
   const { locale, setLocale, meta } = useLingGoLocale();
   const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   const locales = allowedLocales?.length
@@ -77,6 +98,8 @@ export default function LingGoLocaleSwitcher({
   }, [open]);
 
   const resolvedAria = ariaLabel ?? SWITCHER_LABEL_BY_LOCALE[locale];
+  const isDock = variant === 'dock';
+  const isActive = hovered || open;
 
   return (
     <div
@@ -86,42 +109,84 @@ export default function LingGoLocaleSwitcher({
     >
       <button
         type="button"
+        className={isDock ? 'linggo-locale-trigger linggo-locale-trigger--dock' : 'linggo-locale-trigger'}
+        data-variant={variant}
+        data-open={open ? 'true' : undefined}
         aria-label={resolvedAria}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 5,
-          height: 30,
-          padding: compact ? '0 7px' : '0 9px',
-          borderRadius: 7,
-          border: '1px solid var(--bbg-border, rgba(23, 23, 22, 0.14))',
-          background: 'var(--bbg-surface, transparent)',
-          color: 'var(--bbg-text-muted, #575752)',
-          fontSize: 12,
-          fontWeight: 600,
-          lineHeight: 1,
-          cursor: 'pointer',
-          whiteSpace: 'nowrap',
-          flexShrink: 0,
-          outlineOffset: 2,
-          transition: 'color 140ms ease, background-color 140ms ease, border-color 140ms ease',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.color = 'var(--bbg-text, #171716)';
-          e.currentTarget.style.background = 'var(--bbg-surface-hover, rgba(23, 23, 22, 0.06))';
-          e.currentTarget.style.borderColor = 'var(--bbg-border-strong, rgba(23, 23, 22, 0.28))';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.color = 'var(--bbg-text-muted, #575752)';
-          e.currentTarget.style.background = 'var(--bbg-surface, transparent)';
-          e.currentTarget.style.borderColor = 'var(--bbg-border, rgba(23, 23, 22, 0.14))';
-        }}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={
+          isDock
+            ? {
+                position: 'relative',
+                overflow: 'hidden',
+                isolation: 'isolate',
+                display: 'inline-flex',
+                alignItems: 'center',
+                height: 32,
+                padding: compact ? '0 8px' : '0 9px',
+                borderRadius: 8,
+                border: '1px solid var(--linggo-dock-border, transparent)',
+                background: isActive
+                  ? 'var(--linggo-dock-bg, var(--bbg-surface-hover, rgba(23, 23, 22, 0.05)))'
+                  : 'var(--linggo-dock-bg, transparent)',
+                color: isActive
+                  ? 'var(--linggo-dock-fg, var(--bbg-text, #171716))'
+                  : 'var(--linggo-dock-fg, var(--bbg-text-muted, #575752))',
+                boxShadow: 'none',
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: 1,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                outlineOffset: 2,
+                transition:
+                  'color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms ease',
+              }
+            : {
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                height: 32,
+                padding: compact ? '0 8px' : '0 10px',
+                borderRadius: 8,
+                border: isActive
+                  ? '1px solid var(--bbg-border-strong, rgba(23, 23, 22, 0.28))'
+                  : '1px solid var(--bbg-border, rgba(23, 23, 22, 0.14))',
+                background: isActive
+                  ? 'var(--bbg-surface-hover, rgba(23, 23, 22, 0.06))'
+                  : 'var(--bbg-surface, transparent)',
+                color: isActive
+                  ? 'var(--bbg-text, #171716)'
+                  : 'var(--bbg-text-muted, #575752)',
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: 1,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                outlineOffset: 2,
+                transition:
+                  'color 140ms ease, background-color 140ms ease, border-color 140ms ease',
+              }
+        }
       >
-        <MinimalGlobeIcon />
-        <span>{meta.shortLabel}</span>
+        <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <CyberDotGlobeIcon />
+          <span
+            style={{
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              letterSpacing: '0.02em',
+            }}
+          >
+            {meta.shortLabel}
+          </span>
+        </span>
+        {isDock && <span className="linggo-locale-active-dot" aria-hidden="true" />}
       </button>
 
       {open && (
@@ -130,9 +195,9 @@ export default function LingGoLocaleSwitcher({
           aria-label={resolvedAria}
           style={{
             position: 'absolute',
-            top: 'calc(100% + 6px)',
+            top: 'calc(100% + 8px)',
             right: 0,
-            minWidth: 136,
+            minWidth: 144,
             padding: 4,
             borderRadius: 10,
             border: '1px solid var(--bbg-border, rgba(23, 23, 22, 0.12))',
@@ -186,7 +251,20 @@ export default function LingGoLocaleSwitcher({
                     : 'var(--bbg-text-muted, #575752)';
                 }}
               >
-                <span>{loc.label}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 5,
+                      height: 5,
+                      borderRadius: '999px',
+                      background: active ? 'currentColor' : 'var(--bbg-border-strong, rgba(23, 23, 22, 0.24))',
+                      boxShadow: active ? '0 0 0 2px var(--bbg-border, rgba(23, 23, 22, 0.16))' : 'none',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span>{loc.label}</span>
+                </span>
                 {active && <Check size={13} aria-hidden="true" />}
               </button>
             );

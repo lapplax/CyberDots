@@ -22,59 +22,43 @@ const SWITCHER_LABEL_BY_LOCALE: Record<SiteLocale, string> = {
   ko_KR: '언어 전환',
 };
 
-const GLOBE_LIT_DOTS: ReadonlyArray<readonly [number, number]> = [
-  [2, 0], [3, 0], [4, 0],
-  [1, 1], [3, 1], [5, 1],
-  [0, 2], [3, 2], [6, 2],
-  [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3],
-  [0, 4], [3, 4], [6, 4],
-  [1, 5], [3, 5], [5, 5],
-  [2, 6], [3, 6], [4, 6],
-];
-
-const GLOBE_DIM_DOTS: ReadonlyArray<readonly [number, number]> = [
-  [2, 1], [4, 1],
-  [1, 2], [5, 2],
-  [1, 4], [5, 4],
-  [2, 5], [4, 5],
-];
-
-function DotMatrixGlobeIcon() {
+function CyberDotGlobeIcon() {
   return (
     <svg
-      width="15"
-      height="15"
-      viewBox="0 0 18 18"
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
       style={{ display: 'block', flexShrink: 0 }}
     >
-      <g opacity="0.34">
-        {GLOBE_DIM_DOTS.map(([gx, gy]) => (
-          <circle
-            key={`d-${gx}-${gy}`}
-            cx={2.1 + gx * 2.3}
-            cy={2.1 + gy * 2.3}
-            r="0.56"
-          />
-        ))}
-      </g>
-      <g>
-        {GLOBE_LIT_DOTS.map(([gx, gy]) => (
-          <circle
-            key={`l-${gx}-${gy}`}
-            cx={2.1 + gx * 2.3}
-            cy={2.1 + gy * 2.3}
-            r="0.92"
-          />
-        ))}
-      </g>
+      {/* 外环 12 点 */}
+      <circle cx="12" cy="3.6" r="1.0" />
+      <circle cx="16.2" cy="4.73" r="1.0" />
+      <circle cx="19.27" cy="7.8" r="1.0" />
+      <circle cx="20.4" cy="12" r="1.0" />
+      <circle cx="19.27" cy="16.2" r="1.0" />
+      <circle cx="16.2" cy="19.27" r="1.0" />
+      <circle cx="12" cy="20.4" r="1.0" />
+      <circle cx="7.8" cy="19.27" r="1.0" />
+      <circle cx="4.73" cy="16.2" r="1.0" />
+      <circle cx="3.6" cy="12" r="1.0" />
+      <circle cx="4.73" cy="7.8" r="1.0" />
+      <circle cx="7.8" cy="4.73" r="1.0" />
+      {/* 经纬曲线 7 点 */}
+      <circle cx="8.9" cy="7.8" r="0.92" />
+      <circle cx="15.1" cy="7.8" r="0.92" />
+      <circle cx="7.8" cy="12" r="0.92" />
+      <circle cx="12" cy="12" r="0.95" />
+      <circle cx="16.2" cy="12" r="0.92" />
+      <circle cx="8.9" cy="16.2" r="0.92" />
+      <circle cx="15.1" cy="16.2" r="0.92" />
     </svg>
   );
 }
 
 /**
- * 零 UI 框架依赖的顶栏语言切换下拉（点阵地球图标 + 短标签，支持 default / dock 双形态）。
+ * 零 UI 框架依赖的顶栏语言切换下拉（19 点球面经纬点阵地球 + 短标签，支持 default / dock 双形态）。
  */
 export default function LingGoLocaleSwitcher({
   className,
@@ -125,7 +109,7 @@ export default function LingGoLocaleSwitcher({
     >
       <button
         type="button"
-        className="linggo-locale-trigger"
+        className={isDock ? 'linggo-locale-trigger linggo-locale-trigger--dock' : 'linggo-locale-trigger'}
         data-variant={variant}
         data-open={open ? 'true' : undefined}
         aria-label={resolvedAria}
@@ -137,18 +121,22 @@ export default function LingGoLocaleSwitcher({
         style={
           isDock
             ? {
+                position: 'relative',
+                overflow: 'hidden',
+                isolation: 'isolate',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 5,
-                height: 26,
-                padding: compact ? '0 7px' : '0 8px',
-                borderRadius: 6,
-                border: '1px solid transparent',
-                background: isActive ? 'var(--bbg-surface, #ffffff)' : 'transparent',
+                height: 32,
+                padding: compact ? '0 8px' : '0 9px',
+                borderRadius: 8,
+                border: '1px solid var(--linggo-dock-border, transparent)',
+                background: isActive
+                  ? 'var(--linggo-dock-bg, var(--bbg-surface-hover, rgba(23, 23, 22, 0.05)))'
+                  : 'var(--linggo-dock-bg, transparent)',
                 color: isActive
-                  ? 'var(--bbg-text, #171716)'
-                  : 'var(--bbg-text-muted, #575752)',
-                boxShadow: isActive ? '0 1px 2px rgba(0, 0, 0, 0.08)' : 'none',
+                  ? 'var(--linggo-dock-fg, var(--bbg-text, #171716))'
+                  : 'var(--linggo-dock-fg, var(--bbg-text-muted, #575752))',
+                boxShadow: 'none',
                 fontSize: 12,
                 fontWeight: 600,
                 lineHeight: 1,
@@ -157,7 +145,7 @@ export default function LingGoLocaleSwitcher({
                 flexShrink: 0,
                 outlineOffset: 2,
                 transition:
-                  'color 140ms ease, background-color 140ms ease, box-shadow 140ms ease',
+                  'color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms ease',
               }
             : {
                 display: 'inline-flex',
@@ -187,8 +175,18 @@ export default function LingGoLocaleSwitcher({
               }
         }
       >
-        <DotMatrixGlobeIcon />
-        <span>{meta.shortLabel}</span>
+        <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <CyberDotGlobeIcon />
+          <span
+            style={{
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              letterSpacing: '0.02em',
+            }}
+          >
+            {meta.shortLabel}
+          </span>
+        </span>
+        {isDock && <span className="linggo-locale-active-dot" aria-hidden="true" />}
       </button>
 
       {open && (
@@ -261,6 +259,7 @@ export default function LingGoLocaleSwitcher({
                       height: 5,
                       borderRadius: '999px',
                       background: active ? 'currentColor' : 'var(--bbg-border-strong, rgba(23, 23, 22, 0.24))',
+                      boxShadow: active ? '0 0 0 2px var(--bbg-border, rgba(23, 23, 22, 0.16))' : 'none',
                       flexShrink: 0,
                     }}
                   />

@@ -42,6 +42,9 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
     },
     themeTitle: '在右侧直接切换三套主题，观察全局表面、边框与文字对比度变化',
     themeDesc: '同时同步 data-bbg-scheme / data-bbg-theme 与旧版 Mantine 属性，零闪屏切换。',
+    themePresetAria: '切换配色主题',
+    themePresetMtai: '极简黑白',
+    themePresetBlue: '极简蓝',
     themeSwatches: [
       { label: '主表面', token: '--bbg-surface', bg: 'var(--bbg-surface)' },
       { label: '次表面', token: '--bbg-surface-subtle', bg: 'var(--bbg-surface-subtle)' },
