@@ -1,4 +1,4 @@
-.PHONY: bridge bridge-dev bridge-demo test check
+.PHONY: bridge bridge-dev bridge-demo test check check-lines
 
 bridge:
 	node scripts/runtime-bridge.mjs
@@ -14,3 +14,6 @@ test:
 
 check:
 	node scripts/check-consumer.mjs
+
+check-lines:
+	node scripts/check-file-lines.mjs
