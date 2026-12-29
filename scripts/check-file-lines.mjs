@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_LINE_LIMIT = 600;
 
-export const DEFAULT_EXTENSIONS = new Set(['.ts', '.tsx', '.mjs']);
+export const DEFAULT_EXTENSIONS = new Set(['.ts', '.tsx', '.mjs', '.py']);
 
 export const IGNORED_DIRS = new Set([
   '.git',
@@ -21,6 +21,9 @@ export const IGNORED_DIRS = new Set([
   '.open-next',
   'playwright-report',
   'test-results',
+  '__pycache__',
+  '.venv',
+  'venv',
 ]);
 
 export const EXEMPT_PATTERNS = [
@@ -28,39 +31,18 @@ export const EXEMPT_PATTERNS = [
 ];
 
 /**
- * 2026-12-28 模块化改造基线中已存在、暂不在本次拆分范围内的超 600 行文件。
+ * 2026-12-29 第二轮模块化改造后的存量基线（仅保留暂缓拆分的 8 个超 600 行文件）。
  * 新增超限文件不会自动加入此列表，会以 [WARN] 提示评估拆分。
  */
 export const LEGACY_EXCEEDING_FILES = new Set([
-  // 计划文档第 2 节明确列出的 3 个存量核心组件及 demo 副本
-  'src/components/linggo/LingGoDynamicSkeleton.tsx',
-  'src/components/linggo/LingGoTimelineBlocks.tsx',
   'src/components/linggo/LingGoPrimitives.tsx',
-  'demo/src/components/linggo/LingGoDynamicSkeleton.tsx',
-  'demo/src/components/linggo/LingGoTimelineBlocks.tsx',
   'demo/src/components/linggo/LingGoPrimitives.tsx',
-  // 其余基线存量超 600 行文件
-  'examples/nextjs-production/src/lib/linggo-adapter/mysql-store.ts',
-  'addons/vision-locate/slice-matcher.ts',
-  'demo/src/lib/linggo-adapter/addons/vision-locate/slice-matcher.ts',
-  'ui/effects/DotMatrixLoading.tsx',
-  'demo/src/components/common/DotMatrixLoading.tsx',
-  'demo/src/components/DotLogoWorkbench.tsx',
-  'deploy/cf-site/worker.mjs',
-  'src/lib/linggo-core/pi-runtime.ts',
-  'demo/src/lib/linggo-core/pi-runtime.ts',
-  'scripts/linggo.test.mjs',
-  'scripts/check-production.mjs',
-  'scripts/linggo-server.test.mjs',
-  'scripts/runtime-bridge.mjs',
-  'scripts/linggo-mcp.mjs',
-  'demo/src/components/AddonsWorkbench.tsx',
-  'src/lib/linggo-server/config-usage-handlers.ts',
-  'scripts/wave2-wave3-perf.test.mjs',
-  'src/lib/linggo-server/guards.ts',
-  'demo/src/lib/linggo-adapter/store.ts',
   'src/lib/linggo-core/responses-client.ts',
   'demo/src/lib/linggo-core/responses-client.ts',
+  'demo/src/lib/linggo-adapter/store.ts',
+  'scripts/linggo.test.mjs',
+  'scripts/linggo-server.test.mjs',
+  'scripts/wave2-wave3-perf.test.mjs',
 ]);
 
 function toPosixRelative(rootDir, filePath) {

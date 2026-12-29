@@ -78,3 +78,21 @@ test('checkFileLines supports custom limit', () => {
     assert.deepEqual(overLimit.warnings, [{ file: 'src/medium.ts', lines: 45 }]);
   });
 });
+
+test('checkFileLines scans .py files and ignores __pycache__', () => {
+  withTempRepo((tmpDir) => {
+    writeLines(tmpDir, 'scripts/ok.py', 200);
+    writeLines(tmpDir, 'scripts/oversized.py', 605);
+    writeLines(tmpDir, 'scripts/__pycache__/cached.py', 900);
+    writeLines(tmpDir, '.venv/lib/site.py', 900);
+    writeLines(tmpDir, 'venv/lib/site.py', 900);
+
+    const result = checkFileLines({ root: tmpDir });
+    assert.equal(result.totalScanned, 2);
+    assert.deepEqual(result.warnings, [{ file: 'scripts/oversized.py', lines: 605 }]);
+
+    const report = formatReport(result);
+    assert.match(report, /\[WARN\]/);
+    assert.match(report, /scripts\/oversized\.py \(605 行\)/);
+  });
+});
