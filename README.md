@@ -376,3 +376,9 @@ python3 scripts/dot-logo-tool.py emit /tmp/dot-work/grid_23.txt --svg ui/assets/
   默认模板使用内存版 `store.ts`（存储在 `globalThis.__linggoKitStore`），服务进程重启会清空。请按「第五章第 2 节」切换为 Prisma 持久化。
 - **高危工具没有弹出确认卡片**
   检查 `src/lib/linggo-adapter/tools.ts` 中该工具的 `risk` 是否明确设置为 `'destructive'`。
+
+---
+
+## Agnir Project Instructions
+
+Agnir 连续性激活与操作规范入口见根目录 [`AGNIR.md`](AGNIR.md)（本节仅作向后兼容定位，请从项目根 `AGENTS.md` → `AGNIR.md` → `AGNIR.yaml` 进入）。

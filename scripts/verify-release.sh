@@ -18,7 +18,7 @@ git archive --format=tar "$commit" | tar -xf - -C "$stage"
     fi
   done
   node --test scripts/*.test.mjs
-  node scripts/check-file-lines.mjs
+  node scripts/check-file-lines.mjs --strict
   node scripts/check-consumer.mjs
   LINGGO_HISTORY_REPO="$repo_root" node scripts/check-upgrade.mjs
 )

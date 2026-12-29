@@ -69,10 +69,15 @@
 
 **治理方式：**
 
-- 不启用 ESLint `max-lines` 硬报错。
-- 将本规范作为工程约定保留在文档中。
-- 已落地 `scripts/check-file-lines.mjs`（默认 600 行软上限，扫描 `.ts` / `.tsx` / `.mjs` / `.py`，排除 `messages/*.ts` 字典、`__pycache__`/`.venv`/`venv` 与构建产物目录，区分新增告警 `[WARN]` 与存量基线 `[LEGACY]`，始终返回退出码 `0` 不阻断构建），并接入 `make check-lines` 与 `scripts/verify-release.sh`。
-- **存量超限基线说明（2026-12-29 第二轮改造后）**：全仓代码文件已完成两轮模块化治理；`LEGACY_EXCEEDING_FILES` 已从第一轮结束时的 27 个收敛至 **8 个**暂缓拆分文件：`src/components/linggo/LingGoPrimitives.tsx`（609 行，含 `demo` 副本）、`src/lib/linggo-core/responses-client.ts`（610 行，含 `demo` 副本）、`demo/src/lib/linggo-adapter/store.ts`（618 行），以及 3 个测试文件（`scripts/linggo.test.mjs` 984 行、`scripts/linggo-server.test.mjs` 870 行、`scripts/wave2-wave3-perf.test.mjs` 692 行）。
+- 不启用 ESLint `max-lines` 硬报错；使用独立脚本分级治理。
+- 已在仓库根目录落地 [AGENTS.md](../AGENTS.md)，明确单文件 200～400 行推荐区间、600 行软上限及受控边界约定，作为项目级 AI 与协作规范。
+- 已升级 `scripts/check-file-lines.mjs`：
+  - 扫描 `.ts` / `.tsx` / `.js` / `.jsx` / `.mjs` / `.cjs` / `.py` 与 `.css`（排除 `messages/*.ts` 字典、`__pycache__`/`.venv`/`venv` 与构建产物目录）。
+  - 分级阈值：代码文件 **601～800 行** `[WARN]`、**> 800 行** `[FAIL]`；`.css` 样式文件采用独立阈值 **801～1000 行** `[WARN]`、**> 1000 行** `[FAIL]`。
+  - `LEGACY_FILE_LIMITS` 对 13 个存量基线文件（8 个代码 + 5 个 CSS）绑定各自当前行数上限（只允许变小、不允许继续膨胀）。
+  - 接入 `--strict` 与 `--staged` 模式：默认运行仅提示不阻断；`make check`、`make check-lines-strict`、`scripts/verify-release.sh` 与本地 `.githooks/pre-commit` 均开启 `--strict`，超硬上限或存量文件反弹即退出码 `1` 阻断。
+  - 可通过 `make install-hooks`（即 `git config core.hooksPath .githooks`）启用提交前自动拦截。
+- **存量超限基线说明（2026-12-29 第二轮改造后）**：全仓代码文件已完成两轮模块化治理；`LEGACY_FILE_LIMITS` 保留 **13 个**暂缓拆分文件，包括 8 个代码/测试文件（`src/components/linggo/LingGoPrimitives.tsx` 609 行、`src/lib/linggo-core/responses-client.ts` 610 行含各自 `demo/` 副本、`demo/src/lib/linggo-adapter/store.ts` 618 行、`scripts/linggo.test.mjs` 984 行、`scripts/linggo-server.test.mjs` 870 行、`scripts/wave2-wave3-perf.test.mjs` 692 行）与 5 个样式文件（`ui/styles/mantine-overrides.css` 1,646 行、`ui/styles/tokens.css` 848 行含各自 `demo/` 副本、`demo/src/app/demo.css` 1,394 行）。
 
 ## 3. 分阶段拆分计划
 
