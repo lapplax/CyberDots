@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import {
-  clearActiveRun,
   createActiveRun,
   createRunNdjsonResponse,
   emitCustomRunEvent,
@@ -8,9 +7,13 @@ import {
   finishRun,
   getActiveRun,
 } from '../linggo-core/run-manager';
-import type { AgentAttachment, AgentStreamEvent } from '../linggo-core/types';
+import type { AgentStreamEvent } from '../linggo-core/types';
 import { validateBizOpKey } from './biz-key';
 import { LingGoHttpError } from './errors';
+import {
+  computeChatRequestFingerprint,
+  parseChatRequestPayload,
+} from './guard-payload';
 import { composeExecutionMiddlewares } from './middleware';
 import {
   assertPermission,
@@ -19,129 +22,27 @@ import {
   resolveRequestContext,
 } from './request';
 import type {
-  LingGoAuditCallback,
   LingGoContextResolver,
   LingGoExecutionMiddleware,
   LingGoProductionStore,
-  LingGoRequestContext,
   LingGoTextReplyGenerator,
   LingGoToolDefinition,
   LingGoToolMiddlewareContext,
 } from './types';
 
-export function parsePositiveIntParam(raw: unknown, fieldName: string): number {
-  const num = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw;
-  if (typeof num !== 'number' || !Number.isSafeInteger(num) || num <= 0) {
-    throw new LingGoHttpError('BAD_REQUEST', `${fieldName} 必须是正整数`, 400);
-  }
-  return num;
-}
+export {
+  parsePositiveIntParam,
+  parseChatRequestPayload,
+  computeChatRequestFingerprint,
+  type ParsedChatRequestPayload,
+} from './guard-payload';
 
-function normalizeAttachments(raw: unknown): AgentAttachment[] {
-  if (!Array.isArray(raw)) return [];
-  const out: AgentAttachment[] = [];
-  for (const item of raw) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
-    const rec = item as Record<string, unknown>;
-    const filename = typeof rec.filename === 'string' ? rec.filename.trim() : '';
-    const contentType =
-      typeof rec.contentType === 'string' ? rec.contentType.trim() : 'application/octet-stream';
-    const size = typeof rec.size === 'number' && Number.isFinite(rec.size) ? rec.size : 0;
-    if (!filename) continue;
-    out.push({
-      ...(typeof rec.kind === 'string' &&
-      (rec.kind === 'image' || rec.kind === 'video' || rec.kind === 'document' || rec.kind === 'font')
-        ? { kind: rec.kind }
-        : {}),
-      filename,
-      ...(typeof rec.url === 'string' && rec.url.trim() ? { url: rec.url.trim() } : {}),
-      contentType,
-      size,
-      ...(typeof rec.extractedText === 'string' ? { extractedText: rec.extractedText } : {}),
-      ...(typeof rec.truncated === 'boolean' ? { truncated: rec.truncated } : {}),
-      ...(typeof rec.summary === 'string' ? { summary: rec.summary } : {}),
-    });
-  }
-  return out;
-}
-
-function normalizePageContext(raw: unknown): Record<string, unknown> | null {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  return raw as Record<string, unknown>;
-}
-
-export interface ParsedChatRequestPayload {
-  message: string;
-  attachments: AgentAttachment[];
-  pageContext: Record<string, unknown> | null;
-  conversationId?: number;
-  clientRequestId: string;
-  lastPath: string;
-}
-
-export function parseChatRequestPayload(body: Record<string, unknown>): ParsedChatRequestPayload {
-  const message = typeof body.message === 'string' ? body.message.trim() : '';
-  const attachments = normalizeAttachments(body.attachments);
-  const pageContext = normalizePageContext(body.pageContext);
-
-  if (!message && attachments.length === 0) {
-    throw new LingGoHttpError('BAD_REQUEST', '消息内容不能为空', 400);
-  }
-  if (message.length > 32_000) {
-    throw new LingGoHttpError('BAD_REQUEST', '消息内容超出长度限制', 400);
-  }
-
-  const rawConvId = body.conversationId;
-  const conversationId =
-    rawConvId === undefined || rawConvId === null
-      ? undefined
-      : parsePositiveIntParam(rawConvId, 'conversationId');
-
-  const clientRequestId =
-    typeof body.clientRequestId === 'string' && body.clientRequestId.trim()
-      ? body.clientRequestId.trim()
-      : `creq_${crypto.randomBytes(12).toString('hex')}`;
-  if (clientRequestId.length > 128) {
-    throw new LingGoHttpError('BAD_REQUEST', 'clientRequestId 长度超限', 400);
-  }
-
-  const lastPath =
-    typeof body.lastPath === 'string' && body.lastPath.trim()
-      ? body.lastPath.trim().slice(0, 255)
-      : '/';
-
-  return {
-    message,
-    attachments,
-    pageContext,
-    conversationId,
-    clientRequestId,
-    lastPath,
-  };
-}
-
-export function computeChatRequestFingerprint(params: {
-  conversationId?: number;
-  message: string;
-  attachments?: AgentAttachment[];
-}): string {
-  const attachmentDigest = (params.attachments ?? []).map((a) => ({
-    kind: a.kind ?? null,
-    filename: a.filename,
-    url: a.url ?? null,
-    size: a.size,
-  }));
-  return crypto
-    .createHash('sha256')
-    .update(
-      JSON.stringify({
-        conversationId: params.conversationId ?? null,
-        message: params.message,
-        ...(attachmentDigest.length > 0 ? { attachments: attachmentDigest } : {}),
-      })
-    )
-    .digest('hex');
-}
+export {
+  guardConversationStream,
+  guardDeleteConversation,
+  guardRewindConversation,
+  recoverInterruptedRuns,
+} from './guard-lifecycle';
 
 export interface RunGuardedChatTurnOptions<TExtras = Record<string, unknown>> {
   request: Request;
@@ -304,7 +205,10 @@ export async function runGuardedChatTurn<TExtras = Record<string, unknown>>(
             extraReceipt: {},
           };
 
-          let outcome: { outcome: 'succeeded'; receiptId?: string | null; summary: string } | { outcome: 'failed'; message: string } | { outcome: 'interrupted'; message: string } = {
+          let outcome:
+            | { outcome: 'succeeded'; receiptId?: string | null; summary: string }
+            | { outcome: 'failed'; message: string }
+            | { outcome: 'interrupted'; message: string } = {
             outcome: 'failed',
             message: '工具未执行',
           };
@@ -554,106 +458,4 @@ export async function runGuardedChatTurn<TExtras = Record<string, unknown>>(
     }),
     requestId,
   };
-}
-
-export async function guardConversationStream<TExtras = Record<string, unknown>>(options: {
-  request: Request;
-  conversationId: number;
-  resolveContext?: LingGoContextResolver<TExtras>;
-  store?: LingGoProductionStore;
-}): Promise<{ response: Response; requestId: string }> {
-  const ctx = await resolveRequestContext(options.request, options.resolveContext);
-  const requestId = ctx.requestId;
-  await assertPermission(ctx, 'agent:use');
-
-  const url = new URL(options.request.url);
-  const rawAfterSeq = url.searchParams.get('afterSeq');
-  const afterSeq =
-    rawAfterSeq && /^\d+$/.test(rawAfterSeq) ? Number(rawAfterSeq) : undefined;
-
-  // C3 内存快路径：若进程内存在匹配 ownerSub + scopeId 的活跃/刚完成运行，0 次数据库查询直接直通
-  const activeRun = getActiveRun(options.conversationId, ctx.actor.sub, ctx.scopeId, {
-    includeRecentlyFinished: true,
-  });
-  if (activeRun) {
-    const resp = createRunNdjsonResponse(activeRun, options.request.signal, { afterSeq });
-    resp.headers.set('x-linggo-request-id', requestId);
-    resp.headers.set('x-linggo-run-id', activeRun.runId);
-    return { response: resp, requestId };
-  }
-
-  // 未命中内存运行态时再检查存储可用性并做轻量归属校验，区分 503 / 404 / 204
-  const store = await assertStoreAvailable(options.store);
-  const scoped = store.forContext(ctx);
-  const exists = scoped.conversationExists
-    ? await scoped.conversationExists(options.conversationId)
-    : Boolean(await scoped.getConversationDetail(options.conversationId));
-  if (!exists) {
-    throw new LingGoHttpError('NOT_FOUND', '会话不存在或无权访问', 404);
-  }
-
-  return {
-    response: new Response(null, {
-      status: 204,
-      headers: { 'x-linggo-request-id': requestId },
-    }),
-    requestId,
-  };
-}
-
-export async function guardDeleteConversation<TExtras = Record<string, unknown>>(options: {
-  ctx: LingGoRequestContext<TExtras>;
-  store: LingGoProductionStore;
-  conversationId: number;
-  onAuditEvent?: LingGoAuditCallback;
-}): Promise<void> {
-  await assertPermission(options.ctx, 'agent:use');
-  await assertPermission(options.ctx, 'agent:conversation:delete');
-  const scoped = options.store.forContext(options.ctx);
-  if (!scoped.deleteConversation) {
-    throw new LingGoHttpError('SERVICE_UNAVAILABLE', '当前存储未实现删除会话能力', 503);
-  }
-  const deleted = await scoped.deleteConversation(options.conversationId);
-  if (!deleted) {
-    throw new LingGoHttpError('NOT_FOUND', '会话不存在或无权删除', 404);
-  }
-  clearActiveRun(options.conversationId);
-  await options.onAuditEvent?.({
-    actorSub: options.ctx.actor.sub,
-    scopeId: options.ctx.scopeId,
-    event: 'conversation.deleted',
-    requestId: options.ctx.requestId,
-    at: new Date().toISOString(),
-    summary: { conversationId: options.conversationId },
-  });
-}
-
-export async function guardRewindConversation<TExtras = Record<string, unknown>>(options: {
-  ctx: LingGoRequestContext<TExtras>;
-  store: LingGoProductionStore;
-  conversationId: number;
-  messageId: number;
-}): Promise<{ restoredContent: string; restoredAttachments: AgentAttachment[] }> {
-  await assertPermission(options.ctx, 'agent:chat');
-  const scoped = options.store.forContext(options.ctx);
-  if (!scoped.rewindConversation) {
-    throw new LingGoHttpError('SERVICE_UNAVAILABLE', '当前存储未实现撤回能力', 503);
-  }
-  const rewound = await scoped.rewindConversation(options.conversationId, options.messageId);
-  if (!rewound) {
-    throw new LingGoHttpError('NOT_FOUND', '目标用户消息不存在或无权撤回', 404);
-  }
-  clearActiveRun(options.conversationId);
-  return rewound;
-}
-
-export async function recoverInterruptedRuns(store: LingGoProductionStore): Promise<{
-  interruptedRuns: number;
-  interruptedExecutions: number;
-  interruptedActions: number;
-}> {
-  if (!store.recoverInterruptedOnStartup) {
-    return { interruptedRuns: 0, interruptedExecutions: 0, interruptedActions: 0 };
-  }
-  return store.recoverInterruptedOnStartup();
 }

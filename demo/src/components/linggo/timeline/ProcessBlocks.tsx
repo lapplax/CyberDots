@@ -1,0 +1,302 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { LgBadge as Badge, LgCollapse as Collapse } from '../LingGoPrimitives';
+import {
+  Brain,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  Wrench,
+} from 'lucide-react';
+import LingGoDotPerimeterOverlay from '../LingGoDotPerimeterOverlay';
+import LingGoMark from '../LingGoMark';
+import { useLingGoUiT } from '../i18n-bridge';
+import type { AgentPendingActionView, AgentToolEvent } from '../types';
+import {
+  LINGGO_THEMES,
+  resolveToolEventsWithPending,
+  type LingGoThemeTokens,
+  type TimelineEntry,
+} from './themes';
+
+export function AgentThinkingIndicator({
+  model,
+  elapsedSec,
+  timeline,
+  accentClass = 'text-blue-600 dark:text-blue-400',
+}: {
+  model?: string | null;
+  elapsedSec: number;
+  timeline: TimelineEntry[];
+  accentClass?: string;
+}) {
+  const { t } = useLingGoUiT();
+  let statusLabel = t('timeline.statusThinking', '正在思考');
+  let callingTool = false;
+  for (let i = timeline.length - 1; i >= 0; i -= 1) {
+    const entry = timeline[i];
+    if (entry.kind === 'tools') {
+      const running = [...entry.events].reverse().find((ev) => ev.status === 'running');
+      if (running) {
+        statusLabel = t('timeline.statusCalling', '正在调用 {tool}', {
+          tool: running.title || running.toolName,
+        });
+        callingTool = true;
+        break;
+      }
+    }
+  }
+  if (!callingTool && timeline.length > 0) {
+    const latest = timeline[timeline.length - 1];
+    if (latest.kind === 'thinking') {
+      statusLabel = t('timeline.statusDeepThinking', '正在深度思考');
+    }
+  }
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="relative inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-[10px] bg-white px-3 py-1.5 text-xs dark:bg-[#161615]"
+    >
+      <LingGoDotPerimeterOverlay radius={10} active />
+      <span className="inline-flex min-w-0 items-center gap-2">
+        <LingGoMark className={`bbg-linggo-breathe h-4 w-4 shrink-0 ${accentClass}`} />
+        <span className="truncate font-medium tracking-tight text-neutral-900 dark:text-[#ececea]">
+          {statusLabel}
+        </span>
+        <span aria-hidden="true" className="bbg-tj-led is-on is-blink" />
+      </span>
+      {(model || elapsedSec > 0) && (
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-500 dark:text-[#9b9b98]">
+          {model && <span>{model}</span>}
+          {model && elapsedSec > 0 && (
+            <span aria-hidden="true" className="opacity-45">
+              /
+            </span>
+          )}
+          {elapsedSec > 0 && (
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <span
+                aria-hidden="true"
+                className="bbg-dot-led text-emerald-500 dark:text-emerald-400"
+              />
+              {elapsedSec}s
+            </span>
+          )}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function ThinkingBlock({
+  content,
+  isStreaming = false,
+  defaultOpened = false,
+  stepLabel,
+  theme = LINGGO_THEMES.blue,
+}: {
+  content?: string;
+  isStreaming?: boolean;
+  defaultOpened?: boolean;
+  stepLabel?: string;
+  theme?: LingGoThemeTokens;
+}) {
+  const { t } = useLingGoUiT();
+  const [opened, setOpened] = useState(defaultOpened);
+  const userToggledRef = useRef(false);
+  const prevStreamingRef = useRef(isStreaming);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const autoStickRef = useRef(true);
+  const trimmed = (content || '').trim();
+
+  useEffect(() => {
+    if (prevStreamingRef.current && !isStreaming && !userToggledRef.current) {
+      setOpened(false);
+    }
+    prevStreamingRef.current = isStreaming;
+  }, [isStreaming]);
+
+  useEffect(() => {
+    if (!isStreaming || !opened || !autoStickRef.current) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [trimmed, isStreaming, opened]);
+
+  if (!trimmed) return null;
+
+  return (
+    <div className="text-xs">
+      <button
+        type="button"
+        onClick={() => {
+          userToggledRef.current = true;
+          setOpened((prev) => !prev);
+        }}
+        className="inline-flex cursor-pointer items-center gap-1.5 py-0.5 text-left text-neutral-500 transition-colors hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+      >
+        {isStreaming ? (
+          <Loader2 className={`h-3.5 w-3.5 shrink-0 animate-spin ${theme.iconClass}`} />
+        ) : (
+          <Brain className={`h-3.5 w-3.5 shrink-0 ${theme.iconClass}`} />
+        )}
+        <span className="font-medium">
+          {stepLabel ||
+            (isStreaming
+              ? t('timeline.thinkingLive', '思考中')
+              : t('timeline.thinkingDone', '思考过程'))}
+        </span>
+        <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
+          {t('timeline.charCount', '{count} 字', { count: trimmed.length })}
+        </span>
+        {opened ? (
+          <ChevronUp className="h-3 w-3 opacity-70" />
+        ) : (
+          <ChevronDown className="h-3 w-3 opacity-70" />
+        )}
+      </button>
+      <Collapse expanded={opened}>
+        <div
+          ref={scrollRef}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            autoStickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 24;
+          }}
+          className={`bbg-thin-scroll ml-1.5 mt-1 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words border-l pl-3 pr-2 text-[11.5px] leading-relaxed text-neutral-500 dark:text-neutral-400 ${isStreaming ? 'max-h-44' : 'max-h-60'} ${theme.railClass}`}
+        >
+          {trimmed}
+        </div>
+      </Collapse>
+    </div>
+  );
+}
+
+export function ToolEventsBlock({
+  events,
+  pendingActions,
+  defaultOpened = false,
+  theme = LINGGO_THEMES.blue,
+}: {
+  events: AgentToolEvent[];
+  pendingActions?: AgentPendingActionView[];
+  defaultOpened?: boolean;
+  theme?: LingGoThemeTokens;
+}) {
+  const { t } = useLingGoUiT();
+  const [opened, setOpened] = useState(defaultOpened);
+  if (!events || events.length === 0) return null;
+
+  const resolvedEvents = resolveToolEventsWithPending(events, pendingActions);
+  const hasWrite = resolvedEvents.some((e) => e.writtenToDraft);
+  const hasError = resolvedEvents.some((e) => e.status === 'error');
+  const hasRunning = resolvedEvents.some((e) => e.status === 'running');
+
+  return (
+    <div className="text-xs">
+      <button
+        type="button"
+        onClick={() => setOpened((prev) => !prev)}
+        className="inline-flex cursor-pointer items-center gap-1.5 py-0.5 text-left text-neutral-500 transition-colors hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+      >
+        {hasRunning ? (
+          <Loader2 className={`h-3.5 w-3.5 shrink-0 animate-spin ${theme.iconClass}`} />
+        ) : (
+          <Wrench className={`h-3.5 w-3.5 shrink-0 ${theme.iconClass}`} />
+        )}
+        <span className="font-medium">
+          {t('timeline.calledTools', '调用了 {count} 个工具', { count: resolvedEvents.length })}
+        </span>
+        {!opened && hasRunning && (
+          <Badge
+            size="xs"
+            color={theme.mantineColor}
+            variant="light"
+            leftSection={<Loader2 className="h-2.5 w-2.5 animate-spin" />}
+          >
+            {t('timeline.stateRunning', '执行中')}
+          </Badge>
+        )}
+        {hasWrite && (
+          <Badge size="xs" color="teal" variant="light">
+            {t('timeline.stateDraft', '已写草稿')}
+          </Badge>
+        )}
+        {hasError && (
+          <Badge size="xs" color="red" variant="light">
+            {t('timeline.stateHasError', '含错误')}
+          </Badge>
+        )}
+        {opened ? <ChevronUp className="h-3 w-3 opacity-70" /> : <ChevronDown className="h-3 w-3 opacity-70" />}
+      </button>
+
+      <Collapse expanded={opened}>
+        <div className={`ml-1.5 mt-1 space-y-1.5 border-l pl-3 ${theme.railClass}`}>
+          {resolvedEvents.map((ev) => (
+            <div key={ev.callId} className="space-y-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[11px] font-medium text-neutral-700 dark:text-neutral-200">
+                  {ev.toolName}
+                </span>
+                <Badge
+                  size="xs"
+                  variant="light"
+                  leftSection={
+                    ev.status === 'running' ? (
+                      <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                    ) : undefined
+                  }
+                  color={
+                    ev.status === 'completed'
+                      ? ev.writtenToDraft
+                        ? 'teal'
+                        : 'blue'
+                      : ev.status === 'pending_confirmation'
+                        ? 'orange'
+                        : ev.status === 'running'
+                          ? theme.mantineColor
+                          : ev.status === 'cancelled'
+                            ? 'gray'
+                            : 'red'
+                  }
+                >
+                  {ev.status === 'completed'
+                    ? ev.writtenToDraft
+                      ? t('timeline.stateDraft', '已写草稿')
+                      : t('timeline.stateRead', '已读取')
+                    : ev.status === 'pending_confirmation'
+                      ? t('timeline.statePending', '待确认')
+                      : ev.status === 'running'
+                        ? t('timeline.stateRunning', '执行中')
+                        : ev.status === 'cancelled'
+                          ? t('timeline.stateCancelled', '已取消')
+                          : ev.status === 'expired'
+                            ? t('timeline.stateExpired', '已过期')
+                            : t('timeline.stateFailed', '失败')
+                  }
+                </Badge>
+                {ev.truncated && (
+                  <Badge size="xs" color="orange" variant="outline">
+                    {t('timeline.truncated', '结果已截断')}
+                  </Badge>
+                )}
+              </div>
+              {ev.summary && (
+                <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                  {ev.summary}
+                </div>
+              )}
+              {ev.errorMessage && ev.errorMessage !== ev.summary && (
+                <div className="text-[11px] text-red-600 dark:text-red-400">
+                  {ev.errorMessage}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </Collapse>
+    </div>
+  );
+}

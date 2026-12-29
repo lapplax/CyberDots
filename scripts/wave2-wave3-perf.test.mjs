@@ -56,10 +56,16 @@ function runAddonSnippetWithNodePath(nodeModulesDir, scriptCode) {
     fs.symlinkSync(nodeModulesDir, path.join(tmpDir, 'node_modules'));
     fs.mkdirSync(path.join(tmpDir, 'vision-locate'), { recursive: true });
     fs.mkdirSync(path.join(tmpDir, 'vision-diff'), { recursive: true });
-    fs.copyFileSync(
-      path.join(REPO_ROOT, 'addons/vision-locate/slice-matcher.ts'),
-      path.join(tmpDir, 'vision-locate/slice-matcher.ts')
-    );
+    const vlDir = path.join(REPO_ROOT, 'addons/vision-locate');
+    for (const file of fs.readdirSync(vlDir)) {
+      if (!file.endsWith('.ts')) continue;
+      let content = fs.readFileSync(path.join(vlDir, file), 'utf8');
+      content = content.replace(
+        /(from\s+['"])(\.\/[^'".]+)(['"])/g,
+        '$1$2.ts$3'
+      );
+      fs.writeFileSync(path.join(tmpDir, 'vision-locate', file), content, 'utf8');
+    }
     fs.copyFileSync(
       path.join(REPO_ROOT, 'addons/vision-diff/pixel-diff.ts'),
       path.join(tmpDir, 'vision-diff/pixel-diff.ts')

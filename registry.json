@@ -45,6 +45,11 @@
           "kind": "file"
         },
         {
+          "source": "ui/effects/dot-matrix-loading",
+          "target": "src/components/common/dot-matrix-loading",
+          "kind": "dir"
+        },
+        {
           "source": "ui/components/BrandDotLogo.tsx",
           "target": "src/components/common/BrandDotLogo.tsx",
           "kind": "file"
@@ -478,6 +483,11 @@
           "kind": "file"
         },
         {
+          "source": "src/lib/linggo-server/config-handlers.ts",
+          "target": "src/lib/linggo-server/config-handlers.ts",
+          "kind": "file"
+        },
+        {
           "source": "src/lib/linggo-server/config-usage-handlers.ts",
           "target": "src/lib/linggo-server/config-usage-handlers.ts",
           "kind": "file"
@@ -490,6 +500,16 @@
         {
           "source": "src/lib/linggo-server/errors.ts",
           "target": "src/lib/linggo-server/errors.ts",
+          "kind": "file"
+        },
+        {
+          "source": "src/lib/linggo-server/guard-lifecycle.ts",
+          "target": "src/lib/linggo-server/guard-lifecycle.ts",
+          "kind": "file"
+        },
+        {
+          "source": "src/lib/linggo-server/guard-payload.ts",
+          "target": "src/lib/linggo-server/guard-payload.ts",
           "kind": "file"
         },
         {
@@ -520,6 +540,11 @@
         {
           "source": "src/lib/linggo-server/types.ts",
           "target": "src/lib/linggo-server/types.ts",
+          "kind": "file"
+        },
+        {
+          "source": "src/lib/linggo-server/usage-handlers.ts",
+          "target": "src/lib/linggo-server/usage-handlers.ts",
           "kind": "file"
         }
       ]
