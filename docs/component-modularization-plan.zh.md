@@ -1,7 +1,8 @@
 # LingGo 组件模块化与文件行数规范计划
 
-> 状态：待执行（建议在当前多语言改造收尾并验证通过后启动）
+> 状态：已完成（阶段 1～3 与 600 行软上限告警脚本全部落地并验收通过）
 > 基线日期：2026-12-28
+> 完成日期：2026-12-29
 
 ## 1. 背景与现状（2026-12-28 基线）
 
@@ -70,7 +71,7 @@
 
 - 不启用 ESLint `max-lines` 硬报错。
 - 将本规范作为工程约定保留在文档中。
-- 后续在检查脚本里对超过 **600 行** 的 `.ts` / `.tsx` 文件（排除字典等豁免路径）输出 **warning** 提示，提醒评估是否拆分。
+- 已落地 `scripts/check-file-lines.mjs`（默认 600 行软上限，扫描 `.ts` / `.tsx` / `.mjs`，排除 `messages/*.ts` 字典与构建产物目录，区分新增告警 `[WARN]` 与存量基线 `[LEGACY]`，始终返回退出码 `0` 不阻断构建），并接入 `make check-lines` 与 `scripts/verify-release.sh`。
 - **存量超限豁免说明**：`src/components/linggo/` 下另有 3 个存量文件已超过 600 行——`LingGoDynamicSkeleton.tsx`（881 行）、`LingGoTimelineBlocks.tsx`（665 行）、`LingGoPrimitives.tsx`（609 行），暂不在本次拆分范围内，后续告警脚本落地时需按存量项区分，避免与本次改造范围混淆。
 
 ## 3. 分阶段拆分计划
@@ -160,3 +161,27 @@
 
 - 对已有本地定制改动的下游宿主（`bbg-official-2026`、`web-gm-2027`、`kaiwu`），**首次升级**到拆分版时，需要将旧单文件中的本地改动对照迁入对应子模块（如 `drawer/useDrawerStream.ts`、`settings/BillingTab.tsx` 等）。
 - 建议升级前保留备份并逐模块核对差异；完成首次迁移后，后续同步上游更新的 diff 将明显缩小、也更易审查。
+
+## 5. 执行与验收记录
+
+### 5.1 各阶段拆分结果
+
+| 阶段 | 目标文件 | 拆分前 | 拆分后 | 提交 |
+| --- | --- | ---: | --- | --- |
+| 阶段 1 | `src/components/linggo/LingGoDrawer.tsx` | 3,198 行 | 入口 512 行 + `src/components/linggo/drawer/` 下 16 个子模块（单文件最大 541 行，合计 4,381 行），已同步 `demo/` 并补充嵌套目录测试 | `9953ffe` |
+| 阶段 2 | `src/components/linggo/LingGoSettingsModal.tsx` | 1,603 行 | 入口 327 行 + `src/components/linggo/settings/` 下 7 个子模块（单文件最大 440 行，合计 1,951 行），已同步 `demo/` | `9953ffe` |
+| 阶段 3A | `scripts/lib/registry-engine.mjs` | 1,588 行 | 入口 43 行 + `scripts/lib/registry-engine/` 下 5 个子模块（单文件最大 484 行，合计 1,676 行） | `c6b216a` |
+| 阶段 3B | `demo/src/components/DemoShowcase.tsx` | 计划基线 2,014 行（`9953ffe` 时为 1,771 行） | 入口 304 行 + `demo/src/components/showcase/` 下 9 个子模块（单文件最大 307 行，合计 2,165 行） | `0f616af` |
+
+### 5.2 行数软上限治理与文档审核
+
+- **告警脚本与测试**：新增 `scripts/check-file-lines.mjs`（214 行）与 `scripts/check-file-lines.test.mjs`（80 行），在 `Makefile` 新增 `check-lines` 目标并在 `scripts/verify-release.sh` 追加非阻塞检查。
+- **文档审核结论**：按仓库规范核对，本次改动为内部模块化拆分与维护期软上限告警脚本，未改变对外导入路径、Props 契约、`registry.json` 结构、配置或部署方式，因此 `README.md` 与 `CHANGELOG.md` 无需修改，仅更新本计划文档归档。
+
+### 5.3 验收结果（2026-12-29）
+
+- `node scripts/check-file-lines.mjs`：通过（退出码 `0`；扫描 317 个文件，新增告警 0 个，存量基线 27 个，豁免 2 个）。
+- `node --test scripts/*.test.mjs`：通过（58/58，含新增 `check-file-lines.test.mjs` 3 项与 `linggo.test.mjs` 嵌套目录测试 14）。
+- `(cd demo && npm run typecheck && npm run build)`：通过（0 报错）。
+- `node scripts/check-consumer.mjs`：通过（独立消费者 HTTP 流程与 4 个插件类型检查全绿）。
+- `node scripts/build-registry-dist.mjs`：通过（已构建静态 Registry v1.8.0，共 24 个模块、27 个静态文件）。
