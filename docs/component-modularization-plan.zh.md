@@ -71,8 +71,8 @@
 
 - 不启用 ESLint `max-lines` 硬报错。
 - 将本规范作为工程约定保留在文档中。
-- 已落地 `scripts/check-file-lines.mjs`（默认 600 行软上限，扫描 `.ts` / `.tsx` / `.mjs`，排除 `messages/*.ts` 字典与构建产物目录，区分新增告警 `[WARN]` 与存量基线 `[LEGACY]`，始终返回退出码 `0` 不阻断构建），并接入 `make check-lines` 与 `scripts/verify-release.sh`。
-- **存量超限豁免说明**：`src/components/linggo/` 下另有 3 个存量文件已超过 600 行——`LingGoDynamicSkeleton.tsx`（881 行）、`LingGoTimelineBlocks.tsx`（665 行）、`LingGoPrimitives.tsx`（609 行），暂不在本次拆分范围内，后续告警脚本落地时需按存量项区分，避免与本次改造范围混淆。
+- 已落地 `scripts/check-file-lines.mjs`（默认 600 行软上限，扫描 `.ts` / `.tsx` / `.mjs` / `.py`，排除 `messages/*.ts` 字典、`__pycache__`/`.venv`/`venv` 与构建产物目录，区分新增告警 `[WARN]` 与存量基线 `[LEGACY]`，始终返回退出码 `0` 不阻断构建），并接入 `make check-lines` 与 `scripts/verify-release.sh`。
+- **存量超限基线说明（2026-12-29 第二轮改造后）**：全仓代码文件已完成两轮模块化治理；`LEGACY_EXCEEDING_FILES` 已从第一轮结束时的 27 个收敛至 **8 个**暂缓拆分文件：`src/components/linggo/LingGoPrimitives.tsx`（609 行，含 `demo` 副本）、`src/lib/linggo-core/responses-client.ts`（610 行，含 `demo` 副本）、`demo/src/lib/linggo-adapter/store.ts`（618 行），以及 3 个测试文件（`scripts/linggo.test.mjs` 984 行、`scripts/linggo-server.test.mjs` 870 行、`scripts/wave2-wave3-perf.test.mjs` 692 行）。
 
 ## 3. 分阶段拆分计划
 
@@ -178,10 +178,47 @@
 - **告警脚本与测试**：新增 `scripts/check-file-lines.mjs`（214 行）与 `scripts/check-file-lines.test.mjs`（80 行），在 `Makefile` 新增 `check-lines` 目标并在 `scripts/verify-release.sh` 追加非阻塞检查。
 - **文档审核结论**：按仓库规范核对，本次改动为内部模块化拆分与维护期软上限告警脚本，未改变对外导入路径、Props 契约、`registry.json` 结构、配置或部署方式，因此 `README.md` 与 `CHANGELOG.md` 无需修改，仅更新本计划文档归档。
 
-### 5.3 验收结果（2026-12-29）
+### 5.3 第一轮验收结果（2026-12-29）
 
 - `node scripts/check-file-lines.mjs`：通过（退出码 `0`；扫描 317 个文件，新增告警 0 个，存量基线 27 个，豁免 2 个）。
 - `node --test scripts/*.test.mjs`：通过（58/58，含新增 `check-file-lines.test.mjs` 3 项与 `linggo.test.mjs` 嵌套目录测试 14）。
 - `(cd demo && npm run typecheck && npm run build)`：通过（0 报错）。
 - `node scripts/check-consumer.mjs`：通过（独立消费者 HTTP 流程与 4 个插件类型检查全绿）。
 - `node scripts/build-registry-dist.mjs`：通过（已构建静态 Registry v1.8.0，共 24 个模块、27 个静态文件）。
+
+### 5.4 第二轮全仓治理拆分结果（2026-12-29）
+
+针对第一轮存量基线及 `.py` 运维脚本中仍大于 600 行的 15 个非字典、非测试源码文件完成一次性模块化拆分（同步副本一并更新）：
+
+| 批/领域 | 原文件（拆分前基线） | 拆分后入口 | 新增子模块与最大单文件行数 | 说明 |
+| --- | --- | --- | --- | --- |
+| Core Runtime | `src/lib/linggo-core/pi-runtime.ts`（905 行） | 177 行 | `pi-runtime/{image-cache.ts,message-converter.ts}`（最大 506 行） | 已同步 `demo/`，保留导出兼容 |
+| Server Handlers | `src/lib/linggo-server/config-usage-handlers.ts`（700 行） | 2 行 | `config-handlers.ts`（238 行）、`usage-handlers.ts`（486 行） | `registry.json` `server` 项已补齐 |
+| Server Guards | `src/lib/linggo-server/guards.ts`（657 行） | 461 行 | `guard-payload.ts`（117 行）、`guard-lifecycle.ts`（120 行） | `registry.json` `server` 项已补齐 |
+| Timeline UI | `src/components/linggo/LingGoTimelineBlocks.tsx`（665 行） | 226 行 | `timeline/{ProcessBlocks.tsx,themes.ts}`（最大 302 行） | 已同步 `demo/` |
+| Dynamic Skeleton | `src/components/linggo/LingGoDynamicSkeleton.tsx`（881 行） | 358 行 | `dynamic-skeleton/{primitives.tsx,dom-scanner.ts}`（最大 285 行） | 已同步 `demo/` |
+| Dot Loading | `ui/effects/DotMatrixLoading.tsx`（1,378 行） | 30 行 | `dot-matrix-loading/` 下 6 个模块（最大 338 行） | `registry.json` `ui-tokens` 项及 `demo/` 已同步 |
+| Vision Locate | `addons/vision-locate/slice-matcher.ts`（1,386 行） | 495 行 | `pyramid-core.ts`（509 行）、`matcher-worker.ts`（406 行） | 修复 `demo/` 漂移并同步；`wave2-wave3-perf.test.mjs` 适配 |
+| Net Observer | `addons/net-observer/net_observer.py`（~950 行） | 375 行 | `pcap_parser.py`（357 行）、`protocol_decoder.py`（318 行） | 零第三方依赖，保持 CLI 与包导入兼容 |
+| MySQL Adapter | `examples/nextjs-production/src/lib/linggo-adapter/mysql-store.ts`（1,439 行） | 35 行 | `mysql-store/` 下 4 个模块（最大 497 行） | 事务与行为契约保持不变 |
+| Demo 工作台 1 | `demo/src/components/DotLogoWorkbench.tsx`（~1,130 行） | 582 行 | `dot-logo/` 下 4 个模块（最大 315 行） | 仅上游 Demo 使用 |
+| Demo 工作台 2 | `demo/src/components/AddonsWorkbench.tsx`（~710 行） | 427 行 | `addons-workbench/presets.ts`（289 行） | 仅上游 Demo 使用 |
+| CF Showcase Worker | `deploy/cf-site/worker.mjs`（1,114 行） | 155 行 | `lib/{registry-proxy.mjs,demo-api.mjs,demo-state.mjs}`（最大 487 行） | 分离静态代理、演示 API 与内存态 |
+| Dot Logo 工具 | `scripts/dot-logo-tool.py`（~980 行） | 326 行 | `scripts/lib/dot_logo/` 下 5 个模块（最大 352 行） | 入口保留原公共符号导出 |
+| Production 验收 | `scripts/check-production.mjs`（948 行） | 98 行 | `scripts/lib/check-production/` 下 3 个模块（最大 412 行） | Phase 0～4 职责清晰分离 |
+| Runtime Bridge | `scripts/runtime-bridge.mjs`（751 行） | 358 行 | `scripts/lib/runtime-bridge/commands.mjs`（429 行） | 保留全部导出符号与 CLI 入口 |
+| LingGo MCP Server | `scripts/linggo-mcp.mjs`（750 行） | 246 行 | `scripts/lib/linggo-mcp/{tool-schemas.mjs,tool-executor.mjs}`（最大 336 行） | 保留 `MCP_TOOLS` 与 `createMcpHandler` |
+
+- **规则扩展**：`scripts/check-file-lines.mjs` 补充 `.py` 扫描与 `__pycache__`/`.venv`/`venv` 忽略；`LEGACY_EXCEEDING_FILES` 从 27 个收敛至 8 个；`scripts/check-file-lines.test.mjs` 新增 `.py` 行数检测用例。
+
+### 5.5 第二轮验收结果（2026-12-29）
+
+- `node scripts/check-file-lines.mjs --verbose`：通过（退出码 `0`；扫描 379 个文件，新增告警 0 个，存量基线 8 个，豁免 2 个）。
+- `node --test scripts/*.test.mjs`：通过（59/59 全绿）。
+- `python3 -m py_compile`（`addons/net-observer/*.py`、`scripts/dot-logo-tool.py`、`scripts/lib/dot_logo/*.py`）与 `python3 addons/net-observer/net_observer.py --help`：通过（退出码 `0`）。
+- `node --check`（`deploy/cf-site/`、`scripts/check-production.mjs`、`scripts/runtime-bridge.mjs`、`scripts/linggo-mcp.mjs` 及其子模块）：通过（退出码 `0`）。
+- `(cd demo && npm run typecheck && npm run build)`：通过（0 报错）。
+- `(cd examples/nextjs-production && npm run typecheck)`：通过（0 报错）。
+- `node scripts/check-consumer.mjs`：通过（独立消费者 HTTP 全流程与 4 个插件类型检查全绿）。
+- `node scripts/build-registry-dist.mjs`：通过（已构建静态 Registry v1.8.0，共 24 个模块、27 个静态文件）。
+- `node scripts/check-production.mjs`：通过（已完成 `examples/nextjs-production` Prisma 生成/迁移、`npm run build` 及隔离 MySQL 8.0.46 下 Phase 0～4 并发/幂等/审计/配置乐观锁/团队汇总脱敏/崩溃重启恢复全链路验收；同步对齐 `runCrashRecoveryChecks` 与 `18099f0` 引入的 5 分钟过期阈值）。
