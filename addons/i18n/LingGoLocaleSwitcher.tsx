@@ -22,6 +22,53 @@ const SWITCHER_LABEL_BY_LOCALE: Record<SiteLocale, string> = {
   ko_KR: '언어 전환',
 };
 
+interface GlobeDot {
+  readonly cx: number;
+  readonly cy: number;
+}
+
+const GLOBE_GRID_SIZE = 13;
+const GLOBE_GRID_CENTER = (GLOBE_GRID_SIZE - 1) / 2;
+const GLOBE_GRID_STEP = 1.54;
+const GLOBE_LAND_RADIUS = 0.52;
+const GLOBE_RIM_RADIUS = 0.45;
+
+const GLOBE_DOT_GRID: readonly string[] = [
+  '     o##     ', // 0: 北极/北欧顶部
+  '   oo#####   ', // 1: 欧洲与欧亚北部
+  '  o#..#####  ', // 2: 格陵兰边缘 + 欧洲/欧亚大陆
+  ' o#..####.## ', // 3: 格陵兰/美洲边缘 + 伊比利亚/欧洲 + 亚洲
+  ' o.......### ', // 4: 清晰的地中海留白 + 中东/亚洲
+  'o...#####.###', // 5: 北非撒哈拉 + 红海缝隙 + 阿拉伯半岛
+  'o..#######.##', // 6: 宽阔西非/中非/东非 + 阿拉伯半岛南端
+  'o..#######..o', // 7: 西非外凸与非洲之角 + 印度洋留白
+  ' o....####.o ', // 8: 几内亚湾内凹 + 中非
+  ' o....###..o ', // 9: 南部非洲收窄
+  '  o...##..o  ', // 10: 南非好望角
+  '   oo...oo   ', // 11: 南大洋留白 + 球体底缘
+  '     ooo     ', // 12: 底部海洋外环
+];
+
+const GLOBE_RIM_DOTS: GlobeDot[] = [];
+const GLOBE_LAND_DOTS: GlobeDot[] = [];
+
+for (let row = 0; row < GLOBE_DOT_GRID.length; row += 1) {
+  const line = GLOBE_DOT_GRID[row];
+  for (let col = 0; col < line.length; col += 1) {
+    const cell = line[col];
+    if (cell !== 'o' && cell !== '#') continue;
+    const dot: GlobeDot = {
+      cx: Number((12 + (col - GLOBE_GRID_CENTER) * GLOBE_GRID_STEP).toFixed(2)),
+      cy: Number((12 + (row - GLOBE_GRID_CENTER) * GLOBE_GRID_STEP).toFixed(2)),
+    };
+    if (cell === 'o') {
+      GLOBE_RIM_DOTS.push(dot);
+    } else {
+      GLOBE_LAND_DOTS.push(dot);
+    }
+  }
+}
+
 function CyberDotGlobeIcon() {
   return (
     <svg
@@ -32,33 +79,24 @@ function CyberDotGlobeIcon() {
       aria-hidden="true"
       style={{ display: 'block', flexShrink: 0 }}
     >
-      {/* 外环 12 点 */}
-      <circle cx="12" cy="3.6" r="1.0" />
-      <circle cx="16.2" cy="4.73" r="1.0" />
-      <circle cx="19.27" cy="7.8" r="1.0" />
-      <circle cx="20.4" cy="12" r="1.0" />
-      <circle cx="19.27" cy="16.2" r="1.0" />
-      <circle cx="16.2" cy="19.27" r="1.0" />
-      <circle cx="12" cy="20.4" r="1.0" />
-      <circle cx="7.8" cy="19.27" r="1.0" />
-      <circle cx="4.73" cy="16.2" r="1.0" />
-      <circle cx="3.6" cy="12" r="1.0" />
-      <circle cx="4.73" cy="7.8" r="1.0" />
-      <circle cx="7.8" cy="4.73" r="1.0" />
-      {/* 经纬曲线 7 点 */}
-      <circle cx="8.9" cy="7.8" r="0.92" />
-      <circle cx="15.1" cy="7.8" r="0.92" />
-      <circle cx="7.8" cy="12" r="0.92" />
-      <circle cx="12" cy="12" r="0.95" />
-      <circle cx="16.2" cy="12" r="0.92" />
-      <circle cx="8.9" cy="16.2" r="0.92" />
-      <circle cx="15.1" cy="16.2" r="0.92" />
+      {/* 海洋外环 23 点 */}
+      <g opacity="0.72">
+        {GLOBE_RIM_DOTS.map((dot) => (
+          <circle key={`${dot.cx}-${dot.cy}`} cx={dot.cx} cy={dot.cy} r={GLOBE_RIM_RADIUS} />
+        ))}
+      </g>
+      {/* 细点阵大陆 56 点（欧亚 + 格陵兰边缘 + 非洲 + 阿拉伯半岛） */}
+      <g>
+        {GLOBE_LAND_DOTS.map((dot) => (
+          <circle key={`${dot.cx}-${dot.cy}`} cx={dot.cx} cy={dot.cy} r={GLOBE_LAND_RADIUS} />
+        ))}
+      </g>
     </svg>
   );
 }
 
 /**
- * 零 UI 框架依赖的顶栏语言切换下拉（19 点球面经纬点阵地球 + 短标签，支持 default / dock 双形态）。
+ * 零 UI 框架依赖的顶栏语言切换下拉（13×13 细点阵大陆赛博地球 + 短标签，支持 default / dock 双形态）。
  */
 export default function LingGoLocaleSwitcher({
   className,

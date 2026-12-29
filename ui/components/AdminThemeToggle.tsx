@@ -11,18 +11,24 @@ function CyberDotSunIcon({ className }: { className?: string }) {
       aria-hidden="true"
       className={className}
     >
-      {/* 太阳核心 */}
-      <circle cx="12" cy="12" r="3.0" />
-      {/* 正向 4 颗星芒圆点 */}
-      <circle cx="12" cy="4.2" r="1.22" />
-      <circle cx="19.8" cy="12" r="1.22" />
-      <circle cx="12" cy="19.8" r="1.22" />
-      <circle cx="4.2" cy="12" r="1.22" />
-      {/* 斜向 4 颗星芒圆点 */}
-      <circle cx="6.48" cy="6.48" r="1.0" />
-      <circle cx="17.52" cy="6.48" r="1.0" />
-      <circle cx="17.52" cy="17.52" r="1.0" />
-      <circle cx="6.48" cy="17.52" r="1.0" />
+      {/* 镂空太阳内环 8 点 */}
+      <circle cx="12" cy="7.8" r="1.0" />
+      <circle cx="14.97" cy="9.03" r="1.0" />
+      <circle cx="16.2" cy="12" r="1.0" />
+      <circle cx="14.97" cy="14.97" r="1.0" />
+      <circle cx="12" cy="16.2" r="1.0" />
+      <circle cx="9.03" cy="14.97" r="1.0" />
+      <circle cx="7.8" cy="12" r="1.0" />
+      <circle cx="9.03" cy="9.03" r="1.0" />
+      {/* 外圈光芒 8 点 */}
+      <circle cx="12" cy="3.6" r="1.0" />
+      <circle cx="20.4" cy="12" r="1.0" />
+      <circle cx="12" cy="20.4" r="1.0" />
+      <circle cx="3.6" cy="12" r="1.0" />
+      <circle cx="17.94" cy="6.06" r="0.92" />
+      <circle cx="17.94" cy="17.94" r="0.92" />
+      <circle cx="6.06" cy="17.94" r="0.92" />
+      <circle cx="6.06" cy="6.06" r="0.92" />
     </svg>
   );
 }
@@ -35,25 +41,25 @@ function CyberDotMoonIcon({ className }: { className?: string }) {
       aria-hidden="true"
       className={className}
     >
-      {/* 外弯月弧 10 点 */}
-      <circle cx="11.0" cy="4.6" r="0.95" />
-      <circle cx="7.55" cy="5.9" r="1.12" />
-      <circle cx="5.1" cy="8.65" r="1.22" />
-      <circle cx="4.2" cy="12.2" r="1.25" />
-      <circle cx="5.1" cy="15.75" r="1.22" />
-      <circle cx="7.55" cy="18.5" r="1.15" />
-      <circle cx="11.0" cy="19.8" r="1.18" />
-      <circle cx="14.65" cy="19.25" r="1.12" />
-      <circle cx="17.6" cy="17.1" r="1.05" />
-      <circle cx="19.2" cy="14.0" r="0.92" />
-      {/* 内月牙弧 4 点 */}
-      <circle cx="9.6" cy="8.2" r="0.92" />
-      <circle cx="8.8" cy="12.2" r="0.98" />
-      <circle cx="11.4" cy="15.6" r="0.98" />
-      <circle cx="15.0" cy="15.2" r="0.92" />
-      {/* 星点余晖 2 点 */}
-      <circle cx="17.2" cy="6.8" r="1.05" opacity="0.72" />
-      <circle cx="19.5" cy="9.6" r="0.68" opacity="0.45" />
+      {/* 外弯月弧 12 点 */}
+      <circle cx="12.71" cy="3.93" r="0.95" />
+      <circle cx="9.54" cy="4.28" r="1.0" />
+      <circle cx="6.74" cy="5.84" r="1.02" />
+      <circle cx="4.77" cy="8.35" r="1.02" />
+      <circle cx="3.92" cy="11.42" r="1.02" />
+      <circle cx="4.32" cy="14.58" r="1.02" />
+      <circle cx="5.92" cy="17.36" r="1.02" />
+      <circle cx="8.46" cy="19.29" r="1.02" />
+      <circle cx="11.55" cy="20.09" r="1.02" />
+      <circle cx="14.70" cy="19.64" r="1.02" />
+      <circle cx="17.45" cy="17.99" r="1.0" />
+      <circle cx="19.34" cy="15.42" r="0.95" />
+      {/* 内月牙弧 5 点 */}
+      <circle cx="10.54" cy="6.40" r="0.95" />
+      <circle cx="9.81" cy="9.59" r="0.95" />
+      <circle cx="10.70" cy="12.76" r="0.95" />
+      <circle cx="12.99" cy="15.11" r="0.95" />
+      <circle cx="16.12" cy="16.07" r="0.95" />
     </svg>
   );
 }
