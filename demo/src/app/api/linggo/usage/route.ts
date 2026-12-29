@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   DEFAULT_USD_TO_CNY,
   estimateCostUsd,
+  parseToolEventsAndRunStats,
   resolveModelPricing,
-  type AgentToolEvent,
 } from '@/lib/linggo-core';
 import type {
   LingGoUsageByModel,
@@ -75,15 +75,7 @@ export async function GET(request: NextRequest) {
     const durationMs = s.durationMs || 0;
     const steps = s.steps || 1;
 
-    let toolCount = 0;
-    if (row.toolEventsJson) {
-      try {
-        const events = JSON.parse(row.toolEventsJson) as AgentToolEvent[];
-        if (Array.isArray(events)) toolCount = events.length;
-      } catch {
-        // ignore
-      }
-    }
+    const toolCount = parseToolEventsAndRunStats(row.toolEventsJson).toolEvents.length;
 
     const rate = resolveModelPricing(model, customPricing);
     const costUsd = estimateCostUsd(inputTokens, outputTokens, rate);
@@ -158,6 +150,7 @@ export async function GET(request: NextRequest) {
         estimatedCostUsd: costUsd,
         createdAt: row.createdAt.toISOString(),
         preview: row.content.slice(0, 120),
+        interrupted: Boolean(s.partial),
       });
     }
   }

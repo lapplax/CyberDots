@@ -28,6 +28,32 @@ import {
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
+const MAX_TOOL_RESULT_CHARS = 10_000;
+
+function truncateToolResultContent(raw: string, maxChars = MAX_TOOL_RESULT_CHARS): string {
+  if (raw.length <= maxChars) return raw;
+  const omitted = raw.length - maxChars;
+  return `${raw.slice(0, maxChars)}...[已截断 ${omitted} 字符]`;
+}
+
+function extractToolResultContent(result: unknown): string {
+  const rec = result && typeof result === 'object' ? (result as Record<string, unknown>) : null;
+  const details =
+    rec?.details && typeof rec.details === 'object'
+      ? (rec.details as LingGoToolExecutionResult)
+      : undefined;
+  if (typeof details?.outputText === 'string') {
+    return details.outputText;
+  }
+  const fallbackTarget = rec && 'content' in rec && rec.content !== undefined ? rec.content : result ?? '';
+  if (typeof fallbackTarget === 'string') return fallbackTarget;
+  try {
+    return JSON.stringify(fallbackTarget);
+  } catch {
+    return String(fallbackTarget);
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as {
@@ -92,6 +118,8 @@ export async function POST(req: Request) {
       let finalThinking = '';
       const toolEvents: AgentToolEvent[] = [];
       const functionCalls: StoredFunctionCall[] = [];
+      const collectedToolResults: Array<{ callId: string; content: string }> = [];
+      let assistantSaved = false;
       let draftWritten = false;
       let inputTokens = 0;
       let outputTokens = 0;
@@ -182,7 +210,9 @@ export async function POST(req: Request) {
               emitRunEvent(run, { type: 'thinking_delta', delta: ae.delta });
             }
           } else if (evt.type === 'message_end' && evt.message.role === 'assistant') {
-            steps += 1;
+            if (evt.message.stopReason !== 'aborted' && evt.message.stopReason !== 'error') {
+              steps += 1;
+            }
             const u = evt.message.usage;
             if (u) {
               inputTokens += u.input || 0;
@@ -225,6 +255,11 @@ export async function POST(req: Request) {
             const idx = toolEvents.findIndex((x) => x.callId === evt.toolCallId);
             if (idx >= 0) toolEvents[idx] = doneEv;
             else toolEvents.push(doneEv);
+            const toolContent = truncateToolResultContent(extractToolResultContent(evt.result));
+            const existingResultIdx = collectedToolResults.findIndex((item) => item.callId === evt.toolCallId);
+            const resultEntry = { callId: evt.toolCallId, content: toolContent };
+            if (existingResultIdx >= 0) collectedToolResults[existingResultIdx] = resultEntry;
+            else collectedToolResults.push(resultEntry);
             emitRunEvent(run, { type: 'tool_result', event: doneEv });
           }
         });
@@ -250,6 +285,7 @@ export async function POST(req: Request) {
           outputTokens,
           totalTokens: inputTokens + outputTokens,
           steps: Math.max(1, steps),
+          runId: run.runId,
         };
 
         const savedAssistant = linggoStore.appendMessage({
@@ -261,6 +297,15 @@ export async function POST(req: Request) {
           toolEvents,
           runStats,
         });
+        assistantSaved = true;
+        for (const item of collectedToolResults) {
+          linggoStore.appendMessage({
+            conversationId: convId!,
+            role: 'tool',
+            callId: item.callId,
+            content: item.content,
+          });
+        }
 
         // 为本轮触发的高危工具创建持久化待确认卡片
         for (const fc of functionCalls) {
@@ -293,9 +338,56 @@ export async function POST(req: Request) {
         finishRun(run, 'completed');
       } catch (err) {
         const aborted = run.abortController.signal.aborted;
+        const errMessage = aborted
+          ? '已停止生成'
+          : err instanceof Error
+            ? err.message
+            : '对话执行失败';
+        const hasPartialOutput = Boolean(
+          finalContent.trim() ||
+            finalThinking.trim() ||
+            toolEvents.length > 0 ||
+            steps > 0 ||
+            inputTokens > 0 ||
+            outputTokens > 0
+        );
+        if (!assistantSaved && hasPartialOutput) {
+          try {
+            const partialRunStats: AgentRunStats = {
+              model: runtimeConfig.model,
+              durationMs: Date.now() - startedAt,
+              inputTokens,
+              outputTokens,
+              totalTokens: inputTokens + outputTokens,
+              steps,
+              runId: run.runId,
+              partial: true,
+            };
+            linggoStore.appendMessage({
+              conversationId: convId!,
+              role: 'assistant',
+              content: finalContent.trim() || `（${errMessage}）`,
+              thinking: finalThinking.trim() || null,
+              functionCalls,
+              toolEvents,
+              runStats: partialRunStats,
+            });
+            assistantSaved = true;
+            for (const item of collectedToolResults) {
+              linggoStore.appendMessage({
+                conversationId: convId!,
+                role: 'tool',
+                callId: item.callId,
+                content: item.content,
+              });
+            }
+          } catch (persistErr) {
+            console.error('[linggo/chat] failed to persist partial run output:', persistErr);
+          }
+        }
         emitRunEvent(run, {
           type: 'error',
-          message: aborted ? '已停止生成' : err instanceof Error ? err.message : '对话执行失败',
+          message: errMessage,
         });
         finishRun(run, aborted ? 'aborted' : 'error');
       }

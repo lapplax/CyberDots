@@ -336,7 +336,7 @@ export const linggoStore = {
   },
 
   getSerializedMessages(conversationId: number): AgentMessageView[] {
-    const rows = this.getRawMessages(conversationId);
+    const rows = this.getRawMessages(conversationId).filter((row) => row.role !== 'tool');
     const pending = new Map<number, AgentPendingActionView[]>();
     for (const row of rows) {
       if (row.pendingActions.length) pending.set(row.id, row.pendingActions.map(toPendingView));
