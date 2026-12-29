@@ -7,6 +7,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
     navDocs: 'ドキュメント',
     navComponents: 'コンポーネント',
     navAgent: 'Agent キット',
+    navChangelog: '更新履歴',
     githubTooltip: 'GitHub リポジトリ',
     githubAria: 'LingGo GitHub リポジトリを開く',
     aiAssistantBtn: 'AI アシスタント',

@@ -7,6 +7,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
     navDocs: 'Docs',
     navComponents: 'Components',
     navAgent: 'Agent Kit',
+    navChangelog: 'Changelog',
     githubTooltip: 'GitHub Repository',
     githubAria: 'Visit LingGo GitHub repository',
     aiAssistantBtn: 'AI Assistant',

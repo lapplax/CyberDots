@@ -7,6 +7,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
     navDocs: '文档',
     navComponents: '组件',
     navAgent: 'Agent 套件',
+    navChangelog: '更新日志',
     githubTooltip: 'GitHub 仓库',
     githubAria: '访问 LingGo GitHub 仓库',
     aiAssistantBtn: 'AI 助手',

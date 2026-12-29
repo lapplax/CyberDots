@@ -231,6 +231,11 @@ async function main() {
       readFileSync(path.join(repoRoot, 'registry.json'), 'utf8'),
       'utf8'
     );
+    writeFileSync(
+      path.join(stagingRoot, 'CHANGELOG.md'),
+      readFileSync(path.join(repoRoot, 'CHANGELOG.md'), 'utf8'),
+      'utf8'
+    );
 
     // Copy demo files excluding node_modules, .next, .data, out, and src/app/api
     for (const entry of readdirSync(demoDir)) {
@@ -302,6 +307,12 @@ export default nextConfig;
   Cache-Control: public, max-age=0, must-revalidate
   CDN-Cache-Control: public, s-maxage=300, stale-while-revalidate=86400
 /index.html
+  Cache-Control: public, max-age=0, must-revalidate
+  CDN-Cache-Control: public, s-maxage=300, stale-while-revalidate=86400
+/changelog
+  Cache-Control: public, max-age=0, must-revalidate
+  CDN-Cache-Control: public, s-maxage=300, stale-while-revalidate=86400
+/changelog.html
   Cache-Control: public, max-age=0, must-revalidate
   CDN-Cache-Control: public, s-maxage=300, stale-while-revalidate=86400
 /_next/static/*

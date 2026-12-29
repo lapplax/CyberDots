@@ -1,4 +1,4 @@
-export type ViewMode = 'landing' | 'docs';
+export type ViewMode = 'landing' | 'docs' | 'changelog';
 export type LandingTab = 'cards' | 'theme' | 'effects' | 'agent';
 export type DocId =
   | 'getting-started'
@@ -94,6 +94,7 @@ export interface ShowcaseCopy {
     readonly navDocs: string;
     readonly navComponents: string;
     readonly navAgent: string;
+    readonly navChangelog: string;
     readonly githubTooltip: string;
     readonly githubAria: string;
     readonly aiAssistantBtn: string;

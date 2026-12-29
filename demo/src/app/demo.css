@@ -42,15 +42,26 @@ html {
   gap: 16px;
 }
 
+.docs-header-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .docs-brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  flex-shrink: 0;
+  white-space: nowrap;
   cursor: pointer;
   background: transparent;
   border: 0;
   padding: 4px 2px;
   color: var(--bbg-text, #171716);
+  text-decoration: none;
   transition: opacity 140ms ease;
 }
 
@@ -62,6 +73,7 @@ html {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .docs-version-pill {
@@ -82,6 +94,8 @@ html {
 }
 
 .docs-top-link {
+  display: inline-flex;
+  align-items: center;
   padding: 6px 11px;
   border-radius: 6px;
   font-size: 13.5px;
@@ -91,6 +105,7 @@ html {
   border: 0;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
   transition: color 140ms ease, background-color 140ms ease;
 }
 
@@ -99,6 +114,52 @@ html {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+
+@media (max-width: 860px) {
+  .docs-header {
+    height: auto;
+  }
+  .docs-header-inner {
+    flex-wrap: wrap;
+    padding: 8px 14px 6px;
+    gap: 8px;
+  }
+  .docs-header-left {
+    display: contents;
+  }
+  .docs-brand {
+    order: 1;
+  }
+  .docs-header-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 6px;
+  }
+  .docs-top-nav {
+    order: 3;
+    flex: 1 0 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    gap: 2px;
+  }
+  .docs-top-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .docs-top-link {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+  .docs-ai-btn span {
+    display: none;
+  }
+  .docs-ai-btn {
+    padding: 0 9px;
+  }
+  .docs-version-pill {
+    display: none;
+  }
 }
 
 .docs-tool-dock {

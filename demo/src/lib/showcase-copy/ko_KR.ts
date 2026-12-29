@@ -7,6 +7,7 @@ export const SHOWCASE_COPY_KO_KR: ShowcaseCopy = {
     navDocs: '문서',
     navComponents: '컴포넌트',
     navAgent: 'Agent 키트',
+    navChangelog: '변경 이력',
     githubTooltip: 'GitHub 저장소',
     githubAria: 'LingGo GitHub 저장소 열기',
     aiAssistantBtn: 'AI 어시스턴트',
