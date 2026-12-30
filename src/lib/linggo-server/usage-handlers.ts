@@ -3,6 +3,7 @@ import {
   estimateCostUsd,
   resolveModelPricing,
   type ModelPricingRate,
+  type ResolvedModelPricing,
 } from '../linggo-core/pricing';
 import { WORKSPACE_RATES_SETTING_KEY, parseCustomPricingMap } from './config-handlers';
 import { LingGoHttpError, toErrorJsonResponse } from './errors';
@@ -75,9 +76,19 @@ function buildSelfUsageDashboard(
     }
   >();
 
+  const pricingCache = new Map<string, ResolvedModelPricing>();
+  const getPricing = (modelName: string) => {
+    let cached = pricingCache.get(modelName);
+    if (!cached) {
+      cached = resolveModelPricing(modelName, customPricing);
+      pricingCache.set(modelName, cached);
+    }
+    return cached;
+  };
+
   const records = items.map((item) => {
     const modelName = item.model || 'unknown';
-    const pricing = resolveModelPricing(modelName, customPricing);
+    const pricing = getPricing(modelName);
     const itemCost =
       item.estimatedCostUsd !== null && item.estimatedCostUsd !== undefined
         ? Number(item.estimatedCostUsd)
@@ -146,7 +157,7 @@ function buildSelfUsageDashboard(
 
   const byModel = Array.from(modelAgg.values())
     .map((m) => {
-      const rate = resolveModelPricing(m.model, customPricing);
+      const rate = getPricing(m.model);
       return {
         ...m,
         estimatedCostUsd: estimateCostUsd(m.inputTokens, m.outputTokens, rate),
@@ -215,9 +226,19 @@ function buildWorkspaceUsageDashboard(
     }
   >();
 
+  const pricingCache = new Map<string, ResolvedModelPricing>();
+  const getPricing = (modelName: string) => {
+    let cached = pricingCache.get(modelName);
+    if (!cached) {
+      cached = resolveModelPricing(modelName, customPricing);
+      pricingCache.set(modelName, cached);
+    }
+    return cached;
+  };
+
   for (const row of rows) {
     const modelName = row.model || 'unknown';
-    const pricing = resolveModelPricing(modelName, customPricing);
+    const pricing = getPricing(modelName);
     const rowCost =
       row.estimatedCostUsd !== null && row.estimatedCostUsd !== undefined
         ? Number(row.estimatedCostUsd)
@@ -263,7 +284,7 @@ function buildWorkspaceUsageDashboard(
 
   const byModel = Array.from(modelAgg.values())
     .map((m) => {
-      const rate = resolveModelPricing(m.model, customPricing);
+      const rate = getPricing(m.model);
       return {
         model: m.model,
         runs: m.runs,
@@ -334,18 +355,18 @@ export function createUsageHandlers<TExtras = Record<string, unknown>>(
       }
 
       const dateRange = resolveDateRangeFromQuery(url);
-      const ratesRecord = scoped.getKvSetting
-        ? await scoped.getKvSetting(WORKSPACE_RATES_SETTING_KEY)
-        : null;
-      const customPricing = parseCustomPricingMap(ratesRecord?.value);
-      const pricingVersion = ratesRecord?.version ?? 0;
 
       if (view === 'workspace') {
         await assertPermission(ctx, 'agent:usage:read_workspace');
         if (!scoped.getWorkspaceUsageSummary) {
           throw new LingGoHttpError('SERVICE_UNAVAILABLE', '当前存储未实现工作区用量汇总', 503);
         }
-        const rows = await scoped.getWorkspaceUsageSummary(dateRange);
+        const [ratesRecord, rows] = await Promise.all([
+          scoped.getKvSetting ? scoped.getKvSetting(WORKSPACE_RATES_SETTING_KEY) : Promise.resolve(null),
+          scoped.getWorkspaceUsageSummary(dateRange),
+        ]);
+        const customPricing = parseCustomPricingMap(ratesRecord?.value);
+        const pricingVersion = ratesRecord?.version ?? 0;
         const dashboard = buildWorkspaceUsageDashboard(rows, customPricing, pricingVersion);
         return Response.json(
           {
@@ -369,7 +390,12 @@ export function createUsageHandlers<TExtras = Record<string, unknown>>(
       if (!scoped.getSelfUsage) {
         throw new LingGoHttpError('SERVICE_UNAVAILABLE', '当前存储未实现个人用量查询', 503);
       }
-      const items = await scoped.getSelfUsage({ limit: 50, ...dateRange });
+      const [ratesRecord, items] = await Promise.all([
+        scoped.getKvSetting ? scoped.getKvSetting(WORKSPACE_RATES_SETTING_KEY) : Promise.resolve(null),
+        scoped.getSelfUsage({ limit: 50, ...dateRange }),
+      ]);
+      const customPricing = parseCustomPricingMap(ratesRecord?.value);
+      const pricingVersion = ratesRecord?.version ?? 0;
       const dashboard = buildSelfUsageDashboard(items, customPricing, pricingVersion, ctx.scopeId);
       return Response.json(
         {

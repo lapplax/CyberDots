@@ -20,13 +20,122 @@ export function getFileExtension(filename: string): string {
   return filename.slice(idx + 1).trim().toLowerCase();
 }
 
+function isTrimWhitespace(code: number): boolean {
+  return (
+    code === 0x20 ||
+    code === 0x09 ||
+    code === 0x0a ||
+    code === 0x0d ||
+    code === 0x0b ||
+    code === 0x0c ||
+    code === 0xa0 ||
+    code === 0x1680 ||
+    (code >= 0x2000 && code <= 0x200a) ||
+    code === 0x2028 ||
+    code === 0x2029 ||
+    code === 0x202f ||
+    code === 0x205f ||
+    code === 0x3000 ||
+    code === 0xfeff
+  );
+}
+
+/**
+ * Single-pass equivalent to:
+ * `raw.replace(/\r\n/g, '\n').replace(/\n{4,}/g, '\n\n\n').trim()`,
+ * stopping once MAX_EXTRACTED_CHARS + non-whitespace check is resolved.
+ */
 function truncateText(raw: string): { text: string; truncated: boolean } {
-  const cleaned = raw.replace(/\r\n/g, '\n').replace(/\n{4,}/g, '\n\n\n').trim();
-  if (cleaned.length <= MAX_EXTRACTED_CHARS) {
+  const n = raw.length;
+  let start = 0;
+  while (start < n && isTrimWhitespace(raw.charCodeAt(start))) {
+    start++;
+  }
+  if (start >= n) {
+    return { text: '', truncated: false };
+  }
+
+  let end = n - 1;
+  while (end > start && isTrimWhitespace(raw.charCodeAt(end))) {
+    end--;
+  }
+
+  // Fast path: short strings without runs of 4+ newlines or CRLF can slice cleanly once checked,
+  // but single-pass chunk copying already skips multi-pass RegExp allocations on MB inputs.
+  const chunks: string[] = [];
+  let emitted = 0;
+  let newlineRun = 0;
+  let segStart = start;
+  let i = start;
+
+  const pushSlice = (from: number, to: number): boolean => {
+    if (to <= from) return false;
+    const avail = to - from;
+    const remaining = MAX_EXTRACTED_CHARS - emitted;
+    if (avail <= remaining) {
+      chunks.push(raw.slice(from, to));
+      emitted += avail;
+      return false;
+    }
+    if (remaining > 0) {
+      chunks.push(raw.slice(from, from + remaining));
+      emitted = MAX_EXTRACTED_CHARS;
+    }
+    return true;
+  };
+
+  let overflowed = false;
+  while (i <= end) {
+    const code = raw.charCodeAt(i);
+    if (code === 0x0d && i + 1 <= end && raw.charCodeAt(i + 1) === 0x0a) {
+      // Collapse \r\n -> \n before emitting
+      if (pushSlice(segStart, i)) {
+        overflowed = true;
+        break;
+      }
+      newlineRun++;
+      if (newlineRun <= 3) {
+        if (emitted >= MAX_EXTRACTED_CHARS) {
+          overflowed = true;
+          break;
+        }
+        chunks.push('\n');
+        emitted++;
+      }
+      i += 2;
+      segStart = i;
+      continue;
+    }
+
+    if (code === 0x0a) {
+      newlineRun++;
+      if (newlineRun <= 3) {
+        i++;
+      } else {
+        if (pushSlice(segStart, i)) {
+          overflowed = true;
+          break;
+        }
+        i++;
+        segStart = i;
+      }
+      continue;
+    }
+
+    newlineRun = 0;
+    i++;
+  }
+
+  if (!overflowed && segStart <= end) {
+    overflowed = pushSlice(segStart, end + 1);
+  }
+
+  const cleaned = chunks.join('');
+  if (!overflowed) {
     return { text: cleaned, truncated: false };
   }
   return {
-    text: `${cleaned.slice(0, MAX_EXTRACTED_CHARS)}\n\n[内容过长，已截断至前 ${MAX_EXTRACTED_CHARS} 字；如需处理剩余内容请分批上传或指定工作表]`,
+    text: `${cleaned}\n\n[内容过长，已截断至前 ${MAX_EXTRACTED_CHARS} 字；如需处理剩余内容请分批上传或指定工作表]`,
     truncated: true,
   };
 }
@@ -70,13 +179,18 @@ async function parseXlsxFullWorkbook(
   const parts: string[] = [];
   let totalRows = 0;
   let sheetTruncated = workbook.worksheets.length > MAX_EXCEL_SHEETS;
+  let accumulatedChars = 0;
 
   for (const sheet of sheets) {
+    if (accumulatedChars > MAX_EXTRACTED_CHARS + 256) {
+      sheetTruncated = true;
+      break;
+    }
     const rowsText: string[] = [];
     let sheetRowCount = 0;
 
     sheet.eachRow({ includeEmpty: false }, (row) => {
-      if (sheetRowCount >= MAX_EXCEL_ROWS_PER_SHEET) {
+      if (sheetRowCount >= MAX_EXCEL_ROWS_PER_SHEET || accumulatedChars > MAX_EXTRACTED_CHARS + 256) {
         sheetTruncated = true;
         return;
       }
@@ -88,7 +202,9 @@ async function parseXlsxFullWorkbook(
         cells.pop();
       }
       if (cells.length === 0 || cells.every((c) => c === '')) return;
-      rowsText.push(cells.join('\t'));
+      const line = cells.join('\t');
+      rowsText.push(line);
+      accumulatedChars += line.length + 1;
       sheetRowCount++;
       totalRows++;
     });
@@ -121,6 +237,8 @@ export async function parseXlsxBuffer(buffer: Buffer): Promise<ParsedDocumentRes
             worksheets?: 'emit' | 'ignore';
             entries?: 'emit' | 'ignore';
             sharedStrings?: 'cache' | 'emit' | 'ignore';
+            styles?: 'cache' | 'ignore';
+            hyperlinks?: 'emit' | 'cache' | 'ignore';
           }
         ) => AsyncIterable<{
           name?: string;
@@ -137,12 +255,16 @@ export async function parseXlsxBuffer(buffer: Buffer): Promise<ParsedDocumentRes
       worksheets: 'emit',
       entries: 'emit',
       sharedStrings: 'cache',
+      styles: 'ignore',
+      hyperlinks: 'ignore',
     });
 
     const parts: string[] = [];
     let sheetCount = 0;
     let totalRows = 0;
     let sheetTruncated = false;
+    let accumulatedChars = 0;
+    let charBudgetExceeded = false;
 
     try {
       for await (const worksheetReader of reader) {
@@ -160,7 +282,7 @@ export async function parseXlsxBuffer(buffer: Buffer): Promise<ParsedDocumentRes
         for await (const row of worksheetReader) {
           if (sheetRowCount >= MAX_EXCEL_ROWS_PER_SHEET) {
             sheetTruncated = true;
-            // 流式 reader 需要尽量消费或安全跳过当前 sheet 剩余行事件
+            // 流式 reader 仅限单表超行时继续消费直到下一张表，但若字符预算已耗尽可立即中止整本工作簿
             continue;
           }
           const rawValues = Array.isArray(row.values)
@@ -171,13 +293,28 @@ export async function parseXlsxBuffer(buffer: Buffer): Promise<ParsedDocumentRes
             cells.pop();
           }
           if (cells.length === 0 || cells.every((c) => c === '')) continue;
-          rowsText.push(cells.join('\t'));
+          const line = cells.join('\t');
+          rowsText.push(line);
+          accumulatedChars += line.length + 1;
           sheetRowCount++;
           totalRows++;
+
+          if (accumulatedChars > MAX_EXTRACTED_CHARS + 256) {
+            charBudgetExceeded = true;
+            sheetTruncated = true;
+            stream.destroy();
+            break;
+          }
         }
 
         if (rowsText.length > 0) {
-          parts.push(`### 工作表：${sheetName}（共 ${sheetRowCount} 行）\n${rowsText.join('\n')}`);
+          const section = `### 工作表：${sheetName}（共 ${sheetRowCount} 行）\n${rowsText.join('\n')}`;
+          parts.push(section);
+          accumulatedChars += 32 + sheetName.length;
+        }
+
+        if (charBudgetExceeded) {
+          break;
         }
       }
     } catch (err) {

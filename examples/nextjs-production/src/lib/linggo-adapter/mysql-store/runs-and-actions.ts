@@ -42,15 +42,17 @@ export function createRunAndActionMethods(ctx: MySqlScopeContext) {
           if (existingRun.requestFingerprint !== input.requestFingerprint) {
             throw new LingGoHttpError('CONFLICT', '同一个 clientRequestId 不允许用于不同的请求内容', 409);
           }
-          const conv = await tx.lingGoConversation.findFirst({
-            where: { id: existingRun.conversationId, scopeId, ownerSub },
-            select: { id: true, title: true },
-          });
-          const firstUserMsg = await tx.lingGoMessage.findFirst({
-            where: { conversationId: existingRun.conversationId, runId: existingRun.runId, role: 'user' },
-            orderBy: { id: 'asc' },
-            select: { id: true },
-          });
+          const [conv, firstUserMsg] = await Promise.all([
+            tx.lingGoConversation.findFirst({
+              where: { id: existingRun.conversationId, scopeId, ownerSub },
+              select: { id: true, title: true },
+            }),
+            tx.lingGoMessage.findFirst({
+              where: { conversationId: existingRun.conversationId, runId: existingRun.runId, role: 'user' },
+              orderBy: { id: 'asc' },
+              select: { id: true },
+            }),
+          ]);
           return {
             deduped: true,
             conversationId: existingRun.conversationId,
@@ -64,6 +66,7 @@ export function createRunAndActionMethods(ctx: MySqlScopeContext) {
 
         let convId = input.conversationId;
         let title = input.title?.trim() || '新对话';
+        let cancelledIds: number[] = [];
         if (convId !== undefined) {
           const locked = await tx.$queryRaw<
             Array<{ id: number; title: string; lastPath: string; activeRunId: string | null }>
@@ -76,36 +79,33 @@ export function createRunAndActionMethods(ctx: MySqlScopeContext) {
           if (locked[0].activeRunId) {
             throw new LingGoHttpError('CONFLICT', '当前会话已有正在执行的任务，请等待完成或先停止', 409);
           }
-          const executingPa = await tx.lingGoPendingAction.findFirst({
-            where: { conversationId: convId, status: 'executing' },
-            select: { id: true },
+          const activeOrPendingActions = await tx.lingGoPendingAction.findMany({
+            where: { conversationId: convId, status: { in: ['executing', 'pending'] } },
+            select: { id: true, status: true },
           });
-          if (executingPa) {
+          if (activeOrPendingActions.some((a) => a.status === 'executing')) {
             throw new LingGoHttpError('CONFLICT', '当前会话有确认动作正在执行，请等待执行完成', 409);
           }
+          cancelledIds = activeOrPendingActions
+            .filter((a) => a.status === 'pending')
+            .map((a) => a.id);
           title = locked[0].title;
           await tx.lingGoConversation.update({
             where: { id: convId },
             data: { activeRunId: input.runId, lastPath: input.lastPath || locked[0].lastPath, updatedAt: new Date() },
           });
+          if (cancelledIds.length > 0) {
+            await tx.lingGoPendingAction.updateMany({
+              where: { id: { in: cancelledIds }, status: 'pending' },
+              data: { status: 'cancelled', errorMessage: '用户发送了新消息，原待确认操作已自动取消' },
+            });
+          }
         } else {
           const created = await tx.lingGoConversation.create({
             data: { scopeId, ownerSub, title, lastPath: input.lastPath || '/', activeRunId: input.runId },
           });
           convId = created.id;
           title = created.title;
-        }
-
-        const pendingToCancel = await tx.lingGoPendingAction.findMany({
-          where: { conversationId: convId, status: 'pending' },
-          select: { id: true },
-        });
-        const cancelledIds = pendingToCancel.map((p) => p.id);
-        if (cancelledIds.length > 0) {
-          await tx.lingGoPendingAction.updateMany({
-            where: { id: { in: cancelledIds }, status: 'pending' },
-            data: { status: 'cancelled', errorMessage: '用户发送了新消息，原待确认操作已自动取消' },
-          });
         }
 
         try {

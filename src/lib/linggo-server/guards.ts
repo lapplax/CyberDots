@@ -88,16 +88,25 @@ export async function runGuardedChatTurn<TExtras = Record<string, unknown>>(
 
     if (parsed.conversationId !== undefined) {
       if (scoped.getRecentMessages && options.maxHistoryTurns) {
-        const exists = scoped.conversationExists
-          ? await scoped.conversationExists(parsed.conversationId)
-          : Boolean(await scoped.getConversationDetail(parsed.conversationId));
-        if (!exists) {
-          throw new LingGoHttpError('NOT_FOUND', '目标会话不存在或无权访问', 404);
+        if (scoped.conversationExists) {
+          const [exists, fetched] = await Promise.all([
+            scoped.conversationExists(parsed.conversationId),
+            scoped.getRecentMessages(parsed.conversationId, options.maxHistoryTurns),
+          ]);
+          if (!exists) {
+            throw new LingGoHttpError('NOT_FOUND', '目标会话不存在或无权访问', 404);
+          }
+          recentMessages = fetched;
+        } else {
+          const detail = await scoped.getConversationDetail(parsed.conversationId);
+          if (!detail) {
+            throw new LingGoHttpError('NOT_FOUND', '目标会话不存在或无权访问', 404);
+          }
+          recentMessages = await scoped.getRecentMessages(
+            parsed.conversationId,
+            options.maxHistoryTurns
+          );
         }
-        recentMessages = await scoped.getRecentMessages(
-          parsed.conversationId,
-          options.maxHistoryTurns
-        );
       } else {
         historyMessages = await scoped.getConversationDetail(parsed.conversationId);
         if (!historyMessages) {
