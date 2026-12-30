@@ -57,9 +57,13 @@ function loadCompactionAndPruner() {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'linggo-compaction-test-'));
   makePiCoreMock(tmpDir);
   fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ type: 'module' }), 'utf8');
+  const budgetOut = path.join(tmpDir, 'tool-output-budget.mjs');
   const prunerOut = path.join(tmpDir, 'context-pruner.mjs');
   const compactionOut = path.join(tmpDir, 'compaction.mjs');
-  transpileFile(path.join(REPO_ROOT, 'src/lib/linggo-core/context-pruner.ts'), prunerOut);
+  transpileFile(path.join(REPO_ROOT, 'src/lib/linggo-core/tool-output-budget.ts'), budgetOut);
+  transpileFile(path.join(REPO_ROOT, 'src/lib/linggo-core/context-pruner.ts'), prunerOut, [
+    ["from './tool-output-budget'", "from './tool-output-budget.mjs'"],
+  ]);
   transpileFile(path.join(REPO_ROOT, 'src/lib/linggo-core/compaction.ts'), compactionOut, [
     ["from './context-pruner'", "from './context-pruner.mjs'"],
   ]);

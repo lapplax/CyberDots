@@ -124,8 +124,8 @@ test('Phase 4A: context-pruner caches large tool outputs & toolCall args cleanly
     assert.equal(run1.foldedToolOutputs, 1);
     assert.equal(run1.foldedToolCallArgs, 1);
     assert.equal(run1.messages[2].content[0].arguments._foldedArgsForContextBudget, true);
-    assert.equal(run1.messages[2].content[0].arguments.widgetCount, 120);
-    assert.equal(run1.messages[5].content[0].arguments.sectionId, 's2');
+    assert.equal(run1.messages[2].content[0].arguments._arrayCounts.widgets, 120);
+    assert.equal(run1.messages[5].content[0].arguments.id, undefined);
 
     // Raising thresholds on the exact same cached argument object must not return folded args
     const runRelaxed = prunePiAgentMessages(piMsgs, {

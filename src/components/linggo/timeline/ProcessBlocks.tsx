@@ -174,6 +174,129 @@ export function ThinkingBlock({
   );
 }
 
+const TOOL_OUTPUT_COLLAPSE_CHARS = 240;
+const TOOL_OUTPUT_COLLAPSE_LINES = 4;
+const TOOL_OUTPUT_DOM_MAX_CHARS = 8_000;
+
+function formatApproxSize(charCount: number): string {
+  if (charCount >= 1024) {
+    return `${(charCount / 1024).toFixed(charCount >= 10240 ? 0 : 1)} KB`;
+  }
+  return `${charCount} B`;
+}
+
+function isStructuredJsonLike(text: string): boolean {
+  const trimmed = text.trimStart();
+  return trimmed.startsWith('{') || trimmed.startsWith('[');
+}
+
+function shouldCollapseToolOutput(text: string): boolean {
+  if (text.length > TOOL_OUTPUT_COLLAPSE_CHARS) return true;
+  let lineBreaks = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text.charCodeAt(i) === 10) {
+      lineBreaks += 1;
+      if (lineBreaks >= TOOL_OUTPUT_COLLAPSE_LINES) return true;
+    }
+  }
+  return false;
+}
+
+function buildCollapsedPreview(text: string): string {
+  const lines = text.split(/\r?\n/);
+  const clippedLines = lines.slice(0, TOOL_OUTPUT_COLLAPSE_LINES).join('\n');
+  const sliced =
+    clippedLines.length > TOOL_OUTPUT_COLLAPSE_CHARS
+      ? clippedLines.slice(0, TOOL_OUTPUT_COLLAPSE_CHARS)
+      : clippedLines;
+  return `${sliced.trimEnd()}…`;
+}
+
+function ToolOutputPreview({
+  text,
+  tone = 'neutral',
+}: {
+  text: string;
+  tone?: 'neutral' | 'error';
+}) {
+  const { t } = useLingGoUiT();
+  const [expanded, setExpanded] = useState(false);
+
+  const collapsible = shouldCollapseToolOutput(text);
+  const textClass =
+    tone === 'error'
+      ? 'text-[11px] text-red-600 dark:text-red-400'
+      : 'text-[11px] text-neutral-500 dark:text-neutral-400';
+
+  if (!collapsible) {
+    return (
+      <div className={`${textClass} whitespace-pre-wrap break-words [overflow-wrap:anywhere]`}>
+        {text}
+      </div>
+    );
+  }
+
+  const structured = isStructuredJsonLike(text);
+  const previewText = structured
+    ? t('timeline.structuredOutputCollapsed', '结构化输出（约 {size}）', {
+        size: formatApproxSize(text.length),
+      })
+    : buildCollapsedPreview(text);
+
+  const domText =
+    text.length > TOOL_OUTPUT_DOM_MAX_CHARS
+      ? text.slice(0, TOOL_OUTPUT_DOM_MAX_CHARS)
+      : text;
+  const isCapped = text.length > TOOL_OUTPUT_DOM_MAX_CHARS;
+
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        {!expanded && (
+          <span
+            className={`${textClass} min-w-0 flex-1 whitespace-pre-wrap break-words [overflow-wrap:anywhere]`}
+          >
+            {previewText}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 text-[11px] font-medium text-blue-600 transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+        >
+          {expanded
+            ? t('timeline.collapseOutput', '收起')
+            : t('timeline.expandOutput', '展开预览')}
+          {expanded ? (
+            <ChevronUp className="h-3 w-3" />
+          ) : (
+            <ChevronDown className="h-3 w-3" />
+          )}
+        </button>
+      </div>
+      {expanded && (
+        <div
+          className={`cyberdots-thin-scroll max-h-48 overflow-y-auto overscroll-contain rounded border px-2 py-1.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${
+            tone === 'error'
+              ? 'border-red-200/80 bg-red-50/50 text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300'
+              : 'border-neutral-200/80 bg-neutral-50/70 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/50 dark:text-neutral-300'
+          }`}
+        >
+          {domText}
+          {isCapped && (
+            <div className="mt-1.5 border-t border-current/15 pt-1 text-[10px] opacity-75">
+              {t('timeline.outputPreviewCapped', '仅预览前 {shown} 字（共 {total} 字）', {
+                shown: TOOL_OUTPUT_DOM_MAX_CHARS,
+                total: text.length,
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ToolEventsBlock({
   events,
   pendingActions,
@@ -283,15 +406,9 @@ export function ToolEventsBlock({
                   </Badge>
                 )}
               </div>
-              {ev.summary && (
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  {ev.summary}
-                </div>
-              )}
+              {ev.summary && <ToolOutputPreview text={ev.summary} tone="neutral" />}
               {ev.errorMessage && ev.errorMessage !== ev.summary && (
-                <div className="text-[11px] text-red-600 dark:text-red-400">
-                  {ev.errorMessage}
-                </div>
+                <ToolOutputPreview text={ev.errorMessage} tone="error" />
               )}
             </div>
           ))}

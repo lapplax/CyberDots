@@ -3,6 +3,10 @@ import { Agent } from '@earendil-works/pi-agent-core';
 import type { AssistantMessage } from '@earendil-works/pi-ai';
 import { prunePiAgentMessages } from '../../linggo-core/context-pruner';
 import {
+  capUiEventSummary,
+  truncateToolOutputForModel,
+} from '../../linggo-core/tool-output-budget';
+import {
   managePiAgentContext,
   type CompactionSummarizeFn,
   type ManagePiContextResult,
@@ -31,8 +35,16 @@ import type {
   LingGoTextReplyGenerator,
   LingGoTextReplyGeneratorInput,
   LingGoToolDefinition,
+  LingGoToolOutcome,
   PendingActionDraftInput,
 } from '../types';
+
+export type PiToolUiSummaryFormatter<TExtras = Record<string, unknown>> = (params: {
+  toolName: string;
+  args: Record<string, unknown>;
+  outcome: LingGoToolOutcome;
+  ctx: LingGoRequestContext<TExtras>;
+}) => string | null | undefined;
 
 export interface PiAgentToolAdapter<TExtras = Record<string, unknown>> {
   definition: LingGoToolDefinition<TExtras>;
@@ -48,6 +60,8 @@ export interface PiAgentToolAdapter<TExtras = Record<string, unknown>> {
     args: Record<string, unknown>,
     summary: string
   ) => string | undefined;
+  formatToolUiSummary?: PiToolUiSummaryFormatter<TExtras>;
+  maxOutputChars?: number;
 }
 
 export interface PiAgentRunnerConfig<TExtras = Record<string, unknown>> {
@@ -67,6 +81,8 @@ export interface PiAgentRunnerConfig<TExtras = Record<string, unknown>> {
     event: LingGoVisionErrorEvent,
     ctx: LingGoRequestContext<TExtras>
   ) => void;
+  formatToolUiSummary?: PiToolUiSummaryFormatter<TExtras>;
+  maxToolOutputChars?: number;
   maxTurns?: number;
   pendingActionTtlMs?: number;
   compaction?: {
@@ -91,6 +107,77 @@ interface PiRunnerOutcome {
   inspectImageUrl?: string;
   pendingAction?: PendingActionDraftInput;
   toolEvent?: AgentToolEvent;
+}
+
+function finalizeToolOutcome<TExtras>(params: {
+  callId: string;
+  operationId?: string;
+  def: LingGoToolDefinition<TExtras>;
+  adapter: PiAgentToolAdapter<TExtras>;
+  args: Record<string, unknown>;
+  outcome: LingGoToolOutcome;
+  ctx: LingGoRequestContext<TExtras>;
+  config: PiAgentRunnerConfig<TExtras>;
+}): { toolEvent: AgentToolEvent; outputText: string; inspectImageUrl?: string } {
+  const { callId, operationId, def, adapter, args, outcome, ctx, config } = params;
+  const succeeded = outcome.outcome === 'succeeded';
+  const rawFallbackText = succeeded ? outcome.summary : outcome.message;
+
+  const hookUiSummary =
+    adapter.formatToolUiSummary?.({ toolName: def.name, args, outcome, ctx }) ??
+    config.formatToolUiSummary?.({ toolName: def.name, args, outcome, ctx });
+  const resolvedUiSummary = capUiEventSummary(
+    outcome.uiSummary ?? (hookUiSummary || rawFallbackText)
+  );
+
+  let rawModelOutput: string;
+  if (succeeded && typeof outcome.modelOutput === 'string') {
+    rawModelOutput = outcome.modelOutput;
+  } else if (succeeded && outcome.data !== undefined) {
+    rawModelOutput = JSON.stringify({
+      ok: true,
+      ...(operationId ? { operationId } : {}),
+      outcome: outcome.outcome,
+      ...(outcome.receiptId ? { receiptId: outcome.receiptId } : {}),
+      summary: outcome.uiSummary ?? outcome.summary,
+      data: outcome.data,
+    });
+  } else {
+    rawModelOutput = JSON.stringify({
+      ok: succeeded,
+      ...(operationId ? { operationId } : {}),
+      outcome: outcome.outcome,
+      ...(succeeded && outcome.receiptId ? { receiptId: outcome.receiptId } : {}),
+      summary: rawFallbackText,
+    });
+  }
+
+  const budgeted = truncateToolOutputForModel(rawModelOutput, {
+    maxChars: adapter.maxOutputChars ?? config.maxToolOutputChars,
+  });
+
+  const toolEvent: AgentToolEvent = {
+    callId,
+    ...(operationId ? { operationId } : {}),
+    toolName: def.name,
+    title: def.title,
+    status: succeeded ? 'completed' : 'error',
+    ok: succeeded,
+    summary: resolvedUiSummary,
+    ...(budgeted.truncated ? { truncated: true } : {}),
+    ...(!succeeded ? { errorMessage: resolvedUiSummary } : {}),
+  };
+
+  return {
+    toolEvent,
+    outputText: budgeted.text,
+    inspectImageUrl: succeeded
+      ? adapter.resolveInspectImageUrl?.(
+          args,
+          outcome.modelOutput ?? outcome.summary
+        )
+      : undefined,
+  };
 }
 
 /**
@@ -192,7 +279,8 @@ export function createPiAgentChatRunner<TExtras = Record<string, unknown>>(
             pendingActions.push(draft);
 
             const toolEvent: AgentToolEvent = {
-              id: callId,
+              callId,
+              operationId,
               toolName: def.name,
               title: def.title,
               status: 'pending_confirmation',
@@ -222,31 +310,23 @@ export function createPiAgentChatRunner<TExtras = Record<string, unknown>>(
               args,
               toolCallId: callId,
             });
-            const status = outcome.outcome === 'succeeded' ? 'completed' : 'error';
-            const summary =
-              outcome.outcome === 'succeeded' ? outcome.summary : outcome.message;
-            const toolEvent: AgentToolEvent = {
-              id: callId,
-              toolName: def.name,
-              title: def.title,
-              status,
-              summary,
-            };
-            toolEvents.push(toolEvent);
-            input.onToolResult?.(toolEvent);
+            const finalized = finalizeToolOutcome({
+              callId,
+              operationId: outcome.operationId,
+              def,
+              adapter,
+              args,
+              outcome,
+              ctx: input.ctx,
+              config,
+            });
+            toolEvents.push(finalized.toolEvent);
+            input.onToolResult?.(finalized.toolEvent);
             return {
               ok: outcome.outcome === 'succeeded',
-              toolEvent,
-              inspectImageUrl:
-                outcome.outcome === 'succeeded'
-                  ? adapter.resolveInspectImageUrl?.(args, summary)
-                  : undefined,
-              outputText: JSON.stringify({
-                ok: outcome.outcome === 'succeeded',
-                operationId: outcome.operationId,
-                outcome: outcome.outcome,
-                summary,
-              }),
+              toolEvent: finalized.toolEvent,
+              inspectImageUrl: finalized.inspectImageUrl,
+              outputText: finalized.outputText,
             };
           }
 
@@ -260,39 +340,34 @@ export function createPiAgentChatRunner<TExtras = Record<string, unknown>>(
                 def.buildBizOpKey?.(args, input.ctx) ?? `${def.name}:${operationId}`,
               signal: input.signal,
             });
-            const status = outcome.outcome === 'succeeded' ? 'completed' : 'error';
-            const summary =
-              outcome.outcome === 'succeeded' ? outcome.summary : outcome.message;
-            const toolEvent: AgentToolEvent = {
-              id: callId,
-              toolName: def.name,
-              title: def.title,
-              status,
-              summary,
-            };
-            toolEvents.push(toolEvent);
-            input.onToolResult?.(toolEvent);
+            const finalized = finalizeToolOutcome({
+              callId,
+              def,
+              adapter,
+              args,
+              outcome,
+              ctx: input.ctx,
+              config,
+            });
+            toolEvents.push(finalized.toolEvent);
+            input.onToolResult?.(finalized.toolEvent);
             return {
               ok: outcome.outcome === 'succeeded',
-              toolEvent,
-              inspectImageUrl:
-                outcome.outcome === 'succeeded'
-                  ? adapter.resolveInspectImageUrl?.(args, summary)
-                  : undefined,
-              outputText: JSON.stringify({
-                ok: outcome.outcome === 'succeeded',
-                outcome: outcome.outcome,
-                summary,
-              }),
+              toolEvent: finalized.toolEvent,
+              inspectImageUrl: finalized.inspectImageUrl,
+              outputText: finalized.outputText,
             };
           } catch (err) {
             const msg = err instanceof Error ? err.message : '工具执行异常';
+            const cappedMsg = capUiEventSummary(msg);
             const toolEvent: AgentToolEvent = {
-              id: callId,
+              callId,
               toolName: def.name,
               title: def.title,
               status: 'error',
-              summary: msg,
+              ok: false,
+              summary: cappedMsg,
+              errorMessage: cappedMsg,
             };
             toolEvents.push(toolEvent);
             input.onToolResult?.(toolEvent);

@@ -15,5 +15,9 @@
   - `demo/` 全面升级为 CyberDots 2.0 展厅、Orbit C-Dot 图标、5 语种 `2.0.0` 更新日志与 `reviewedForMinor: '2.0'` 首页文案，锁文件已同步并通过 `verify`。
   - `skills/linggo-ui/` 已迁移至 [`skills/cyberdots-ui/SKILL.md`](../skills/cyberdots-ui/SKILL.md)；[`README.md`](../README.md)、[`AGENTS.md`](../AGENTS.md)、[`AGNIR.md`](../AGNIR.md)、[`CHANGELOG.md`](../CHANGELOG.md)、[`docs/host-integration-guide.zh.md`](../docs/host-integration-guide.zh.md) 等已同步更新。
   - `deploy/`（`cf-registry-worker` / `cf-site`）暂保持线上 `linggo.lapplax.com` 配置未改，待 GitHub 仓库重命名与域名切换时统一同步。
+- **工具输出预算、UI 折叠与协议分层加固（`5741a13` 之后）**：
+  - 扩展 `LingGoToolOutcome` 支持可选 `uiSummary`、`data`、`modelOutput`，`pi-runner` / `confirm-handler` / `tool-loopback` 与 `guards` 完成 UI 摘要与模型载荷分流，并修正 `pi-runner` 中 `AgentToolEvent.callId` 与 `truncated` 透传。
+  - 新增 [`tool-output-budget.ts`](../src/lib/linggo-core/tool-output-budget.ts) 并加固 [`context-pruner.ts`](../src/lib/linggo-core/context-pruner.ts)：默认 32K 模型出口硬上限、40K 当前轮单条上下文兜底上限、去除历史折叠中的宿主专属硬编码字段并限制 `parsed.summary` 与折叠总长度。
+  - [`ProcessBlocks.tsx`](../src/components/linggo/timeline/ProcessBlocks.tsx) 的 `ToolEventsBlock` 默认折叠超长/结构化工具输出（240 字或 4 行，展开态限高滚动并设置 8K DOM 上限），5 语种词典与 `demo/` 副本已同步。
 
 [关键决策](decisions.md) · [下一步](next-actions.md) · [初始化依据](evidence/2026-12-29-initialization.md) · [本轮验收依据](evidence/2026-12-30-cyberdots-v2-rebrand.md)

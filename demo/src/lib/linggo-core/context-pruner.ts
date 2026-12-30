@@ -9,6 +9,11 @@ import type {
   UserMessage,
 } from '@earendil-works/pi-ai';
 import type { ResponsesInputContentPart, ResponsesInputItem } from './responses-client';
+import {
+  DEFAULT_PRUNER_MAX_SINGLE_TOOL_OUTPUT_CHARS,
+  foldLargeToolOutputJson,
+  truncateHeadTail,
+} from './tool-output-budget';
 
 export interface PruneAgentContextOptions {
   /** 最多保留多少张最新的 input_image（默认 2 张） */
@@ -17,6 +22,8 @@ export interface PruneAgentContextOptions {
   keepRecentToolOutputs?: number;
   /** 超过该字符数的旧 function_call_output 会被折叠为紧凑摘要 */
   foldToolOutputThreshold?: number;
+  /** 单条工具输出（含当前最新一轮）硬上限，超过即做头尾截断（默认 40,000；<= 0 或 Infinity 关闭） */
+  maxSingleToolOutputChars?: number;
   /** 上下文总字符软上限 */
   maxTotalChars?: number;
   /** 丢弃早期轮次时是否固定保留首条用户消息，默认 true */
@@ -31,22 +38,13 @@ export interface PruneAgentContextOptions {
   summarizeDroppedTurns?: boolean;
 }
 
-const FOLD_CACHE_MAX_ENTRIES = 256;
-const FOLD_CACHE_MIN_LENGTH = 512;
-const foldedToolOutputCache = new Map<string, string>();
-const DEFAULT_OUTPUT_KEEP_KEYS = [
-  'ok', 'summary', 'sectionId', 'widgetId', 'widgetCount', 'autoCalibratedCount',
-  'matchedCount', 'totalSlices', 'regionCount', 'sectionCount', 'modalsCount',
-  'diagnosticsCount', 'availableSliceAssetsCount', 'writtenToDraft', 'targetKey',
-  'updatedParts', 'sectionSummaries', 'errorMessage', 'code', 'id', 'url', 'path',
-  'filePath', 'status', 'error', 'message', 'receiptId', 'operationId', 'count', 'total',
-] as const;
 const DEFAULT_ARG_KEEP_KEYS = [
-  'sectionId', 'sectionName', 'name', 'widgetId', 'widgetType', 'modalId',
-  'locale', 'layoutMode', 'slug', 'id', 'targetKey', 'mode',
+  'id', 'name', 'targetKey', 'targetRef', 'path', 'filePath',
+  'url', 'locale', 'mode', 'slug', 'type', 'action',
 ] as const;
 const HANDOFF_RECEIPT_KEYS = [
-  'receiptId', 'operationId', 'id', 'path', 'filePath', 'url', 'sectionId', 'widgetId', 'status',
+  'receiptId', 'operationId', 'id', 'path', 'filePath', 'url',
+  'targetKey', 'targetRef', 'status',
 ] as const;
 const HANDOFF_MAX_CHARS = 1600;
 const EMPTY_ARGS: JsonObject = {};
@@ -57,54 +55,6 @@ interface CachedToolCallArgsMeta {
   foldedLen?: number;
 }
 const toolCallArgsMetaCache = new WeakMap<JsonObject, CachedToolCallArgsMeta>();
-
-function foldLargeToolOutputJson(raw: string, extraKeepKeys?: ReadonlyArray<string>): string {
-  const hasExtraKeys = Boolean(extraKeepKeys && extraKeepKeys.length > 0);
-  if (!hasExtraKeys && raw.length > FOLD_CACHE_MIN_LENGTH) {
-    const cached = foldedToolOutputCache.get(raw);
-    if (cached !== undefined) {
-      foldedToolOutputCache.delete(raw);
-      foldedToolOutputCache.set(raw, cached);
-      return cached;
-    }
-  }
-  let result: string;
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    result = raw;
-  } else {
-    let parsedCompact: string | null = null;
-    try {
-      const parsed = JSON.parse(trimmed) as Record<string, unknown>;
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        const compact: Record<string, unknown> = { _foldedForContextBudget: true };
-        for (const k of DEFAULT_OUTPUT_KEEP_KEYS) if (parsed[k] !== undefined) compact[k] = parsed[k];
-        if (hasExtraKeys && extraKeepKeys) {
-          for (const k of extraKeepKeys) {
-            if (parsed[k] !== undefined && compact[k] === undefined) compact[k] = parsed[k];
-          }
-        }
-        compact.note =
-          '该历史工具返回体较大，已为节省上下文自动折叠；如需重新查看完整明细可再次调用对应只读工具。';
-        parsedCompact = JSON.stringify(compact);
-      }
-    } catch { /* non-JSON output */ }
-    if (parsedCompact !== null) result = parsedCompact;
-    else if (trimmed.length > 600) {
-      result = `${trimmed.slice(0, 320)}\n...[中间已省略 ${trimmed.length - 560} 字以节省上下文]...\n${trimmed.slice(-240)}`;
-    } else {
-      result = `${trimmed.slice(0, 480)}\n...[历史工具结果过长，已自动折叠以节省上下文]`;
-    }
-  }
-  if (!hasExtraKeys && raw.length > FOLD_CACHE_MIN_LENGTH) {
-    if (foldedToolOutputCache.size >= FOLD_CACHE_MAX_ENTRIES) {
-      const oldestKey = foldedToolOutputCache.keys().next().value;
-      if (oldestKey !== undefined) foldedToolOutputCache.delete(oldestKey);
-    }
-    foldedToolOutputCache.set(raw, result);
-  }
-  return result;
-}
 
 function compactSnippet(text: string, maxLen: number): string {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -225,6 +175,8 @@ export function pruneAgentContext(
   const maxImages = options?.maxImages ?? 2;
   const keepRecentToolOutputs = options?.keepRecentToolOutputs ?? 4;
   const foldThreshold = options?.foldToolOutputThreshold ?? 1800;
+  const maxSingleToolOutputChars =
+    options?.maxSingleToolOutputChars ?? DEFAULT_PRUNER_MAX_SINGLE_TOOL_OUTPUT_CHARS;
   const maxTotalChars = options?.maxTotalChars ?? 220_000;
   const preserveFirstUserMessage = options?.preserveFirstUserMessage ?? true;
   const preserveFirstUserImage = Boolean(options?.preserveFirstUserImage) && maxImages >= 2;
@@ -283,9 +235,21 @@ export function pruneAgentContext(
         nextParts.push(part);
       }
       if (changed) outItem = { ...it, content: nextParts };
-    } else if (it.type === 'function_call_output' && idx < protectedToolOutputStartIdx && it.output.length > foldThreshold) {
-      foldedToolOutputs += 1;
-      outItem = { ...it, output: foldLargeToolOutputJson(it.output, extraKeepKeys) };
+    } else if (it.type === 'function_call_output') {
+      if (idx < protectedToolOutputStartIdx && it.output.length > foldThreshold) {
+        foldedToolOutputs += 1;
+        outItem = { ...it, output: foldLargeToolOutputJson(it.output, extraKeepKeys) };
+      } else if (
+        maxSingleToolOutputChars > 0 &&
+        Number.isFinite(maxSingleToolOutputChars) &&
+        it.output.length > maxSingleToolOutputChars
+      ) {
+        foldedToolOutputs += 1;
+        outItem = {
+          ...it,
+          output: truncateHeadTail(it.output, maxSingleToolOutputChars, 0.65).text,
+        };
+      }
     }
     const len = estimateItemChars(outItem);
     charLens[idx] = len;
@@ -345,11 +309,15 @@ function foldLargeToolCallArgs(args: JsonObject, extraKeepKeys?: ReadonlyArray<s
       if (compact[key] === undefined && (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean')) compact[key] = val;
     }
   }
-  if (Array.isArray(args.widgets)) compact.widgetCount = args.widgets.length;
-  if (Array.isArray(args.sections)) compact.sectionCount = args.sections.length;
-  if (args.header && typeof args.header === 'object') compact.hasHeader = true;
-  if (args.floatingSidebar && typeof args.floatingSidebar === 'object') compact.hasFloatingSidebar = true;
-  if (args.footer && typeof args.footer === 'object') compact.hasFooter = true;
+  const arrayCounts: Record<string, number> = {};
+  for (const [key, val] of Object.entries(args)) {
+    if (Array.isArray(val)) {
+      arrayCounts[key] = val.length;
+    }
+  }
+  if (Object.keys(arrayCounts).length > 0) {
+    compact._arrayCounts = arrayCounts;
+  }
   return compact;
 }
 
@@ -409,6 +377,8 @@ export function prunePiAgentMessages(
   const maxImages = options?.maxImages ?? 2;
   const keepRecentToolOutputs = options?.keepRecentToolOutputs ?? 14;
   const foldThreshold = options?.foldToolOutputThreshold ?? 6000;
+  const maxSingleToolOutputChars =
+    options?.maxSingleToolOutputChars ?? DEFAULT_PRUNER_MAX_SINGLE_TOOL_OUTPUT_CHARS;
   const keepRecentToolCallTurns = options?.keepRecentToolCallTurns ?? 8;
   const foldArgsThreshold = options?.foldToolCallArgsThreshold ?? 6000;
   const maxTotalChars = options?.maxTotalChars ?? 280_000;
@@ -482,6 +452,21 @@ export function prunePiAgentMessages(
           foldedToolOutputs += 1;
           return { type: 'text', text: foldLargeToolOutputJson(part.text, extraKeepKeys) };
         }
+        if (
+          part.type === 'text' &&
+          tr &&
+          !(protectedToolSet && protectedToolSet.has(tr.toolName)) &&
+          maxSingleToolOutputChars > 0 &&
+          Number.isFinite(maxSingleToolOutputChars) &&
+          part.text.length > maxSingleToolOutputChars
+        ) {
+          changed = true;
+          foldedToolOutputs += 1;
+          return {
+            type: 'text',
+            text: truncateHeadTail(part.text, maxSingleToolOutputChars, 0.65).text,
+          };
+        }
         return part;
       });
       const resMsg = changed
@@ -524,6 +509,29 @@ export function prunePiAgentMessages(
     totalChars += len;
     return msg;
   });
+
+  if (totalChars > maxTotalChars) {
+    nextMessages = nextMessages.map((msg, idx) => {
+      if (msg.role !== 'toolResult' || idx >= nextMessages.length - 2) return msg;
+      const tr = msg as ToolResultMessage;
+      if (protectedToolSet && protectedToolSet.has(tr.toolName)) return msg;
+      let changed = false;
+      const nextParts = tr.content.map((part) => {
+        if (part.type === 'text' && part.text.length > 1800) {
+          changed = true;
+          foldedToolOutputs += 1;
+          return { type: 'text', text: foldLargeToolOutputJson(part.text, extraKeepKeys) } as TextContent;
+        }
+        return part;
+      });
+      if (!changed) return msg;
+      const foldedMsg = { ...tr, content: nextParts } as ToolResultMessage;
+      const nextLen = estimatePiMessageChars(foldedMsg);
+      totalChars += nextLen - charLens[idx];
+      charLens[idx] = nextLen;
+      return foldedMsg;
+    });
+  }
 
   if (totalChars > maxTotalChars) {
     let bodyStart = 0;

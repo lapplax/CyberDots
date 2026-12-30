@@ -32,7 +32,7 @@ function compileTsModulesToTemp() {
     'src/lib/linggo-core/scope.ts',
     'src/lib/linggo-core/types.ts',
     'src/lib/linggo-core/history.ts',
-    'src/lib/linggo-core/pricing.ts',
+    'src/lib/linggo-core/pricing.ts', 'src/lib/linggo-core/tool-output-budget.ts',
     'src/lib/linggo-core/context-pruner.ts',
     'src/lib/linggo-core/run-manager.ts',
     'src/lib/linggo-server/biz-key.ts',

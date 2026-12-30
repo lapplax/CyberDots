@@ -367,9 +367,20 @@ export interface LingGoToolExecutionContext<TExtras = Record<string, unknown>> {
 }
 
 export type LingGoToolOutcome =
-  | { outcome: 'succeeded'; receiptId?: string | null; summary: string }
-  | { outcome: 'failed'; message: string }
-  | { outcome: 'interrupted'; message: string };
+  | {
+      outcome: 'succeeded';
+      receiptId?: string | null;
+      /** 现有字段保持必填兼容：同时作为 UI 默认摘要和未提供 data/modelOutput 时的模型输出 */
+      summary: string;
+      /** 可选：专供前端工具卡片与确认回执展示的简短摘要；未传时回退 summary */
+      uiSummary?: string;
+      /** 可选：专供大模型消费的结构化数据（不直接透出到前端工具卡片） */
+      data?: unknown;
+      /** 可选：显式透传给模型的字符串输出（优先级高于 data） */
+      modelOutput?: string;
+    }
+  | { outcome: 'failed'; message: string; uiSummary?: string }
+  | { outcome: 'interrupted'; message: string; uiSummary?: string };
 
 export interface LingGoToolDefinition<TExtras = Record<string, unknown>> {
   name: string;
@@ -414,6 +425,9 @@ export interface LingGoToolMiddlewareContext<TExtras = Record<string, unknown>> 
     operationId?: string;
     receiptId?: string | null;
     summary?: string | null;
+    uiSummary?: string | null;
+    data?: unknown;
+    modelOutput?: string | null;
     errorMessage?: string | null;
     action?: AgentPendingActionView | null;
   };

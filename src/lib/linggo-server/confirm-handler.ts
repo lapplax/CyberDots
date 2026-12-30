@@ -1,3 +1,4 @@
+import { capUiEventSummary } from '../linggo-core/tool-output-budget';
 import { validateBizOpKey } from './biz-key';
 import { LingGoHttpError, toErrorJsonResponse } from './errors';
 import { parsePositiveIntParam } from './guards';
@@ -214,7 +215,10 @@ export function createConfirmHandler<TExtras = Record<string, unknown>>(
           sanitizedError: outcome.outcome !== 'succeeded' ? outcome.message : null,
           pendingActionId: claimed.id,
           pendingActionStatus,
-          resultSummary: outcome.outcome === 'succeeded' ? outcome.summary : null,
+          resultSummary:
+            outcome.outcome === 'succeeded'
+              ? capUiEventSummary(outcome.uiSummary ?? outcome.summary)
+              : null,
           errorMessage:
             outcome.outcome === 'interrupted'
               ? `执行结果尚未确认，请先核对业务系统中的实际状态（操作编号：${claimed.operationId}）`
@@ -242,6 +246,9 @@ export function createConfirmHandler<TExtras = Record<string, unknown>>(
           operationId: claimed.operationId,
           receiptId: outcome.outcome === 'succeeded' ? outcome.receiptId ?? null : null,
           summary: outcome.outcome === 'succeeded' ? outcome.summary : null,
+          uiSummary: outcome.uiSummary ?? null,
+          data: outcome.outcome === 'succeeded' ? outcome.data : undefined,
+          modelOutput: outcome.outcome === 'succeeded' ? outcome.modelOutput ?? null : null,
           errorMessage: outcome.outcome !== 'succeeded' ? outcome.message : null,
           action: updated,
         };

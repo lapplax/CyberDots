@@ -28,6 +28,7 @@ import type {
   LingGoTextReplyGenerator,
   LingGoToolDefinition,
   LingGoToolMiddlewareContext,
+  LingGoToolOutcome,
 } from './types';
 
 export {
@@ -214,10 +215,7 @@ export async function runGuardedChatTurn<TExtras = Record<string, unknown>>(
             extraReceipt: {},
           };
 
-          let outcome:
-            | { outcome: 'succeeded'; receiptId?: string | null; summary: string }
-            | { outcome: 'failed'; message: string }
-            | { outcome: 'interrupted'; message: string } = {
+          let outcome: LingGoToolOutcome = {
             outcome: 'failed',
             message: '工具未执行',
           };
@@ -262,6 +260,9 @@ export async function runGuardedChatTurn<TExtras = Record<string, unknown>>(
               operationId,
               receiptId: outcome.outcome === 'succeeded' ? outcome.receiptId ?? null : null,
               summary: outcome.outcome === 'succeeded' ? outcome.summary : null,
+              uiSummary: outcome.uiSummary ?? null,
+              data: outcome.outcome === 'succeeded' ? outcome.data : undefined,
+              modelOutput: outcome.outcome === 'succeeded' ? outcome.modelOutput ?? null : null,
               errorMessage: outcome.outcome !== 'succeeded' ? outcome.message : null,
             };
           });

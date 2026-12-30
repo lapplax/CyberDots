@@ -1,3 +1,4 @@
+import { truncateToolOutputForModel } from '../../linggo-core/tool-output-budget';
 import type {
   LingGoExecutionMiddleware,
   LingGoToolMiddlewareContext,
@@ -5,6 +6,7 @@ import type {
 
 export interface ToolLoopbackMiddlewareOptions<TExtras = Record<string, unknown>> {
   includeCancel?: boolean;
+  maxOutputChars?: number;
   formatContent?: (mwCtx: LingGoToolMiddlewareContext<TExtras>) => string;
 }
 
@@ -22,12 +24,16 @@ function defaultFormatLoopbackContent<TExtras>(
     });
   }
   if (result.outcome === 'succeeded') {
+    if (typeof result.modelOutput === 'string' && result.modelOutput.length > 0) {
+      return result.modelOutput;
+    }
     return JSON.stringify({
       ok: true,
       toolName: mwCtx.toolName,
       operationId: result.operationId ?? mwCtx.pendingAction?.operationId ?? null,
       receiptId: result.receiptId ?? null,
-      summary: result.summary ?? '已确认执行成功',
+      summary: result.uiSummary ?? result.summary ?? '已确认执行成功',
+      ...(result.data !== undefined ? { data: result.data } : {}),
     });
   }
   return JSON.stringify({
@@ -53,10 +59,13 @@ export function createToolLoopbackMiddleware<TExtras = Record<string, unknown>>(
     if (mwCtx.result.outcome === 'cancelled' && !options?.includeCancel) return;
 
     const callId = mwCtx.pendingAction?.callId ?? null;
-    const content = options?.formatContent
+    const rawContent = options?.formatContent
       ? options.formatContent(mwCtx)
       : defaultFormatLoopbackContent(mwCtx);
-    if (!content) return;
+    if (!rawContent) return;
+    const content = truncateToolOutputForModel(rawContent, {
+      maxChars: options?.maxOutputChars,
+    }).text;
 
     await mwCtx.scoped.appendMessage({
       conversationId: mwCtx.conversationId,
