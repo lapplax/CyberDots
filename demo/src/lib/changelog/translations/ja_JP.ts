@@ -1,6 +1,33 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_JA_JP: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.0.0': {
+    summary: [
+      'CyberDots 2.0 へ刷新し、LingGo を内蔵 AI アシスタントスイートとして特化させ、二重互換の無停止移行に対応しました。',
+    ],
+    sections: [
+      {
+        bullets: [
+          {
+            lead: 'ブランド階層と Orbit C-Dot ロゴ',
+            text: 'Polar Blue アクセントの 7×7 Orbit C-Dot ロゴを持つ CyberDots 2.0 を導入し、AI スイートは LingGo を維持しました。',
+          },
+          {
+            lead: '中立サンプル資産とトークン統一',
+            text: '従来のサンプル資産を幾何学シールドへ刷新し、CSS 変数・保存キー・トランジションイベントを CyberDots に統一しました。',
+          },
+          {
+            lead: '演出分離とスタータープリセット',
+            text: '汎用フルスクリーンワイプを分離し、一括導入・軽量デザイン向けプリセットを追加しつつ個別選択も維持しました。',
+          },
+          {
+            lead: '二重 CLI と移行アシスタント',
+            text: 'CyberDots CLI / MCP を新設し、1.x 設定やロックファイルをそのまま更新しながら移行コマンドとガイドを提供します。',
+          },
+        ],
+      },
+    ],
+  },
   '1.8.0': {
     summary: [
       '汎用ホスト基盤の分離、3つの拡張ポイント、フルスタック性能改善、ゼロクローン遠隔配布に対応しました。',

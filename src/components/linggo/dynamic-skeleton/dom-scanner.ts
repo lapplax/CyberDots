@@ -2,7 +2,7 @@ export const DEFAULT_SURFACE_SELECTORS = [
   '.glass-card',
   '[data-slot="card"]',
   '.linggo-empty-slot',
-  '.bbg-tj-empty-slot',
+  '.cyberdots-tj-empty-slot',
   '.mantine-Card-root',
   '.mantine-Paper-root',
   '[data-skeleton="surface"]',
@@ -98,7 +98,7 @@ export function scanVisibleSkeletonNodes(
     }
 
     // 2. 刻度尺分割线
-    if (cls.includes('linggo-ruler') || cls.includes('bbg-tj-ruler')) {
+    if (cls.includes('linggo-ruler') || cls.includes('cyberdots-tj-ruler')) {
       if (isInViewport(rect)) {
         nodes.push({
           id: `r-${idx++}`,
@@ -114,7 +114,7 @@ export function scanVisibleSkeletonNodes(
     }
 
     // 3. 点状引导线
-    if (cls.includes('linggo-leader') || cls.includes('bbg-tj-leader')) {
+    if (cls.includes('linggo-leader') || cls.includes('cyberdots-tj-leader')) {
       if (isInViewport(rect)) {
         nodes.push({
           id: `ld-${idx++}`,
@@ -130,7 +130,7 @@ export function scanVisibleSkeletonNodes(
     }
 
     // 4. 状态 LED
-    if (cls.includes('linggo-led') || cls.includes('bbg-tj-led')) {
+    if (cls.includes('linggo-led') || cls.includes('cyberdots-tj-led')) {
       if (isInViewport(rect)) {
         nodes.push({
           id: `led-${idx++}`,

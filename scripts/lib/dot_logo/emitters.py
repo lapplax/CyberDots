@@ -72,14 +72,14 @@ import React from "react";
 
 /**
  * {n}×{n} 极简黑白点阵品牌标识组件（由 scripts/dot-logo-tool.py 生成）
- * - 对齐 LingGoMark 视觉语言：#141413 深炭底、#2e2e2b 描边、{lit_color} 亮白点、{unlit_color} 微暗底纹点
+ * - 对齐 CyberDotsMark / LingGoMark 视觉语言：#141413 深炭底、#2e2e2b 描边、{lit_color} 亮白点、{unlit_color} 微暗底纹点
  * - 零 Mantine 依赖，支持 framed / unframed 浅深自适应与 accent 切换
  */
-const B_MATRIX: readonly string[] = [
+const DOT_MATRIX: readonly string[] = [
 {matrix_lines}
 ];
 
-const N = B_MATRIX.length;
+const N = DOT_MATRIX.length;
 const INNER_PAD = {geom["pad"]};
 const GRID_STEP = (100 - INNER_PAD * 2) / (N - 1); // {geom["step"]:.5f}
 const R_LIT = {geom["r_lit"]}; // step * {geom["lit_ratio"]}
@@ -99,7 +99,7 @@ const UNLIT_DOTS: readonly DotCoord[] = [];
 
   for (let gy = 0; gy < N; gy += 1) {{
     const cy = Math.round((INNER_PAD + gy * GRID_STEP) * 100) / 100;
-    const row = B_MATRIX[gy];
+    const row = DOT_MATRIX[gy];
     for (let gx = 0; gx < row.length; gx += 1) {{
       const cx = Math.round((INNER_PAD + gx * GRID_STEP) * 100) / 100;
       if (row[gx] === "#") {{
@@ -128,11 +128,11 @@ export default function {name}({{
   label = "{label_escaped}",
 }}: {props_name}) {{
   const isGold = accent === "gold";
-  const litFill = isGold ? "{gold_color}" : "var(--bbg-text, #171716)";
+  const litFill = isGold ? "{gold_color}" : "var(--cyberdots-text, #171716)";
   const unlitFill =
-    isGold && framed ? "{unlit_color}" : "var(--bbg-border, #d4d4d1)";
-  const frameFill = isGold ? "#141413" : "var(--bbg-surface, #ffffff)";
-  const frameStroke = isGold ? "#2e2e2b" : "var(--bbg-border, #e5e5e2)";
+    isGold && framed ? "{unlit_color}" : "var(--cyberdots-border, #d4d4d1)";
+  const frameFill = isGold ? "#141413" : "var(--cyberdots-surface, #ffffff)";
+  const frameStroke = isGold ? "#2e2e2b" : "var(--cyberdots-border, #e5e5e2)";
 
   return (
     <svg

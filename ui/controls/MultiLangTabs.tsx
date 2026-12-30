@@ -68,7 +68,7 @@ export function MultiLangTabs({
             <Tabs.Tab key={lang.code} value={lang.code}>
               <span className="flex items-center gap-1.5 text-xs">
                 <span>{lang.label}</span>
-                {filled && <span className="h-1.5 w-1.5 rounded-full bg-[var(--bbg-mtai-filled-bg)]" />}
+                {filled && <span className="h-1.5 w-1.5 rounded-full bg-[var(--cyberdots-mtai-filled-bg)]" />}
               </span>
             </Tabs.Tab>
           );

@@ -2,7 +2,7 @@ import type { SiteLocale } from './linggo-i18n/locales';
 
 /**
  * 官网首页与站点描述文案的唯一维护点。
- * 次/大版本发版（如 1.8 → 1.9 或 2.0）时，须随功能变化审校本文件并同步更新 `reviewedForMinor`；
+ * 次/大版本发版（如 2.0 → 2.1 或 3.0）时，须随功能变化审校本文件并同步更新 `reviewedForMinor`；
  * `scripts/linggo.test.mjs` 会校验该字段与 `registry.json` 的 `major.minor` 一致。
  */
 export interface LandingPillar {
@@ -26,21 +26,21 @@ export interface LandingCopyEntry {
 }
 
 export const LANDING_COPY = {
-  reviewedForMinor: '1.8',
-  siteTitle: '灵构 LingGO · 全能力交互展厅',
+  reviewedForMinor: '2.0',
+  siteTitle: 'CyberDots · 赛博点阵设计与灵构 LingGo AI Agent 套件',
   siteDescription:
-    'LingGO 跨框架视觉规范、点阵动效、零 UI Agent 内核、多租户生产服务端与按需工具插件交互演示站',
+    'CyberDots 赛博点阵视觉体系、点阵动效、内置灵构（LingGo）零 UI Agent 内核、多租户生产服务端与整套 Preset 交互展厅',
   hero: {
-    eyebrowSuffix: '视觉、Agent 内核与服务端全解耦',
-    titleLines: ['维护一套底座，', '前端后端随你搭。'] as const,
+    eyebrowSuffix: '赛博点阵视觉 × 内置灵构（LingGo）Agent 套件',
+    titleLines: ['整套拿来即用，', '模块随心组合。'] as const,
     formatSubtitleLines(itemCount: number): readonly [string, string] {
       return [
-        `从点阵视觉体系到多租户 AI Agent 服务端，${itemCount} 个模块彼此解耦。`,
-        '无论是 Mantine、shadcn/ui 还是无头重宿主，都能通过源码分发直接复用。',
+        `以 CyberDots 赛博点阵设计系统为底座，内置灵构（LingGo）AI Agent 套件，共 ${itemCount} 个源码模块。`,
+        '既可通过 starter-full / starter-lite 一键落盘，也能在 Mantine、shadcn/ui 与无头重宿主间自由按需拼装。',
       ];
     },
     formatSubtitle(itemCount: number): string {
-      return `从点阵视觉体系到多租户 AI Agent 服务端，${itemCount} 个模块彼此解耦。无论是 Mantine、shadcn/ui 还是无头重宿主，都能通过源码分发直接复用。`;
+      return `以 CyberDots 赛博点阵设计系统为底座，内置灵构（LingGo）AI Agent 套件，共 ${itemCount} 个源码模块。既可通过 starter-full / starter-lite 一键落盘，也能在 Mantine、shadcn/ui 与无头重宿主间自由按需拼装。`;
     },
   },
   pillars: [
@@ -48,22 +48,22 @@ export const LANDING_COPY = {
       docId: 'tokens' as const,
       badge: '跨框架通用',
       badgeColor: 'teal' as const,
-      title: '视觉令牌与点阵动效',
-      desc: '独立维护一套 CSS 语义令牌、三套主题与点阵交互质感。shadcn/ui、Mantine 或纯 Tailwind 项目均可零改造接入。',
+      title: 'CyberDots 点阵视觉与动效',
+      desc: '统一维护 --cyberdots-* 语义令牌、三套主题、CyberDotsMark、DotWipeOverlay 与点阵按钮，shadcn/ui、Mantine 或 Tailwind 均可零改造接入。',
     },
     {
       docId: 'core' as const,
-      badge: '前后端解耦',
+      badge: '内置 LingGo',
       badgeColor: 'teal' as const,
-      title: '零 UI 内核与生产服务端',
-      desc: '拆分为纯运行时内核、多租户生产服务端（含 U1/U2/U3 扩展槽）、原版侧边抽屉与 11 个按需插件（含可插拔多语言），支持标准与无头重宿主。',
+      title: '灵构（LingGo）Agent 套件与服务端',
+      desc: '保留完整的 LingGo 纯运行时内核、多租户生产服务端、零 Mantine 侧边抽屉与 11 个工具插件，支持标准与无头重宿主。',
     },
     {
       docId: 'controls' as const,
       badge: 'Mantine 适配层',
       badgeColor: 'gray' as const,
-      title: '可选后台表单控件',
-      desc: '面向现有 Mantine 后台提供 6 个高频表单控件与主题覆写层；非 Mantine 项目用自身组件映射视觉令牌即可。',
+      title: '可选后台表单控件与整套 Preset',
+      desc: '提供 6 个高频 Mantine 表单控件与 starter-full / starter-lite 一键预设；非 Mantine 项目用自身组件映射视觉令牌即可。',
     },
   ],
 } as const;
@@ -71,154 +71,154 @@ export const LANDING_COPY = {
 export const LANDING_COPY_BY_LOCALE: Record<SiteLocale, LandingCopyEntry> = {
   zh_CN: LANDING_COPY,
   zh_HK: {
-    siteTitle: '靈構 LingGO · 全能力互動展廳',
+    siteTitle: 'CyberDots · 賽博點陣設計與靈構 LingGo AI Agent 套件',
     siteDescription:
-      'LingGO 跨框架視覺規範、點陣動效、零 UI Agent 核心、多租戶生產服務端與按需工具外掛互動示範站',
+      'CyberDots 賽博點陣視覺體系、點陣動效、內置靈構（LingGo）零 UI Agent 核心、多租戶生產服務端與整套 Preset 互動展廳',
     hero: {
-      eyebrowSuffix: '視覺、Agent 核心與服務端全解耦',
-      titleLines: ['維護一套底座，', '前端後端隨你搭。'],
+      eyebrowSuffix: '賽博點陣視覺 × 內置靈構（LingGo）Agent 套件',
+      titleLines: ['整套拿來即用，', '模組隨心組合。'],
       formatSubtitleLines: (itemCount) => [
-        `從點陣視覺體系到多租戶 AI Agent 服務端，${itemCount} 個模組彼此解耦。`,
-        '無論是 Mantine、shadcn/ui 還是無頭重宿主，都能透過源碼分發直接複用。',
+        `以 CyberDots 賽博點陣設計系統為底座，內置靈構（LingGo）AI Agent 套件，共 ${itemCount} 個源碼模組。`,
+        '既可透過 starter-full / starter-lite 一鍵落盤，也能在 Mantine、shadcn/ui 與無頭重宿主間自由按需拼裝。',
       ],
       formatSubtitle: (itemCount) =>
-        `從點陣視覺體系到多租戶 AI Agent 服務端，${itemCount} 個模組彼此解耦。無論是 Mantine、shadcn/ui 還是無頭重宿主，都能透過源碼分發直接複用。`,
+        `以 CyberDots 賽博點陣設計系統為底座，內置靈構（LingGo）AI Agent 套件，共 ${itemCount} 個源碼模組。既可透過 starter-full / starter-lite 一鍵落盤，也能在 Mantine、shadcn/ui 與無頭重宿主間自由按需拼裝。`,
     },
     pillars: [
       {
         docId: 'tokens',
         badge: '跨框架通用',
         badgeColor: 'teal',
-        title: '視覺令牌與點陣動效',
-        desc: '獨立維護一套 CSS 語義令牌、三套主題與點陣互動質感。shadcn/ui、Mantine 或純 Tailwind 專案皆可零改造接入。',
+        title: 'CyberDots 點陣視覺與動效',
+        desc: '統一維護 --cyberdots-* 語義令牌、三套主題、CyberDotsMark、DotWipeOverlay 與點陣按鈕，shadcn/ui、Mantine 或 Tailwind 皆可零改造接入。',
       },
       {
         docId: 'core',
-        badge: '前後端解耦',
+        badge: '內置 LingGo',
         badgeColor: 'teal',
-        title: '零 UI 核心與生產服務端',
-        desc: '拆分為純執行時核心、多租戶生產服務端（含 U1/U2/U3 擴充槽）、原版側邊抽屜與 11 個按需外掛（含可插拔多語系），支援標準與無頭重宿主。',
+        title: '靈構（LingGo）Agent 套件與服務端',
+        desc: '保留完整的 LingGo 純執行時核心、多租戶生產服務端、零 Mantine 側邊抽屜與 11 個工具外掛，支援標準與無頭重宿主。',
       },
       {
         docId: 'controls',
         badge: 'Mantine 適配層',
         badgeColor: 'gray',
-        title: '可選後台表單控制項',
-        desc: '面向現有 Mantine 後台提供 6 個高頻表單控制項與主題覆寫層；非 Mantine 專案用自身元件對應視覺令牌即可。',
+        title: '可選後台表單控制項與整套 Preset',
+        desc: '提供 6 個高頻 Mantine 表單控制項與 starter-full / starter-lite 一鍵預設；非 Mantine 專案用自身元件對應視覺令牌即可。',
       },
     ],
   },
   en_US: {
-    siteTitle: 'LingGO · Interactive Showcase',
+    siteTitle: 'CyberDots · Dot-Matrix UI System & Built-in LingGo Agent Kit',
     siteDescription:
-      'Framework-agnostic visual tokens, dot-matrix motion, zero-UI AI Agent core, multi-tenant production server, and pluggable addons.',
+      'CyberDots cyber dot-matrix design tokens, effects, built-in LingGo zero-UI AI Agent core, multi-tenant production server, and starter presets.',
     hero: {
-      eyebrowSuffix: 'Visuals, Agent Core & Server Decoupled',
-      titleLines: ['Maintain one foundation,', 'mix any frontend & backend.'],
+      eyebrowSuffix: 'CyberDots Design System × Built-in LingGo Agent Suite',
+      titleLines: ['Ready out of the box,', 'modular by choice.'],
       formatSubtitleLines: (itemCount) => [
-        `From dot-matrix visual systems to multi-tenant AI Agent servers, ${itemCount} decoupled modules.`,
-        'Drop-in source distribution for Mantine, shadcn/ui, and headless hosts alike.',
+        `Built on the CyberDots dot-matrix design system with the built-in LingGo AI Agent suite across ${itemCount} source-distributed modules.`,
+        'Install in one shot via starter-full / starter-lite presets, or compose freely for Mantine, shadcn/ui, and headless backends.',
       ],
       formatSubtitle: (itemCount) =>
-        `From dot-matrix visual systems to multi-tenant AI Agent servers, ${itemCount} decoupled modules. Drop-in source distribution for Mantine, shadcn/ui, and headless hosts alike.`,
+        `Built on the CyberDots dot-matrix design system with the built-in LingGo AI Agent suite across ${itemCount} source-distributed modules. Install in one shot via starter-full / starter-lite presets, or compose freely for Mantine, shadcn/ui, and headless backends.`,
     },
     pillars: [
       {
         docId: 'tokens',
         badge: 'Framework-agnostic',
         badgeColor: 'teal',
-        title: 'Visual Tokens & Dot Effects',
-        desc: 'One semantic CSS token set, 3 themes, and tactile dot-matrix interactions for shadcn/ui, Mantine, or plain Tailwind.',
+        title: 'CyberDots Tokens & Dot Effects',
+        desc: 'Unified --cyberdots-* semantic tokens, 3 themes, CyberDotsMark, DotWipeOverlay, and dot-matrix buttons for shadcn/ui, Mantine, or Tailwind.',
       },
       {
         docId: 'core',
-        badge: 'Decoupled Stack',
+        badge: 'Built-in LingGo',
         badgeColor: 'teal',
-        title: 'Zero-UI Core & Production Server',
+        title: 'LingGo Agent Core & Production Server',
         desc: 'Pure runtime core, multi-tenant server (U1/U2/U3 hooks), zero-Mantine drawer, and 11 optional addons including pluggable i18n.',
       },
       {
         docId: 'controls',
         badge: 'Mantine Layer',
         badgeColor: 'gray',
-        title: 'Optional Admin Controls',
-        desc: 'Six high-frequency admin form controls plus theme overrides for Mantine backends; other stacks simply bind tokens.',
+        title: 'Admin Controls & Full-Stack Presets',
+        desc: 'Six admin form controls plus starter-full / starter-lite presets for Mantine backends; other stacks simply bind tokens.',
       },
     ],
   },
   ja_JP: {
-    siteTitle: 'LingGO · インタラクティブ展示',
+    siteTitle: 'CyberDots · ドットマトリクスUI × 内蔵 LingGo Agent キット',
     siteDescription:
-      'フレームワーク非依存のビジュアルトークン、ドットマトリクス演出、ゼロUI Agent コア、マルチテナント本番サーバー＆拡張プラグイン。',
+      'CyberDots ビジュアルトークン、ドット演出、内蔵 LingGo ゼロUI Agent コア、マルチテナント本番サーバー＆統合プリセット。',
     hero: {
-      eyebrowSuffix: 'デザイン・Agent コア・サーバー完全分離',
-      titleLines: ['ひとつの基盤を保ち、', 'フロントもバックも自由に。'],
+      eyebrowSuffix: 'CyberDots デザイン体系 × 内蔵 LingGo Agent スイート',
+      titleLines: ['まるごと即戦力、', '必要な分だけ自由に。'],
       formatSubtitleLines: (itemCount) => [
-        `ドットマトリクス設計体系からマルチテナント AI Agent サーバーまで、${itemCount} 個のモジュールを分離。`,
-        'Mantine、shadcn/ui、ヘッドレスホストのいずれでもソース配布でそのまま再利用できます。',
+        `CyberDots ドットマトリクス設計体系を基盤に、LingGo AI Agent スイートを内蔵した ${itemCount} 個のソース配布モジュール。`,
+        'starter-full / starter-lite で一括導入でき、Mantine・shadcn/ui・ヘッドレス基盤に合わせて柔軟に組み合わせられます。',
       ],
       formatSubtitle: (itemCount) =>
-        `ドットマトリクス設計体系からマルチテナント AI Agent サーバーまで、${itemCount} 個のモジュールを分離。Mantine、shadcn/ui、ヘッドレスホストのいずれでもソース配布でそのまま再利用できます。`,
+        `CyberDots ドットマトリクス設計体系を基盤に、LingGo AI Agent スイートを内蔵した ${itemCount} 個のソース配布モジュール。starter-full / starter-lite で一括導入でき、Mantine・shadcn/ui・ヘッドレス基盤に合わせて柔軟に組み合わせられます。`,
     },
     pillars: [
       {
         docId: 'tokens',
         badge: 'フレームワーク非依存',
         badgeColor: 'teal',
-        title: 'トークンとドット演出',
-        desc: 'CSS セマンティックトークン・3 テーマ・ドットインタラクションを独立管理。shadcn/ui / Mantine / Tailwind にそのまま導入可能。',
+        title: 'CyberDots トークンとドット演出',
+        desc: '--cyberdots-* トークン・3 テーマ・CyberDotsMark・DotWipeOverlay を独立管理。shadcn/ui / Mantine / Tailwind にそのまま導入可能。',
       },
       {
         docId: 'core',
-        badge: '前後分離設計',
+        badge: '内蔵 LingGo',
         badgeColor: 'teal',
-        title: 'ゼロUI コア＆本番サーバー',
+        title: 'LingGo Agent コア＆本番サーバー',
         desc: '純粋ランタイムコア、マルチテナントサーバー、ドロワーUI、プラグ可能な多言語を含む 11 個のアドオンを同梱。',
       },
       {
         docId: 'controls',
         badge: 'Mantine 層',
         badgeColor: 'gray',
-        title: '管理画面向けフォーム部品',
-        desc: 'Mantine 管理画面向けに 6 種の高頻度コントロールと上書き層を提供。他フレームワークはトークン連携のみで利用できます。',
+        title: '管理フォーム部品＆統合プリセット',
+        desc: 'Mantine 向け 6 種のコントロールと starter-full / starter-lite プリセットを提供。他スタックはトークン連携のみで利用できます。',
       },
     ],
   },
   ko_KR: {
-    siteTitle: 'LingGO · 인터랙티브 쇼케이스',
+    siteTitle: 'CyberDots · 도트 매트릭스 UI & 내장 LingGo Agent 키트',
     siteDescription:
-      '프레임워크 비의존 비주얼 토큰, 도트 매트릭스 모션, 제로-UI Agent 코어, 멀티테넌트 프로덕션 서버 및 플러그인 애드온.',
+      'CyberDots 비주얼 토큰, 도트 모션, 내장 LingGo 제로-UI Agent 코어, 멀티테넌트 프로덕션 서버 및 통합 프리셋.',
     hero: {
-      eyebrowSuffix: '비주얼·Agent 코어·서버 완전 분리',
-      titleLines: ['하나의 기반만 유지하고,', '프론트와 백엔드는 자유롭게.'],
+      eyebrowSuffix: 'CyberDots 디자인 시스템 × 내장 LingGo Agent 스위트',
+      titleLines: ['통째로 바로 쓰고,', '필요한 모듈만 조합.'],
       formatSubtitleLines: (itemCount) => [
-        `도트 매트릭스 디자인 시스템부터 멀티테넌트 AI Agent 서버까지, ${itemCount}개 모듈을 분리했습니다.`,
-        'Mantine, shadcn/ui, 헤드리스 호스트 어디서나 소스 배포로 바로 재사용할 수 있습니다.',
+        `CyberDots 도트 매트릭스 디자인 시스템을 기반으로 LingGo AI Agent 스위트를 내장한 ${itemCount}개 소스 배포 모듈입니다.`,
+        'starter-full / starter-lite 프리셋으로 원클릭 설치하거나 Mantine·shadcn/ui·헤드리스 백엔드에 맞게 자유롭게 조합할 수 있습니다.',
       ],
       formatSubtitle: (itemCount) =>
-        `도트 매트릭스 디자인 시스템부터 멀티테넌트 AI Agent 서버까지, ${itemCount}개 모듈을 분리했습니다. Mantine, shadcn/ui, 헤드리스 호스트 어디서나 소스 배포로 바로 재사용할 수 있습니다.`,
+        `CyberDots 도트 매트릭스 디자인 시스템을 기반으로 LingGo AI Agent 스위트를 내장한 ${itemCount}개 소스 배포 모듈입니다. starter-full / starter-lite 프리셋으로 원클릭 설치하거나 Mantine·shadcn/ui·헤드리스 백엔드에 맞게 자유롭게 조합할 수 있습니다.`,
     },
     pillars: [
       {
         docId: 'tokens',
         badge: '프레임워크 공통',
         badgeColor: 'teal',
-        title: '비주얼 토큰 & 도트 모션',
-        desc: 'CSS 시맨틱 토큰, 3가지 테마, 도트 인터랙션을 독립 관리하여 shadcn/ui·Mantine·Tailwind에 바로 적용합니다.',
+        title: 'CyberDots 토큰 & 도트 모션',
+        desc: '--cyberdots-* 시맨틱 토큰, 3가지 테마, CyberDotsMark, DotWipeOverlay를 독립 관리해 shadcn/ui·Mantine·Tailwind에 바로 적용합니다.',
       },
       {
         docId: 'core',
-        badge: '프론트·백엔드 분리',
+        badge: '내장 LingGo',
         badgeColor: 'teal',
-        title: '제로-UI 코어 & 프로덕션 서버',
+        title: 'LingGo Agent 코어 & 프로덕션 서버',
         desc: '순수 런타임 코어, 멀티테넌트 서버, 제로-Mantine 드로어, 플러그형 다국어를 포함한 11개 애드온을 제공합니다.',
       },
       {
         docId: 'controls',
         badge: 'Mantine 어댑터',
         badgeColor: 'gray',
-        title: '선택형 관리자 폼 컨트롤',
-        desc: 'Mantine 백오피스용 6개 핵심 폼 컨트롤과 테마 오버라이드를 제공하며, 타 스택은 토큰만 연결하면 됩니다.',
+        title: '관리자 폼 컨트롤 & 통합 프리셋',
+        desc: 'Mantine 백오피스용 6개 폼 컨트롤과 starter-full / starter-lite 프리셋을 제공하며, 타 스택은 토큰만 연결하면 됩니다.',
       },
     ],
   },

@@ -216,7 +216,7 @@ export default function LiveViewportCard({
 
   return (
     <>
-      <div className="rounded-lg border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-elevated,#ffffff)] p-4 text-[var(--bbg-text,#171716)]">
+      <div className="rounded-lg border border-[var(--cyberdots-border,#e5e5e2)] bg-[var(--cyberdots-surface-elevated,#ffffff)] p-4 text-[var(--cyberdots-text,#171716)]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-nowrap items-center gap-2">
             <Smartphone className="h-4 w-4 text-neutral-500" />
@@ -228,7 +228,7 @@ export default function LiveViewportCard({
             <div
               role="radiogroup"
               aria-label={t("mode.ariaLabel", "画面模式")}
-              className="inline-flex items-center rounded-lg border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-subtle,#f6f6f4)] p-0.5"
+              className="inline-flex items-center rounded-lg border border-[var(--cyberdots-border,#e5e5e2)] bg-[var(--cyberdots-surface-subtle,#f6f6f4)] p-0.5"
             >
               {(
                 [
@@ -246,8 +246,8 @@ export default function LiveViewportCard({
                     onClick={() => handleModeChange(opt.value)}
                     className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium transition-all ${
                       active
-                        ? "bg-[var(--bbg-surface,#ffffff)] text-[var(--bbg-text,#171716)] shadow-xs"
-                        : "text-[var(--bbg-text-muted,#73736e)] hover:text-[var(--bbg-text,#171716)]"
+                        ? "bg-[var(--cyberdots-surface,#ffffff)] text-[var(--cyberdots-text,#171716)] shadow-xs"
+                        : "text-[var(--cyberdots-text-muted,#73736e)] hover:text-[var(--cyberdots-text,#171716)]"
                     }`}
                   >
                     {opt.label}
@@ -261,7 +261,7 @@ export default function LiveViewportCard({
               title={t("zoom.title", "放大预览画面")}
               aria-label={t("zoom.title", "放大预览画面")}
               onClick={() => setLightboxOpen(true)}
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-[var(--bbg-border-strong,#d4d4d1)] bg-[var(--bbg-surface,#ffffff)] text-[var(--bbg-text,#171716)] transition-colors hover:bg-[var(--bbg-surface-subtle,#f6f6f4)]"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-[var(--cyberdots-border-strong,#d4d4d1)] bg-[var(--cyberdots-surface,#ffffff)] text-[var(--cyberdots-text,#171716)] transition-colors hover:bg-[var(--cyberdots-surface-subtle,#f6f6f4)]"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -270,7 +270,7 @@ export default function LiveViewportCard({
 
         {/* 16:9 固定比例自适应主题底色视口 + 静态底图防闪烁 */}
         <div
-          className="relative aspect-video w-full overflow-hidden rounded-lg border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-subtle,#f6f6f4)]"
+          className="relative aspect-video w-full overflow-hidden rounded-lg border border-[var(--cyberdots-border,#e5e5e2)] bg-[var(--cyberdots-surface-subtle,#f6f6f4)]"
           style={{
             backgroundImage: `url("${snapshotUrl}")`,
             backgroundSize: "cover",
@@ -310,7 +310,7 @@ export default function LiveViewportCard({
 
         {/* 对齐 game-test shot-caption 的底部信息与控制栏 */}
         {(captionLeft || captionRight) && (
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-subtle,#f6f6f4)] px-3 py-2 text-xs text-[var(--bbg-text-muted,#73736e)]">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--cyberdots-border,#e5e5e2)] bg-[var(--cyberdots-surface-subtle,#f6f6f4)] px-3 py-2 text-xs text-[var(--cyberdots-text-muted,#73736e)]">
             <div className="min-w-0 flex-1">
               {phase === "fallback" ? (
                 <span>
@@ -339,10 +339,10 @@ export default function LiveViewportCard({
           >
             <div
               onClick={() => setLightboxOpen(false)}
-              className="fixed inset-0 bg-[var(--bbg-overlay,rgba(0,0,0,0.55))] backdrop-blur-[3px]"
+              className="fixed inset-0 bg-[var(--cyberdots-overlay,rgba(0,0,0,0.55))] backdrop-blur-[3px]"
             />
-            <div className="relative z-10 w-full max-w-5xl overflow-hidden rounded-xl border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-elevated,#ffffff)] text-[var(--bbg-text,#171716)] shadow-[var(--bbg-shadow-lg)]">
-              <div className="flex items-center justify-between gap-2 border-b border-[var(--bbg-border,#e5e5e2)] px-4 py-3">
+            <div className="relative z-10 w-full max-w-5xl overflow-hidden rounded-xl border border-[var(--cyberdots-border,#e5e5e2)] bg-[var(--cyberdots-surface-elevated,#ffffff)] text-[var(--cyberdots-text,#171716)] shadow-[var(--cyberdots-shadow-lg)]">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--cyberdots-border,#e5e5e2)] px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold">{resolvedTitle}</span>
                   {badgeEl}
@@ -351,13 +351,13 @@ export default function LiveViewportCard({
                   type="button"
                   onClick={() => setLightboxOpen(false)}
                   aria-label={t("lightbox.close", "关闭大图预览")}
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--bbg-text-muted,#73736e)] transition-colors hover:bg-[var(--bbg-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--bbg-text,#171716)]"
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--cyberdots-text-muted,#73736e)] transition-colors hover:bg-[var(--cyberdots-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--cyberdots-text,#171716)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="p-4">
-                <div className="overflow-hidden rounded-lg border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-subtle,#f6f6f4)]">
+                <div className="overflow-hidden rounded-lg border border-[var(--cyberdots-border,#e5e5e2)] bg-[var(--cyberdots-surface-subtle,#f6f6f4)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     key={showStream ? `lb-stream-${streamUrl}` : `lb-snap-${snapshotUrl}`}

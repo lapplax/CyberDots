@@ -1,30 +1,36 @@
-# LingGo 宿主接入与扩展指南（v1.8）
+# CyberDots（含灵构 LingGo 套件）宿主接入与扩展指南（v2.0）
 
-本手册面向**把 LingGo 接到业务项目（宿主）里的开发者**，按「选型 → 最短跑通路径 → 3 条扩展槽最小示例 → 升级与排障」组织，不讲多余原理，照着抄就能跑通。
+本手册面向**把 CyberDots 设计系统与灵构（LingGo）AI Agent 套件接到业务项目（宿主）里的开发者**，按「选型 → 最短跑通路径 → 3 条扩展槽最小示例 → 升级与排障」组织，不讲多余原理，照着抄就能跑通。
+
+> 仓库已升级至 **CyberDots v2.0.0**（`https://github.com/lapplax/CyberDots`），原有 **灵构（LingGo）** 所有 Agent 目录（`src/lib/linggo-core/`、`src/lib/linggo-server/`、`src/lib/linggo-adapter/`、`src/components/linggo/`、`src/app/api/linggo/`）与符号全部保留不变。1.x 存量宿主迁移见 **[v2.0 平滑迁移指南](./migration-to-cyberdots.zh.md)**，UI 规范见 **[`skills/cyberdots-ui/SKILL.md`](../skills/cyberdots-ui/SKILL.md)**。
 
 ---
 
 ## 一、30 秒选型决策表
 
-先根据项目阶段选一条起点（**两条生产路径的 `U1 / U2 / U3` 扩展槽均为按需选配，不强制装全**）：
+先根据项目阶段与技术栈选一条起点（**整套使用或按需自由选配均可；`U1 / U2 / U3` 扩展槽均为按需选配，不强制装全**）：
 
 | 场景 | 安装命令 | 落盘范围 | 适用对象 |
 | :--- | :--- | :--- | :--- |
+| **整套生产开箱即用** | `add starter-full` | `ui-base` + `ui-controls` + `production-starter` | 全套采用 CyberDots 设计系统、表单控件与 LingGo AI 助手的 Next.js 项目 |
+| **轻量设计系统（零 Mantine）** | `add starter-lite` | `ui-tokens` + `dot-wipe` | Tailwind / shadcn 或非 Mantine 项目，仅使用点阵令牌、`CyberDotsMark` 与扫屏动效 |
 | **本地原型 / 演示** | `add core-starter` | `core` + 抽屉 UI + 内存模板路由 | 本地快速验证工具对话（无数据库、无生产鉴权） |
-| **标准生产宿主（开箱即用）** | `add production-starter` | `core-runtime` + `server` + 抽屉 UI + 9 组生产 API + Prisma SQL | 新建或常规 Next.js 后台，直接使用官方抽屉与设置弹窗 |
+| **标准 Agent 生产宿主** | `add production-starter` | `core-runtime` + `server` + 抽屉 UI + 9 组生产 API + Prisma SQL | 新建或常规 Next.js 后台，直接使用官方抽屉与设置弹窗 |
 | **重宿主（纯无头自定义）** | `add server` | 仅 `core-runtime` + `server`（零 UI 绑定） | 已有自有 UI、多步工作流状态机或自定义 API 路由的复杂项目 |
 
-> 唯一区别只在「要不要官方抽屉 UI 与 9 个默认路由」；底层鉴权隔离、并发抢占锁、防重确认、崩溃恢复与 3 条扩展槽在两侧完全一致。
+> 两条 Agent 生产路径的区别只在「要不要官方抽屉 UI 与 9 个默认路由」；底层鉴权隔离、并发抢占锁、防重确认、崩溃恢复与 3 条扩展槽在两侧完全一致。
 
 ---
 
-## 二、两条生产接入最短路径
+## 二、生产接入最短路径
 
-### 路径 A：标准生产宿主（推荐起步）
+### 路径 A：整套生产 / 标准 Agent 宿主（推荐起步）
 
 ```bash
-# 1. 一键落盘生产模板、服务端骨架、抽屉 UI 与 MySQL 迁移脚本
-node <LINGGO_REPO>/scripts/linggo.mjs add production-starter --target <宿主目录>
+# 1. 一键落盘全套设计系统、服务端骨架、抽屉 UI 与 MySQL 迁移脚本
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs add starter-full --target <宿主目录>
+# 若无需 ui-base / ui-controls，仅安装 Agent 生产模板：
+# node <CYBERDOTS_REPO>/scripts/cyberdots.mjs add production-starter --target <宿主目录>
 
 # 2. 按需补齐 npm 依赖（CLI 会自动提示缺失项）
 npm install @earendil-works/pi-agent-core @earendil-works/pi-ai lucide-react sharp zod
@@ -35,23 +41,31 @@ npm install @earendil-works/pi-agent-core @earendil-works/pi-ai lucide-react sha
 2. 将 `prisma/linggo-production.mysql.prisma` 合并进宿主 `prisma/schema.prisma` 并执行 `prisma/migrations/` 下的 SQL，使用数据库 `LingGoProductionStore` 实现。
 3. 运行上线校验：
    ```bash
-   node <LINGGO_REPO>/scripts/linggo.mjs verify --target <宿主目录> --profile production
+   node <CYBERDOTS_REPO>/scripts/cyberdots.mjs verify --target <宿主目录> --profile production
    ```
 
-### 路径 B：重宿主（纯无头 `server`，自有 UI 与自定义路由）
+### 路径 B：轻量设计系统（零 Mantine）
+
+```bash
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs add starter-lite --target <宿主目录>
+```
+
+安装后在 `src/app/globals.css` 引入 `./tokens.css`，即可使用 `--cyberdots-*` CSS 变量、`<CyberDotsMark />`、`<DotMatrixLoading />` 与 `<DotWipeOverlay />`（事件 `cyberdots:dot-wipe`）。
+
+### 路径 C：重宿主（纯无头 `server`，自有 UI 与自定义路由）
 
 ```bash
 # 1. 只装零 UI 绑定的服务端与运行时底座（不落盘抽屉组件）
-node <LINGGO_REPO>/scripts/linggo.mjs add server --target <宿主目录>
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs add server --target <宿主目录>
 
-# 2. （可选）如果路由/适配器/迁移目录不在默认路径，自动探测生成 linggo.config.json
-node <LINGGO_REPO>/scripts/linggo.mjs init --target <宿主目录> --profile headless
+# 2. （可选）如果路由/适配器/迁移目录不在默认路径，自动探测生成 cyberdots.config.json（兼容 linggo.config.json）
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs init --target <宿主目录> --profile headless
 ```
 
 接下来在你自己的路由入口中按需调用 `createChatHandler` / `createConfirmHandler`（或 `guards.ts` 中的原子原语），最后同样运行：
 
 ```bash
-node <LINGGO_REPO>/scripts/linggo.mjs verify --target <宿主目录> --profile production
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs verify --target <宿主目录> --profile production
 ```
 
 ---
@@ -133,8 +147,8 @@ export const confirmHandler = createConfirmHandler<MyHostExtras>({
 
 ```bash
 # 按需安装一个或两个，不装也不影响 server 编译
-node <LINGGO_REPO>/scripts/linggo.mjs add addon-tool-loopback --target <宿主目录>
-node <LINGGO_REPO>/scripts/linggo.mjs add addon-pi-runner --target <宿主目录>
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs add addon-tool-loopback --target <宿主目录>
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs add addon-pi-runner --target <宿主目录>
 ```
 
 1. **`addon-tool-loopback`**：高危确认执行完后自动以 `role: "tool"` 写回会话，让下一轮对话模型知道执行结果：
@@ -167,19 +181,19 @@ node <LINGGO_REPO>/scripts/linggo.mjs add addon-pi-runner --target <宿主目录
 
 ```bash
 # 只读查看受控文件相对上游的差异
-node <LINGGO_REPO>/scripts/linggo.mjs diff --target <宿主目录>
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs diff --target <宿主目录>
 
-# 常规全量同步受控文件（若改过 UI/受控文件默认退出码 2 拦停）
-node <LINGGO_REPO>/scripts/linggo.mjs sync --target <宿主目录>
+# 常规全量同步受控文件（自动识别 cyberdots.lock.json 或 1.x linggo.lock.json / linggo-ui.lock.json）
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs sync --target <宿主目录>
 
 # 重宿主或自定义 UI 的标准宿主：只同步服务端与纯运行时，完全跳过前端抽屉 UI
-node <LINGGO_REPO>/scripts/linggo.mjs sync --target <宿主目录> --items server
+node <CYBERDOTS_REPO>/scripts/cyberdots.mjs sync --target <宿主目录> --items server
 ```
 
-### 2. 从 v1.7 4 张表升级到 v1.8 6 张表（MySQL）
+### 2. 从 v1.7 4 张表升级到 v1.8+ 6 张表（MySQL）
 
 - 若旧项目只有 4 张表，先执行 `templates/prisma/upgrades/v17_4_to_6_tables_mysql.sql` 补齐 `LingGoRun` 与 `LingGoToolExecution`；
-- 再按你的 Prisma `relationMode` 二选一应用 v1.8 增量脚本（补充 `thinking`、`metaJson` 与 `LingGoRun` 标量统计索引）：
+- 再按你的 Prisma `relationMode` 二选一应用增量脚本（补充 `thinking`、`metaJson` 与 `LingGoRun` 标量统计索引）：
   - Prisma 模式（`relationMode = "prisma"`）：`templates/prisma/migrations/20261224000000_linggo_v18_mysql_prisma_mode/migration.sql`
   - 原生外键模式：`templates/prisma/migrations/20261224000000_linggo_v18_mysql_fk/migration.sql`
 
@@ -194,14 +208,14 @@ node <LINGGO_REPO>/scripts/linggo.mjs sync --target <宿主目录> --items serve
 
 ## 五、无本地 Clone：静态托管与 `--registry` 远程拉取
 
-如果宿主机器没有拉取 `linggo` Git 仓库，可以把 LingGo 构建成纯静态 JSON 目录（无需后端服务），托管在公司内网静态站、OSS/S3、CDN 或 GitHub Pages 上，通过 CLI 或 MCP 直接远程安装与升级。
+如果宿主机器没有拉取 `CyberDots` Git 仓库，可以把 CyberDots 构建成纯静态 JSON 目录（无需后端服务），托管在内网静态站、OSS/S3、CDN 或 GitHub Pages 上，通过 CLI 或 MCP 直接远程安装与升级。
 
-### 1. 发布静态 Registry（在 LingGo 仓库执行）
+### 1. 发布静态 Registry（在 CyberDots 仓库执行）
 
 ```bash
 node scripts/build-registry-dist.mjs --out dist/registry
 # 或通过统一 CLI：
-node scripts/linggo.mjs build-registry --out dist/registry --base-url https://registry.example.com/linggo
+node scripts/cyberdots.mjs build-registry --out dist/registry --base-url https://registry.example.com/cyberdots
 ```
 
 产物包含 `index.json`、`registry.json`、`llms.txt` 与逐模块 `items/<id>.json`（文本按 UTF-8、图片按 Base64 打包，并附带每个文件的 `sha256`）。将 `dist/registry/` 目录整体部署到任意静态 Web 服务即可。
@@ -210,33 +224,34 @@ node scripts/linggo.mjs build-registry --out dist/registry --base-url https://re
 
 ```bash
 # 1) 初始化宿主配置并记住远程源（之后 add / sync / diff / verify 可省略 --registry）
-node linggo.mjs init --target <宿主目录> --registry https://registry.example.com/linggo
+node cyberdots.mjs init --target <宿主目录> --registry https://registry.example.com/cyberdots
 
 # 2) 拉取并安装模块（会逐文件校验 SHA-256）
-node linggo.mjs add production-starter --target <宿主目录>
+node cyberdots.mjs add starter-full --target <宿主目录>
 # 纯无头重宿主：
-node linggo.mjs init --target <宿主目录> --profile headless --registry https://registry.example.com/linggo
-node linggo.mjs add server --target <宿主目录>
+node cyberdots.mjs init --target <宿主目录> --profile headless --registry https://registry.example.com/cyberdots
+node cyberdots.mjs add server --target <宿主目录>
 ```
 
 - 若静态源需要私有鉴权（如内网 Nginx / OSS Bearer 校验），在宿主终端设置环境变量：
   ```bash
-  export LINGGO_REGISTRY_TOKEN=your-bearer-token
+  export CYBERDOTS_REGISTRY_TOKEN=your-bearer-token
+  # 亦兼容 LINGGO_REGISTRY_TOKEN
   ```
-- **注意**：`push-back` 需要把改动回写到上游仓库，因此只能在拥有本地 LingGo Git 仓库的环境下运行，不支持远程 `--registry` URL。
+- **注意**：`push-back` 需要把改动回写到上游仓库，因此只能在拥有本地 `CyberDots` Git 仓库的环境下运行，不支持远程 `--registry` URL。
 
 ### 3. MCP 远程模式
 
-只需要在客户端配置中为 `linggo-mcp.mjs` 传入 `--registry` 或设置 `LINGGO_REGISTRY`（私有源加配 `LINGGO_REGISTRY_TOKEN`），AI 助手即可在无本地 `linggo` 源码的宿主工程中直接调用 `linggo_list_items` / `linggo_get_item` / `linggo_add_items` / `linggo_sync`：
+只需要在客户端配置中为 `cyberdots-mcp.mjs`（1.x 兼容 `linggo-mcp.mjs`）传入 `--registry` 或设置 `CYBERDOTS_REGISTRY`（私有源加配 `CYBERDOTS_REGISTRY_TOKEN`），AI 助手即可在无本地 `CyberDots` 源码的宿主工程中直接调用 `linggo_list_items` / `linggo_get_item` / `linggo_add_items` / `linggo_sync`：
 
 ```json
 {
   "mcpServers": {
-    "linggo": {
+    "cyberdots": {
       "command": "node",
-      "args": ["/path/to/linggo-mcp.mjs", "--registry", "https://registry.example.com/linggo"],
+      "args": ["/path/to/cyberdots-mcp.mjs", "--registry", "https://registry.example.com/cyberdots"],
       "env": {
-        "LINGGO_REGISTRY_TOKEN": "your-bearer-token"
+        "CYBERDOTS_REGISTRY_TOKEN": "your-bearer-token"
       }
     }
   }

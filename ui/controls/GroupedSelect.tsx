@@ -133,7 +133,7 @@ export function GroupedSelect(props: GroupedSelectProps) {
 
   return (
     <div className="flex flex-col gap-1" style={{ width: w }}>
-      {label && <span className="text-[13px] font-medium text-[var(--bbg-text-primary)]">{label}</span>}
+      {label && <span className="text-[13px] font-medium text-[var(--cyberdots-text-primary)]">{label}</span>}
       <Popover
         opened={opened}
         onChange={setOpened}
@@ -154,11 +154,11 @@ export function GroupedSelect(props: GroupedSelectProps) {
             onKeyDown={(e) => {
               if (!disabled && (e.key === 'Enter' || e.key === ' ')) setOpened((o) => !o);
             }}
-            className={`flex ${heightClass} min-w-[140px] cursor-pointer items-center justify-between gap-2 rounded-md border border-[var(--bbg-border)] bg-[var(--bbg-surface)] px-2.5 text-sm bbg-press hover:border-[var(--bbg-hover-border)] ${selectedValues.length > 0 ? 'bbg-trigger-flash' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+            className={`flex ${heightClass} min-w-[140px] cursor-pointer items-center justify-between gap-2 rounded-md border border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface)] px-2.5 text-sm cyberdots-press hover:border-[var(--cyberdots-hover-border)] ${selectedValues.length > 0 ? 'cyberdots-trigger-flash' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
           >
             <div className="flex min-w-0 items-center gap-1.5">
               {icon}
-              <span className={`truncate text-xs ${selectedValues.length > 0 ? 'text-[var(--bbg-text-primary)]' : 'text-[var(--bbg-text-muted)]'}`}>
+              <span className={`truncate text-xs ${selectedValues.length > 0 ? 'text-[var(--cyberdots-text-primary)]' : 'text-[var(--cyberdots-text-muted)]'}`}>
                 {displayLabel}
               </span>
             </div>
@@ -177,14 +177,14 @@ export function GroupedSelect(props: GroupedSelectProps) {
                   <X size={13} />
                 </ActionIcon>
               )}
-              <ChevronDown size={14} className="text-[var(--bbg-text-muted)]" />
+              <ChevronDown size={14} className="text-[var(--cyberdots-text-muted)]" />
             </div>
           </div>
         </Popover.Target>
         <Popover.Dropdown
           p="sm"
           style={{ width: 'min(580px, calc(100vw - 24px))', maxWidth: 'calc(100vw - 24px)', overflow: 'hidden' }}
-          className="border-[var(--bbg-border)] bg-[var(--bbg-surface)]"
+          className="border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface)]"
         >
           <div className="flex min-w-0 flex-col gap-2.5">
             <div className="flex min-w-0 items-center gap-2">
@@ -223,7 +223,7 @@ export function GroupedSelect(props: GroupedSelectProps) {
                         <span className="flex items-center gap-1.5 text-xs">
                           <span>{tab.name}</span>
                           {count > 0 && (
-                            <Badge key={count} size="xs" variant="filled" className="bbg-badge-pop">
+                            <Badge key={count} size="xs" variant="filled" className="cyberdots-badge-pop">
                               {count}
                             </Badge>
                           )}
@@ -243,7 +243,7 @@ export function GroupedSelect(props: GroupedSelectProps) {
                   return (
                     <Tabs.Panel key={tab.code} value={tab.code} pt="xs">
                       {tabOpts.length === 0 ? (
-                        <div className="py-6 text-center text-xs text-[var(--bbg-text-muted)]">{emptyText}</div>
+                        <div className="py-6 text-center text-xs text-[var(--cyberdots-text-muted)]">{emptyText}</div>
                       ) : (
                         <div className="grid max-h-[260px] grid-cols-2 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-3">
                           {props.multiple && (
@@ -257,9 +257,9 @@ export function GroupedSelect(props: GroupedSelectProps) {
                                     : Array.from(new Set([...selectedValues, ...ids])),
                                 );
                               }}
-                              className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium bbg-press ${allSelected ? 'bbg-select-pop border-[var(--bbg-mtai-filled-bg)] bg-[var(--bbg-mtai-filled-bg)] text-[var(--bbg-mtai-filled-fg)] hover:bg-[var(--bbg-mtai-filled-hover)]' : 'border-[var(--bbg-border)] bg-[var(--bbg-surface-subtle)] text-[var(--bbg-text-primary)] hover:bg-[var(--bbg-hover-surface)] hover:border-[var(--bbg-hover-border)]'}`}
+                              className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium cyberdots-press ${allSelected ? 'cyberdots-select-pop border-[var(--cyberdots-mtai-filled-bg)] bg-[var(--cyberdots-mtai-filled-bg)] text-[var(--cyberdots-mtai-filled-fg)] hover:bg-[var(--cyberdots-mtai-filled-hover)]' : 'border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface-subtle)] text-[var(--cyberdots-text-primary)] hover:bg-[var(--cyberdots-hover-surface)] hover:border-[var(--cyberdots-hover-border)]'}`}
                             >
-                              {allSelected && <Check size={12} className="bbg-check-pop" />}
+                              {allSelected && <Check size={12} className="cyberdots-check-pop" />}
                               <span>{selectAllLabel}</span>
                             </button>
                           )}
@@ -270,10 +270,10 @@ export function GroupedSelect(props: GroupedSelectProps) {
                                 key={opt.value}
                                 type="button"
                                 onClick={() => toggleOption(opt.value)}
-                                className={`flex cursor-pointer items-center gap-1.5 truncate rounded-md border px-2.5 py-1.5 text-left text-xs bbg-press ${active ? 'bbg-select-pop border-[var(--bbg-mtai-filled-bg)] bg-[var(--bbg-mtai-filled-bg)] text-[var(--bbg-mtai-filled-fg)] font-semibold hover:bg-[var(--bbg-mtai-filled-hover)]' : 'border-[var(--bbg-border)] bg-[var(--bbg-surface-subtle)] text-[var(--bbg-text-primary)] hover:bg-[var(--bbg-hover-surface)] hover:border-[var(--bbg-hover-border)]'}`}
+                                className={`flex cursor-pointer items-center gap-1.5 truncate rounded-md border px-2.5 py-1.5 text-left text-xs cyberdots-press ${active ? 'cyberdots-select-pop border-[var(--cyberdots-mtai-filled-bg)] bg-[var(--cyberdots-mtai-filled-bg)] text-[var(--cyberdots-mtai-filled-fg)] font-semibold hover:bg-[var(--cyberdots-mtai-filled-hover)]' : 'border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface-subtle)] text-[var(--cyberdots-text-primary)] hover:bg-[var(--cyberdots-hover-surface)] hover:border-[var(--cyberdots-hover-border)]'}`}
                                 title={opt.label}
                               >
-                                {active && <Check size={12} className="shrink-0 bbg-check-pop" />}
+                                {active && <Check size={12} className="shrink-0 cyberdots-check-pop" />}
                                 <span className="truncate">{opt.label}</span>
                               </button>
                             );
@@ -285,7 +285,7 @@ export function GroupedSelect(props: GroupedSelectProps) {
                 })}
               </Tabs>
             ) : (
-              <div className="rounded-md border border-dashed border-[var(--bbg-border)] px-3 py-4 text-center text-xs text-[var(--bbg-text-muted)]">
+              <div className="rounded-md border border-dashed border-[var(--cyberdots-border)] px-3 py-4 text-center text-xs text-[var(--cyberdots-text-muted)]">
                 {noDataText}
               </div>
             )}

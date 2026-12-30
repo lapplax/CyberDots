@@ -5,13 +5,14 @@ export type { LingGoSettingsModalProps } from './LingGoSettingsModal';
 export { default as LingGoMark } from './LingGoMark';
 export { default as LingGoDotPerimeterOverlay } from './LingGoDotPerimeterOverlay';
 export {
-  default as LingGoDotWipeOverlay,
-  DotWipeOverlay,
+  default as DotWipeOverlay,
+  LingGoDotWipeOverlay,
   DOT_WIPE_EVENT,
   DOT_TRANSITION_MS,
   triggerDotWipe,
+  type DotWipeOverlayProps,
   type LingGoDotWipeOverlayProps,
-} from './LingGoDotWipeOverlay';
+} from '../common/DotWipeOverlay';
 export {
   default as LingGoDotTransitionShell,
   LingGoDynamicSkeletonOverlay,

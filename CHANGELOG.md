@@ -1,4 +1,19 @@
-# LingGo Kit 变更记录
+# CyberDots 变更记录
+
+## 2.0.0 · 2026-12-30
+
+全仓升级为 **CyberDots v2.0.0**（`https://github.com/lapplax/CyberDots`），**灵构（LingGo）**正式收口为内置 AI Agent 套件专有名称；对 1.x 存量宿主提供双轨零中断兼容与迁移工具。
+
+- **品牌分层与主标志升级**：
+  - 顶层设计系统与组件套件更名为 **CyberDots**，新增 7×7 点阵 Orbit C-Dot 主标志 `CyberDotsMark`（默认极简蓝 `#2563eb` 核心圆点高亮，支持 `blue` / `mono` / `cyan` 三种点缀模式）；
+  - 保留 `LingGoMark`、`LingGoDrawer` 与 `src/lib/linggo-*` / `src/components/linggo/` / `src/app/api/linggo/` 全部路径与符号作为内置 Agent 套件专属身份；重写 `BrandDotLogo` / `ui/assets/logo-mark.png` 示例资产为中性窄竖槽点阵盾牌，全仓彻底清除遗留公司前缀并迁移至 `--cyberdots-*`、`.cyberdots-admin-body`、`data-cyberdots-theme`、`cyberdots_admin_theme_v1` 与 `cyberdots:dot-wipe`。
+- **动效解耦与组合预设（26 个可分发模块）**：
+  - 全屏六边形扫光转场正式收口为 `DotWipeOverlay.tsx`（`src/components/common/DotWipeOverlay.tsx`），`LingGoDotWipeOverlay.tsx` 降为薄相对路径桥接文件以保障 1.x 宿主平滑升级；
+  - `registry.json` 新增整套预设 `starter-full` 与轻量设计预设 `starter-lite`，保留全部细粒度单模块按需选取能力。
+- **双轨 CLI / MCP 兼容与 2.0 迁移助手**：
+  - 新增主入口 `scripts/cyberdots.mjs` 与 `scripts/cyberdots-mcp.mjs`，原有 `scripts/linggo.mjs` / `scripts/linggo-mcp.mjs` 保留为薄桥接入口；
+  - 配置与锁文件支持双轨解析与原位更新（`cyberdots.config.json` / `cyberdots.lock.json` 优先，兼容 `linggo.config.json` / `linggo.lock.json` / `linggo-ui.lock.json`，远程环境变量支持 `CYBERDOTS_REGISTRY*` 并回退 `LINGGO_REGISTRY*`）；新增 `migrate-v2` 命令（支持 `--legacy-prefix <prefix>`）与 [2.0 迁移指南](docs/migration-to-cyberdots.zh.md)。
+- **展厅与全仓文档同步**：`demo/` 升级为 CyberDots v2.0 展厅与新版图标，`README.md`、`skills/cyberdots-ui/SKILL.md`、`docs/` 与历史变更记录同步更新。
 
 ## 1.8.0 · 2026-12-24
 
@@ -38,8 +53,8 @@
 拆分通用视觉令牌与 Mantine 适配层。核心抽屉和 8 个插件可独立于 Mantine 使用，分发清单扩展到 18 项。
 
 ### 跨框架美术风格底座与零框架 Core / Addons 解耦
-- **美术风格层独立（零 Mantine 依赖）**：将 `ui/styles/globals-custom.css` 拆分为框架无关视觉令牌与点阵资产 `ui/styles/tokens.css`（同时响应 `data-bbg-scheme="dark"` / `data-mantine-color-scheme="dark"` 与 `data-bbg-theme="blue"` / `data-admin-theme="blue"`）和 Mantine 专属覆写 `ui/styles/mantine-overrides.css`，保留 `globals-custom.css` 为聚合入口以 100% 兼容存量宿主。
-- **Registry 细粒度拆包**：新增零 Mantine 的 `ui-tokens` 与 Mantine 适配层 `ui-mantine`，原 `ui-base` 保留为向后兼容组合包（依赖 `ui-tokens` + `ui-mantine`）。`AdminThemeProvider` / `AdminThemeToggle` 同步写入 `data-bbg-theme` 与 `data-bbg-scheme`。
+- **美术风格层独立（零 Mantine 依赖）**：将 `ui/styles/globals-custom.css` 拆分为框架无关视觉令牌与点阵资产 `ui/styles/tokens.css`（同时响应 `data-cyberdots-scheme="dark"` / `data-mantine-color-scheme="dark"` 与 `data-cyberdots-theme="blue"` / `data-admin-theme="blue"`）和 Mantine 专属覆写 `ui/styles/mantine-overrides.css`，保留 `globals-custom.css` 为聚合入口以 100% 兼容存量宿主。
+- **Registry 细粒度拆包**：新增零 Mantine 的 `ui-tokens` 与 Mantine 适配层 `ui-mantine`，原 `ui-base` 保留为向后兼容组合包（依赖 `ui-tokens` + `ui-mantine`）。`AdminThemeProvider` / `AdminThemeToggle` 同步写入 `data-cyberdots-theme` 与 `data-cyberdots-scheme`。
 - **Agent 套件（Core 抽屉）彻底去 Mantine 化**：新增零框架内部原语 `src/components/linggo/LingGoPrimitives.tsx`，将 `LingGoDrawer`、`LingGoSettingsModal`、`LingGoPendingActionCard`、`LingGoTimelineBlocks` 全部改写为纯 React + `tokens.css` 自包含实现，移除了 `core` 的 `@mantine/core` / `@mantine/hooks` 依赖，任意框架项目均可直接 `add core` 开箱即用。
 - **全部 8 个 Addons 100% 零 UI 框架依赖**：`addons/live-viewport/LiveViewportCard.tsx` 改写为纯 React + 原生 Portal Lightbox 实现，移除 `@mantine/core` 依赖。
 
@@ -58,30 +73,30 @@
 新增框架无关的受控点阵方向按钮组件 `AdminDotButton`（`ui-shell` 升级至 `1.4.5`），彻底收口返回/前进/入口按钮的混用问题。
 
 - **新增受控组件 `AdminDotButton`（`ui-shell/components/admin/AdminDotButton.tsx`）**：不依赖 Mantine 私有类名，统一支持 `direction="left|right|none"`、`tone="default|fresh|archived"`、`size="sm|md"`、`fullWidth` 与 `loading`，自动适配亮/暗/极简蓝全主题与 `prefers-reduced-motion`。
-- **框架无关样式底座（`.bbg-dot-btn`）**：保证左向返回与右向进入按钮在高度、圆角、底色、边框与点阵扫光上像素级一致，同时保留原有 `.bbg-back-btn` / `.bbg-enter-btn` 规则向后兼容历史接入方。
+- **框架无关样式底座（`.cyberdots-dot-btn`）**：保证左向返回与右向进入按钮在高度、圆角、底色、边框与点阵扫光上像素级一致，同时保留原有 `.cyberdots-back-btn` / `.cyberdots-enter-btn` 规则向后兼容历史接入方。
 
 ## 1.4.4 · 2026-12-18
 
 统一 `ui-shell` 应用中心入口按钮常驻底色与点阵底纹，修复 Mantine v9 `<Button>` 伪元素覆盖问题（`ui-shell` 升级至 `1.4.4`）。
 
-- **统一常驻底色与边框**：`.bbg-hub-enter-btn` 暗色/亮色/极简蓝底色、边框与悬停态全面对齐 `.bbg-back-btn` 哑光质感。
-- **修复 Mantine `Button::before` 模糊与权重覆盖**：显式重置 Mantine 内置 `filter: blur(12px)` 与 `inset: -1px`，提升 `.mantine-Button-root.bbg-enter-btn` 选择器权重并补齐 `cursor: pointer`，确保右侧常驻点阵底纹、悬停展开、扫光与箭头动效完整生效。
+- **统一常驻底色与边框**：`.cyberdots-hub-enter-btn` 暗色/亮色/极简蓝底色、边框与悬停态全面对齐 `.cyberdots-back-btn` 哑光质感。
+- **修复 Mantine `Button::before` 模糊与权重覆盖**：显式重置 Mantine 内置 `filter: blur(12px)` 与 `inset: -1px`，提升 `.mantine-Button-root.cyberdots-enter-btn` 选择器权重并补齐 `cursor: pointer`，确保右侧常驻点阵底纹、悬停展开、扫光与箭头动效完整生效。
 
 ## 1.4.3 · 2026-12-18
 
-修复 `ui-shell` 点阵扫光按钮（`.bbg-back-btn` / `.bbg-enter-btn`）悬停与点击时的文字发糊问题（`ui-shell` 升级至 `1.4.3`）。
+修复 `ui-shell` 点阵扫光按钮（`.cyberdots-back-btn` / `.cyberdots-enter-btn`）悬停与点击时的文字发糊问题（`ui-shell` 升级至 `1.4.3`）。
 
 - **消除半像素重采样发糊**：移除悬停态按钮 `translateY(-0.5px)` 与文字 `translateX(±1.5px)` 半像素位移，按压态改为整像素 `translateY(1px)`，保持中文笔画始终对齐整像素网格。
 - **独立隔离扫光图层并收柔高光**：为底层点阵与扫光伪元素单独开启 `translateZ(0)` / `backface-visibility: hidden` 合成层，避免连带文字切换渲染层，同时适当调柔扫光点透明度以保证文字锐利清晰。
 
 ## 1.4.2 · 2026-12-18
 
-沉淀 `bbg-official-2026` 后台点阵方向箭头组件、返回/入口按钮全套微动效与 Mantine v9 统一交互动效到 `ui-shell/` 受控壳层（`ui-shell` 升级至 `1.4.2`）。
+沉淀 `host-admin-app` 后台点阵方向箭头组件、返回/入口按钮全套微动效与 Mantine v9 统一交互动效到 `ui-shell/` 受控壳层（`ui-shell` 升级至 `1.4.2`）。
 
 - **新增受控组件 `AdminDotArrowIcon`（`ui-shell/components/admin/AdminDotArrowIcon.tsx`）**：9 点阵 SVG 方向箭头，支持 `direction="left" | "right"` 水平镜像与 `22ms` 错峰波浪前冲，已注册至 `ui-shell/manifest.json`。
-- **返回与入口按钮整套微动效（`ui-shell/styles/globals-custom.css`）**：统一 `.bbg-back-btn`（左侧返回应用中心）与 `.bbg-enter-btn`（右侧应用中心卡片主入口，含已归档态 `.bbg-hub-enter-btn-archived`）的点阵底纹展开、方向扫光（`@keyframes bbg-back-scan-rtl` / `bbg-enter-scan-ltr`）、文字与箭头轻视差、按压回弹、深浅色与极简蓝全主题适配以及 `prefers-reduced-motion` 降级。
+- **返回与入口按钮整套微动效（`ui-shell/styles/globals-custom.css`）**：统一 `.cyberdots-back-btn`（左侧返回应用中心）与 `.cyberdots-enter-btn`（右侧应用中心卡片主入口，含已归档态 `.cyberdots-hub-enter-btn-archived`）的点阵底纹展开、方向扫光（`@keyframes cyberdots-back-scan-rtl` / `cyberdots-enter-scan-ltr`）、文字与箭头轻视差、按压回弹、深浅色与极简蓝全主题适配以及 `prefers-reduced-motion` 降级。
 - **Mantine v9 统一动效精调（`ui-shell/components/admin/AdminThemeProvider.tsx`、`globals-custom.css`）**：统一 `MOTION_EASE_OUT` 缓动曲线、`Modal`/`Drawer`/`Menu`/`Popover`/`Select`/`Tooltip`/`Accordion`/`SegmentedControl` 过渡参数，以及按钮按压缩放与弹层阴影。
-- **规范同步**：更新 `skills/linggo-ui/SKILL.md`，补齐 `AdminDotArrowIcon.tsx` 受控清单与 `bbg-back-btn` / `bbg-enter-btn` 标准接入写法。
+- **规范同步**：更新 `skills/linggo-ui/SKILL.md`，补齐 `AdminDotArrowIcon.tsx` 受控清单与 `cyberdots-back-btn` / `cyberdots-enter-btn` 标准接入写法。
 
 ## 1.4.1 · 2026-12-18
 
@@ -94,16 +109,16 @@
 
 统一收口仓库总版本、`ui-shell` 壳层版本与今日全部新增能力（`v1.4.0` 正式发布，对齐 `ui-shell` `1.4.0`）。
 
-- **LingGo UI 受控壳层与双向同步**：新增 `ui-shell/`、`scripts/sync-ui.mjs`（支持 `init` / `sync` / `push-back` / `verify` 与 SHA-256 防覆盖护栏）及随库规范 `skills/linggo-ui/SKILL.md`；统一中文后台字号阶梯（`h2=20px`、正文/表单/表格 `13px~14px`、辅助兜底 `12px`），修复暗黑模式 Switch 对比度，新增应用中心待初始化卡片高亮样式（`.bbg-hub-card-fresh` / `.bbg-hub-enter-btn-fresh`）。
+- **LingGo UI 受控壳层与双向同步**：新增 `ui-shell/`、`scripts/sync-ui.mjs`（支持 `init` / `sync` / `push-back` / `verify` 与 SHA-256 防覆盖护栏）及随库规范 `skills/linggo-ui/SKILL.md`；统一中文后台字号阶梯（`h2=20px`、正文/表单/表格 `13px~14px`、辅助兜底 `12px`），修复暗黑模式 Switch 对比度，新增应用中心待初始化卡片高亮样式（`.cyberdots-hub-card-fresh` / `.cyberdots-hub-enter-btn-fresh`）。
 - **视觉动效层与动态骨架屏**：新增 `src/components/linggo/effects.ts` 动效统一入口、全屏六边形点阵扫光 `LingGoDotWipeOverlay` 与路由模板，新增框架无关 DOM 驱动的 `LingGoDynamicSkeleton` 与过渡壳层，修复 `LingGoMark` 在反色实心按钮上的 `tone="current"` 对比度。
 - **跨项目与多包兼容**：`scripts/sync-ui.mjs` 支持 `pathMap` / `verifyPaths` 多包路径映射、Next.js App Router 布局自动探测，以及自定义 `mode` 锁文件通用哈希校验与上游漂移对比。
 - **Agent 持久化硬规范**：随库规范与 `verify` 校验新增强制规则，接入 Agent 时禁止保留纯内存版 `__linggoKitStore`，必须使用真实数据库持久化（MySQL / PostgreSQL / SQLite）。
 - **4 个全新可选插件（Add-ons）**：新增 `addons/live-viewport/`（16:9 实时直播视口 + MJPEG 推流，Live/Static 采用 `SegmentedControl`）、`addons/vision-hybrid/`（macOS Vision OCR + 红点/色彩/模板混合定位）、`addons/net-observer/`（只读被动 TCP 抓包与协议映射）和 `addons/game-qa-kit/`（标准化手游测试状态机与用例契约）。`addons/` 共收录 8 个按需可选插件。
-- **Runtime Bridge 跨项目只读治理**：`scripts/runtime-bridge.mjs` 新增白名单（`bbg-official-2026`、`web-gm-2026`、`game-test-sg`、`travel-bill`）、受控 `sync_from_host` / `sync_ui` / `host_status` 动作，以及纯只读 `host_inspect`（`read_lock` / `list_dir`）与路径穿越拦截，5 项单测全部通过。
+- **Runtime Bridge 跨项目只读治理**：`scripts/runtime-bridge.mjs` 新增白名单（`host-admin-app`、`web-gm-2026`、`game-test-sg`、`travel-bill`）、受控 `sync_from_host` / `sync_ui` / `host_status` 动作，以及纯只读 `host_inspect`（`read_lock` / `list_dir`）与路径穿越拦截，5 项单测全部通过。
 
 ## 1.1.0 · 2026-12-15
 
-首个正式独立发布版本（已完成独立空白新装、BBGame 宿主接入与回退、旧版升级与回退全套 L2 验收）。
+首个正式独立发布版本（已完成独立空白新装、典型宿主接入与回退、旧版升级与回退全套 L2 验收）。
 
 - 通用核心与 UI 与 `v1.1.0-rc.2` 保持二进制一致，支持通过 `node scripts/install.mjs <项目路径> --upgrade-core` 显式升级核心与 UI，自动备份旧版至 `.linggo-backup/` 且绝不触碰项目适配器、API 路由与鉴权逻辑。
 - 新增 `scripts/check-upgrade.mjs` 自动化验证旧版接入方升级、自定义鉴权/业务工具保留与一键回退演练。

@@ -31,7 +31,7 @@ export function MultiTypeInput({
 
   return (
     <div className="flex flex-col gap-1" style={{ width: w }}>
-      {label && <span className="text-[13px] font-medium text-[var(--bbg-text-primary)]">{label}</span>}
+      {label && <span className="text-[13px] font-medium text-[var(--cyberdots-text-primary)]">{label}</span>}
       <div className="flex items-center gap-1.5">
         {options.length > 1 && (
           <SegmentedControl

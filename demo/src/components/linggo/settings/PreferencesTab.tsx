@@ -57,8 +57,8 @@ export function PreferencesTab({
                 onClick={() => onChangeTheme(item.key)}
                 className={`relative flex cursor-pointer flex-col items-start rounded-xl border p-3 text-left transition-all ${
                   active
-                    ? 'border-[var(--bbg-skel-accent-border)] bg-[var(--bbg-skel-accent-bg)]'
-                    : 'border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)]'
+                    ? 'border-[var(--cyberdots-skel-accent-border)] bg-[var(--cyberdots-skel-accent-bg)]'
+                    : 'border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)]'
                 }`}
               >
                 <LingGoDotPerimeterOverlay radius={12} hoverOnly />
@@ -82,7 +82,7 @@ export function PreferencesTab({
         </div>
       </div>
 
-      <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3.5">
+      <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3.5">
         <LingGoDotPerimeterOverlay radius={12} hoverOnly />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -106,7 +106,7 @@ export function PreferencesTab({
         </div>
       </div>
 
-      <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3.5">
+      <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3.5">
         <LingGoDotPerimeterOverlay radius={12} hoverOnly />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -130,7 +130,7 @@ export function PreferencesTab({
         </div>
       </div>
 
-      <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3.5">
+      <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3.5">
         <LingGoDotPerimeterOverlay radius={12} hoverOnly />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>

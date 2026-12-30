@@ -5,7 +5,7 @@ export {
   DOT_WIPE_EVENT,
   DotWipeOverlay,
   triggerDotWipe,
-} from '@/components/linggo/LingGoDotWipeOverlay';
+} from './DotWipeOverlay';
 
 export {
   DotMatrixInlineLoader,

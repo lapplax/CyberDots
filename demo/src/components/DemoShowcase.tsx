@@ -20,13 +20,13 @@ import { OPEN_LINGGO_EVENT, type DemoStatusResponse } from './showcase/constants
 export default function DemoShowcase({
   initialDoc,
   version,
-  itemCount = 24,
+  itemCount = 26,
 }: {
   initialDoc?: string;
   version: string;
   itemCount?: number;
 }) {
-  const { locale, meta, brandName } = useLingGoLocale();
+  const { locale, meta } = useLingGoLocale();
   const landingCopy = getLandingCopy(locale);
   const copy = getShowcaseCopy(locale);
   const subtitleLines = landingCopy.hero.formatSubtitleLines(itemCount);
@@ -247,7 +247,7 @@ export default function DemoShowcase({
   return (
     <Box style={{ minHeight: '100vh' }}>
       <ShowcaseHeader
-        brandName={brandName}
+        brandName="CyberDots"
         version={version}
         viewMode={viewMode}
         activeDoc={activeDoc}

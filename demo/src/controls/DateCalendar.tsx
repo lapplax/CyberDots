@@ -72,25 +72,25 @@ export function DateCalendar({
         <button
           type="button"
           onClick={prevMonth}
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-[var(--bbg-text-secondary)] hover:bg-[var(--bbg-hover-surface)] hover:border-[var(--bbg-hover-border)]"
+          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-[var(--cyberdots-text-secondary)] hover:bg-[var(--cyberdots-hover-surface)] hover:border-[var(--cyberdots-hover-border)]"
           aria-label={t('calendar.prevMonth', '上个月')}
         >
           <ChevronLeft size={15} />
         </button>
-        <span className="text-sm font-semibold text-[var(--bbg-text-primary)]">
+        <span className="text-sm font-semibold text-[var(--cyberdots-text-primary)]">
           {t('calendar.yearMonth', '{year} 年 {month} 月', { year: viewYear, month: pad2(viewMonth + 1) })}
         </span>
         <button
           type="button"
           onClick={nextMonth}
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-[var(--bbg-text-secondary)] hover:bg-[var(--bbg-hover-surface)] hover:border-[var(--bbg-hover-border)]"
+          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-[var(--cyberdots-text-secondary)] hover:bg-[var(--cyberdots-hover-surface)] hover:border-[var(--cyberdots-hover-border)]"
           aria-label={t('calendar.nextMonth', '下个月')}
         >
           <ChevronRight size={15} />
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-0.5 text-center text-xs text-[var(--bbg-text-muted)]">
+      <div className="grid grid-cols-7 gap-0.5 text-center text-xs text-[var(--cyberdots-text-muted)]">
         {weekdays.map((w, idx) => (
           <div key={idx} className="py-1 font-medium">
             {w}
@@ -111,20 +111,20 @@ export function DateCalendar({
           const isDisabled = Boolean(disablePast && day < todayStart);
 
           let cls =
-            'flex h-8 w-8 items-center justify-center rounded-md text-xs font-medium bbg-press cursor-pointer ';
+            'flex h-8 w-8 items-center justify-center rounded-md text-xs font-medium cyberdots-press cursor-pointer ';
           if (isDisabled) {
-            cls += 'opacity-30 cursor-not-allowed text-[var(--bbg-text-muted)]';
+            cls += 'opacity-30 cursor-not-allowed text-[var(--cyberdots-text-muted)]';
           } else if (isSelected) {
-            cls += 'bbg-select-pop bg-[var(--bbg-mtai-filled-bg)] text-[var(--bbg-mtai-filled-fg)] font-semibold';
+            cls += 'cyberdots-select-pop bg-[var(--cyberdots-mtai-filled-bg)] text-[var(--cyberdots-mtai-filled-fg)] font-semibold';
           } else if (inBetween) {
-            cls += 'bg-[var(--bbg-hover-surface)] text-[var(--bbg-text-primary)]';
+            cls += 'bg-[var(--cyberdots-hover-surface)] text-[var(--cyberdots-text-primary)]';
           } else if (!inMonth) {
-            cls += 'text-[var(--bbg-text-muted)] opacity-55 hover:bg-[var(--bbg-hover-surface)]';
+            cls += 'text-[var(--cyberdots-text-muted)] opacity-55 hover:bg-[var(--cyberdots-hover-surface)]';
           } else if (isToday) {
             cls +=
-              'border border-[var(--bbg-border-strong)] text-[var(--bbg-text-primary)] font-semibold hover:bg-[var(--bbg-hover-surface)]';
+              'border border-[var(--cyberdots-border-strong)] text-[var(--cyberdots-text-primary)] font-semibold hover:bg-[var(--cyberdots-hover-surface)]';
           } else {
-            cls += 'text-[var(--bbg-text-primary)] hover:bg-[var(--bbg-hover-surface)]';
+            cls += 'text-[var(--cyberdots-text-primary)] hover:bg-[var(--cyberdots-hover-surface)]';
           }
 
           return (
@@ -141,8 +141,8 @@ export function DateCalendar({
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-[var(--bbg-border)] pt-2">
-        <span className="text-xs text-[var(--bbg-text-muted)]">{resolvedTimeLabel}</span>
+      <div className="flex items-center justify-between gap-2 border-t border-[var(--cyberdots-border)] pt-2">
+        <span className="text-xs text-[var(--cyberdots-text-muted)]">{resolvedTimeLabel}</span>
         <div className="flex items-center gap-1 font-mono text-xs">
           <input
             type="number"
@@ -151,7 +151,7 @@ export function DateCalendar({
             aria-label={t('calendar.hour', '时')}
             value={pad2(timeValue.getHours())}
             onChange={(e) => onTimeChange(clamp(Number(e.target.value), 0, 23), timeValue.getMinutes(), timeValue.getSeconds())}
-            className="h-7 w-10 rounded-md border border-[var(--bbg-border)] bg-[var(--bbg-surface)] text-center text-xs text-[var(--bbg-text-primary)] focus:border-[var(--bbg-border-strong)] focus:outline-none"
+            className="h-7 w-10 rounded-md border border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface)] text-center text-xs text-[var(--cyberdots-text-primary)] focus:border-[var(--cyberdots-border-strong)] focus:outline-none"
           />
           <span>:</span>
           <input
@@ -161,7 +161,7 @@ export function DateCalendar({
             aria-label={t('calendar.minute', '分')}
             value={pad2(timeValue.getMinutes())}
             onChange={(e) => onTimeChange(timeValue.getHours(), clamp(Number(e.target.value), 0, 59), timeValue.getSeconds())}
-            className="h-7 w-10 rounded-md border border-[var(--bbg-border)] bg-[var(--bbg-surface)] text-center text-xs text-[var(--bbg-text-primary)] focus:border-[var(--bbg-border-strong)] focus:outline-none"
+            className="h-7 w-10 rounded-md border border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface)] text-center text-xs text-[var(--cyberdots-text-primary)] focus:border-[var(--cyberdots-border-strong)] focus:outline-none"
           />
           <span>:</span>
           <input
@@ -171,7 +171,7 @@ export function DateCalendar({
             aria-label={t('calendar.second', '秒')}
             value={pad2(timeValue.getSeconds())}
             onChange={(e) => onTimeChange(timeValue.getHours(), timeValue.getMinutes(), clamp(Number(e.target.value), 0, 59))}
-            className="h-7 w-10 rounded-md border border-[var(--bbg-border)] bg-[var(--bbg-surface)] text-center text-xs text-[var(--bbg-text-primary)] focus:border-[var(--bbg-border-strong)] focus:outline-none"
+            className="h-7 w-10 rounded-md border border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface)] text-center text-xs text-[var(--cyberdots-text-primary)] focus:border-[var(--cyberdots-border-strong)] focus:outline-none"
           />
         </div>
       </div>

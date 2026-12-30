@@ -127,7 +127,7 @@ export function DotMatrixStagePlaceholder({
     <div
       aria-hidden="true"
       style={style}
-      className={`bbg-dot-slot relative w-full overflow-hidden rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] ${className}`}
+      className={`cyberdots-dot-slot relative w-full overflow-hidden rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] ${className}`}
     >
       {gridLines > 0 && (
         <div className="pointer-events-none absolute inset-x-5 inset-y-5 flex flex-col justify-between opacity-25">
@@ -145,7 +145,7 @@ export function GridlinedDotWave({ className = 'h-28' }: { className?: string })
   return (
     <div
       aria-hidden="true"
-      className={`bbg-dot-slot relative w-full overflow-hidden rounded-lg border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] ${className}`}
+      className={`cyberdots-dot-slot relative w-full overflow-hidden rounded-lg border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] ${className}`}
     >
       <div className="pointer-events-none absolute inset-x-4 inset-y-3 flex flex-col justify-between opacity-30">
         {Array.from({ length: 5 }).map((_, i) => (
@@ -170,9 +170,9 @@ export function MultiColumnTableSkeleton({
   const visibleCols = columns.slice(0, colCount);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-[var(--bbg-skel-card-border)]">
+    <div className="overflow-hidden rounded-lg border border-[var(--cyberdots-skel-card-border)]">
       <div
-        className="grid items-center gap-3 border-b border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] px-3.5 py-2 text-[11px] font-medium text-neutral-500 dark:text-neutral-400"
+        className="grid items-center gap-3 border-b border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] px-3.5 py-2 text-[11px] font-medium text-neutral-500 dark:text-neutral-400"
         style={{
           gridTemplateColumns: `minmax(120px, 1.4fr) repeat(${colCount - 1}, minmax(64px, 1fr))`,
         }}
@@ -183,7 +183,7 @@ export function MultiColumnTableSkeleton({
           </span>
         ))}
       </div>
-      <div className="divide-y divide-[var(--bbg-skel-card-border)]">
+      <div className="divide-y divide-[var(--cyberdots-skel-card-border)]">
         {Array.from({ length: rows }).map((_, rowIdx) => (
           <div
             key={rowIdx}

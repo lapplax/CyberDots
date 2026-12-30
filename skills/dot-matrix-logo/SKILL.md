@@ -1,9 +1,9 @@
 ---
 name: dot-matrix-logo
-description: 将任意品牌 PNG/WebP/JPG 光栅图标（若源图为 SVG 请先栅格化为高分辨率 PNG）高保真转换为对齐 LingGoMark 视觉语言（#141413 深炭底、极简黑白点阵、无 Mantine 依赖）的 N×N 点阵 SVG 与 React TSX 组件，结合 scripts/dot-logo-tool.py 完成面积采样、细缝保留、保真评估与多尺寸双底验收。
+description: 将任意品牌 PNG/WebP/JPG 光栅图标（若源图为 SVG 请先栅格化为高分辨率 PNG）高保真转换为对齐 CyberDotsMark / LingGoMark 视觉语言（#141413 深炭底、极简黑白点阵、无 Mantine 依赖）的 N×N 点阵 SVG 与 React TSX 组件，结合 scripts/dot-logo-tool.py 完成面积采样、细缝保留、保真评估与多尺寸双底验收。
 ---
 
-# LingGo 点阵 Logo 制作规范（Dot-Matrix Logo Workflow）
+# CyberDots 点阵 Logo 制作规范（Dot-Matrix Logo Workflow）
 
 本 Skill 沉淀了从高分辨率品牌图标（如 `ui/assets/logo-mark.png`）还原为 23×23 极简黑白点阵资产（`BrandDotLogo.tsx` / `brand-dot-logo.svg`）的确定性制作工具与精修方法，配合 `scripts/dot-logo-tool.py` 使用。
 
@@ -14,7 +14,7 @@ description: 将任意品牌 PNG/WebP/JPG 光栅图标（若源图为 SVG 请先
 1. **统一 `viewBox="0 0 100 100"` 与 `LingGoMark` 几何语言**：
    - 外框（`framed = true`）：`x="3.125" y="3.125" width="93.75" height="93.75" rx="21.875"`，填充 `#141413`，描边 `#2e2e2b`（`strokeWidth="4.6875"`，与 `LingGoMark` 32×32 的 `1 / 30 / 7 / 1.5` 精确等比）。
    - 配色对齐：亮点 `#f5f5f3`（可选 `accent="gold"` `#f6ce18`）；高密度点阵（`N >= 19`）微暗底纹点使用 `#30302d`（比 `LingGoMark` 的 `#3a3a36` 略暗，防止窄缝糊成一片）。
-2. **零 Mantine 依赖**：生成的 TSX 必须纯原生 React + `<svg>`，支持 `framed` / `accent` / `label` props；`framed = false` 时使用 `var(--bbg-text, #171716)` 与 `var(--bbg-border, #d4d4d1)` 自动适配浅/深色主题。
+2. **零 Mantine 依赖**：生成的 TSX 必须纯原生 React + `<svg>`，支持 `framed` / `accent` / `label` props；`framed = false` 时使用 `var(--cyberdots-text, #171716)` 与 `var(--cyberdots-border, #d4d4d1)` 自动适配浅/深色主题。
 3. **小尺寸优先，果断取舍外围装饰**：若原图包含细外圆环或复杂文字角标，在 `36px` / `40px` 导航栏图标下会与主体抢空间，应优先仅保留核心轮廓（如 `--crop` 裁出主体或选择 `--mode dark` 过滤浅色外环）。
 
 ---
@@ -23,7 +23,7 @@ description: 将任意品牌 PNG/WebP/JPG 光栅图标（若源图为 SVG 请先
 
 ### 第 1 步：源图拓扑诊断
 先准备高分辨率光栅源图（PNG/WebP/JPG；若原始品牌图标为 `.svg`，需先导出为 ≥ 256×256 的 PNG，因为底层 `Pillow` 不直接读取 SVG），观察轮廓、空洞与细笔画特征，确定提取策略：
-- **深色主体 + 浅色/白底或白外环**（如 BBGame `logo-mark.png`）：使用 `--mode dark`（`alpha > 100` 且亮度 `< 110`），天然只提取核心主体，自动去掉外围浅色装饰环。
+- **深色主体 + 浅色/白底或白外环**（如 CyberDots `logo-mark.png`）：使用 `--mode dark`（`alpha > 100` 且亮度 `< 110`），天然只提取核心主体，自动去掉外围浅色装饰环。
 - **浅色图标（深底白字）**：使用 `--mode light`（默认亮度 `> 145`）。
 - **纯剪影（任意颜色不透明区域）**：使用 `--mode alpha`。
 - 若周围仍有杂散元素，用 `--crop x0,y0,x1,y1` 限定主体像素边界。
@@ -91,10 +91,10 @@ python3 scripts/dot-logo-tool.py emit /tmp/dot-logo-work/refined.txt \
   --svg ui/assets/brand-dot-logo.svg \
   --tsx ui/components/BrandDotLogo.tsx \
   --name BrandDotLogo \
-  --label "BBGame Logo"
+  --label "CyberDots Logo"
 ```
 
-默认按阶数 `N` 自动匹配 LingGo 规范参数（均可通过 `--pad` / `--lit-ratio` / `--unlit-ratio` 显式覆盖）：
+默认按阶数 `N` 自动匹配 CyberDots 规范参数（导出组件内点阵变量名为 `DOT_MATRIX`；均可通过 `--pad` / `--lit-ratio` / `--unlit-ratio` 显式覆盖）：
 - 亮点半径固定 `R_LIT = step * 0.425`（保留 ~15% 点间距，高密度矩阵下依然颗颗分明）。
 - 导出后确认组件零 `@mantine/*` 依赖、包含完整 `framed` / `accent` / `label` props。
 
@@ -102,7 +102,7 @@ python3 scripts/dot-logo-tool.py emit /tmp/dot-logo-work/refined.txt \
 
 ### 第 6 步：浏览器实景核验与上游复用
 1. 在宿主项目的顶栏/侧栏（`36px` / `40px`）同时检查 **浅色模式** 与 **深色模式** 实际渲染（包括 `framed={true}` 与无框场景）。
-2. 若该图标为跨平台共享品牌资产，放入 `linggo/ui/` 并登记在 `registry.json`（注意 `ui-tokens` 归属），通过 `node scripts/linggo.mjs sync` 同步下游项目，**严禁在项目间手工互拷**。
+2. 若该图标为跨平台共享品牌资产，放入 `ui/` 并登记在 `registry.json`（注意 `ui-tokens` 归属），通过 `node scripts/cyberdots.mjs sync` 同步下游项目，**严禁在项目间手工互拷**。
 
 ---
 

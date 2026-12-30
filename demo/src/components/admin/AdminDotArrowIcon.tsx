@@ -22,7 +22,7 @@ export default function AdminDotArrowIcon({
   const isRight = direction === 'right';
   return (
     <svg
-      className={`bbg-dot-arrow-ico ${isRight ? 'bbg-dot-arrow-ico--right' : 'bbg-dot-arrow-ico--left'} ${className}`.trim()}
+      className={`cyberdots-dot-arrow-ico ${isRight ? 'cyberdots-dot-arrow-ico--right' : 'cyberdots-dot-arrow-ico--left'} ${className}`.trim()}
       viewBox="0 0 18 18"
       aria-hidden="true"
     >

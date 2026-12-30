@@ -73,7 +73,7 @@ export default function LingGoSettingsModal({
     try {
       const saved =
         window.localStorage.getItem(CURRENCY_STORAGE_KEY) ||
-        window.localStorage.getItem('bbg_admin_agent_currency_v1');
+        window.localStorage.getItem('cyberdots_admin_agent_currency_v1');
       if (saved === 'cny' || saved === 'usd') setCurrencyMode(saved);
     } catch {
       // ignore
@@ -149,10 +149,10 @@ export default function LingGoSettingsModal({
 
   return (
     <LgModal opened={opened} onClose={onClose} maxWidth={880} zIndex={400} bare>
-      <div className={`bbg-linggo-font-scope bbg-linggo-font-${agentFontSize} relative w-full max-w-full rounded-xl`}>
+      <div className={`cyberdots-linggo-font-scope cyberdots-linggo-font-${agentFontSize} relative w-full max-w-full rounded-xl`}>
         <LingGoDotPerimeterOverlay radius={12} glint={false} />
-        <div className="flex h-[620px] max-h-[85vh] w-full flex-col overflow-hidden rounded-xl bg-[var(--bbg-skel-card-bg,#ffffff)] text-neutral-900 sm:flex-row dark:bg-[#161615] dark:text-neutral-100">
-          <aside className="flex shrink-0 flex-col border-b border-[var(--bbg-skel-card-border,#e5e5e5)] bg-[var(--bbg-skel-sub-bg,#faf9f5)] sm:w-[196px] sm:border-b-0 sm:border-r dark:border-[#2a2a28] dark:bg-[#111110]">
+        <div className="flex h-[620px] max-h-[85vh] w-full flex-col overflow-hidden rounded-xl bg-[var(--cyberdots-skel-card-bg,#ffffff)] text-neutral-900 sm:flex-row dark:bg-[#161615] dark:text-neutral-100">
+          <aside className="flex shrink-0 flex-col border-b border-[var(--cyberdots-skel-card-border,#e5e5e5)] bg-[var(--cyberdots-skel-sub-bg,#faf9f5)] sm:w-[196px] sm:border-b-0 sm:border-r dark:border-[#2a2a28] dark:bg-[#111110]">
             <div className="flex items-center justify-between px-4 py-3.5">
               <div className="flex items-center gap-2">
                 <LingGoMark
@@ -184,7 +184,7 @@ export default function LingGoSettingsModal({
               </button>
             </div>
 
-            <nav className="bbg-thin-scroll flex gap-1 overflow-x-auto px-2.5 pb-2.5 sm:flex-1 sm:flex-col sm:overflow-visible sm:px-2.5 sm:py-1">
+            <nav className="cyberdots-thin-scroll flex gap-1 overflow-x-auto px-2.5 pb-2.5 sm:flex-1 sm:flex-col sm:overflow-visible sm:px-2.5 sm:py-1">
               {navItems.map((item) => {
                 const active = activeTab === item.key;
                 return (
@@ -194,12 +194,12 @@ export default function LingGoSettingsModal({
                     onClick={() => setActiveTab(item.key)}
                     className={`relative flex shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
                       active
-                        ? 'bg-[var(--bbg-skel-accent-bg)] text-[var(--bbg-skel-accent)]'
+                        ? 'bg-[var(--cyberdots-skel-accent-bg)] text-[var(--cyberdots-skel-accent)]'
                         : 'text-neutral-600 hover:bg-neutral-200/60 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/[0.06] dark:hover:text-neutral-200'
                     }`}
                   >
                     <LingGoDotPerimeterOverlay radius={8} hoverOnly />
-                    <span className={active ? 'text-[var(--bbg-skel-accent)]' : 'opacity-75'}>
+                    <span className={active ? 'text-[var(--cyberdots-skel-accent)]' : 'opacity-75'}>
                       {item.icon}
                     </span>
                     <span>{item.label}</span>
@@ -208,7 +208,7 @@ export default function LingGoSettingsModal({
               })}
             </nav>
 
-            <div className="hidden border-t border-[var(--bbg-skel-card-border,#e5e5e5)] px-3.5 py-3 sm:block dark:border-[#2a2a28]">
+            <div className="hidden border-t border-[var(--cyberdots-skel-card-border,#e5e5e5)] px-3.5 py-3 sm:block dark:border-[#2a2a28]">
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-700 dark:text-neutral-300">
                 <span
                   className={`h-2 w-2 shrink-0 rounded-full ${
@@ -232,7 +232,7 @@ export default function LingGoSettingsModal({
           </aside>
 
           <section className="flex min-w-0 flex-1 flex-col">
-            <header className="flex shrink-0 items-center justify-between border-b border-[var(--bbg-skel-card-border,#e5e5e5)] px-5 py-3.5 dark:border-[#2a2a28]">
+            <header className="flex shrink-0 items-center justify-between border-b border-[var(--cyberdots-skel-card-border,#e5e5e5)] px-5 py-3.5 dark:border-[#2a2a28]">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
@@ -275,7 +275,7 @@ export default function LingGoSettingsModal({
               </button>
             </header>
 
-            <div className="bbg-thin-scroll flex-1 overflow-y-auto px-5 py-4">
+            <div className="cyberdots-thin-scroll flex-1 overflow-y-auto px-5 py-4">
               {activeTab === 'model' && (
                 <ModelConfigTab state={modelConfig} activeAccentColor={activeAccentColor} />
               )}

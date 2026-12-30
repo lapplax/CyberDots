@@ -308,7 +308,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
         onClose={() => layout.updateDrawerOpened(false)}
         width={layout.drawerWidth}
         transitionMs={layout.suppressDrawerTransition || layout.isResizingDrawer ? 0 : 180}
-        className={`bbg-linggo-font-scope bbg-linggo-font-${layout.agentFontSize}`}
+        className={`cyberdots-linggo-font-scope cyberdots-linggo-font-${layout.agentFontSize}`}
         header={
           <DrawerHeader
             showLeftSidebar={layout.showLeftSidebar}
@@ -391,7 +391,7 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
             </Alert>
           )}
 
-          <div ref={layout.scrollViewportRef} className="bbg-thin-scroll flex-1 overflow-y-auto pr-2">
+          <div ref={layout.scrollViewportRef} className="cyberdots-thin-scroll flex-1 overflow-y-auto pr-2">
             <div ref={layout.messageAreaRef} onMouseUp={layout.syncTextSelection}>
               {showChatSkeleton ? (
                 renderChatSkeleton ? (

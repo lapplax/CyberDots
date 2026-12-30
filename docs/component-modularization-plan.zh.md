@@ -39,7 +39,7 @@
 | 项目 | `LingGoDrawer.tsx` | `LingGoSettingsModal.tsx` |
 | --- | ---: | ---: |
 | `linggo`（上游当前） | 3,198 行 | 1,603 行 |
-| `bbg-official-2026` | 3,241 行 | 1,977 行 |
+| `host-admin-app` | 3,241 行 | 1,977 行 |
 | `web-gm-2027` | 3,120 行 | 1,566 行 |
 | `kaiwu` | 3,048 行 | 1,387 行 |
 
@@ -164,7 +164,7 @@
 
 ### 4.2 下游宿主升级注意事项
 
-- 对已有本地定制改动的下游宿主（`bbg-official-2026`、`web-gm-2027`、`kaiwu`），**首次升级**到拆分版时，需要将旧单文件中的本地改动对照迁入对应子模块（如 `drawer/useDrawerStream.ts`、`settings/BillingTab.tsx` 等）。
+- 对已有本地定制改动的下游宿主（`host-admin-app`、`web-gm-2027`、`kaiwu`），**首次升级**到拆分版时，需要将旧单文件中的本地改动对照迁入对应子模块（如 `drawer/useDrawerStream.ts`、`settings/BillingTab.tsx` 等）。
 - 建议升级前保留备份并逐模块核对差异；完成首次迁移后，后续同步上游更新的 diff 将明显缩小、也更易审查。
 
 ## 5. 执行与验收记录

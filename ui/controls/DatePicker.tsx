@@ -119,7 +119,7 @@ export function DatePicker({
           onFocus={() => {
             if (!disabled) setOpened(true);
           }}
-          leftSection={<Calendar size={14} className="text-[var(--bbg-text-muted)]" />}
+          leftSection={<Calendar size={14} className="text-[var(--cyberdots-text-muted)]" />}
           rightSection={
             clearable && draft && !disabled ? (
               <ActionIcon
@@ -139,7 +139,7 @@ export function DatePicker({
           classNames={{ input: 'font-mono text-xs' }}
         />
       </Popover.Target>
-      <Popover.Dropdown p={0} className="overflow-hidden border-[var(--bbg-border)] bg-[var(--bbg-surface)]">
+      <Popover.Dropdown p={0} className="overflow-hidden border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface)]">
         {zones.length > 0 && <TimezoneTip value={draft || null} zones={zones} sourceTimezone={sourceTimezone} />}
         <div className="p-3">
           <DateCalendar
@@ -155,7 +155,7 @@ export function DatePicker({
             timeValue={timeBase}
             onTimeChange={handleTimeChange}
           />
-          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--bbg-border)] pt-2">
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--cyberdots-border)] pt-2">
             <div className="flex items-center gap-1">
               {presets.map((preset) => (
                 <button
@@ -170,7 +170,7 @@ export function DatePicker({
                     }
                     applyValue(next);
                   }}
-                  className="cursor-pointer rounded-md border border-[var(--bbg-border)] px-2 py-0.5 text-xs text-[var(--bbg-text-secondary)] hover:bg-[var(--bbg-hover-surface)] hover:border-[var(--bbg-hover-border)] hover:text-[var(--bbg-text-primary)]"
+                  className="cursor-pointer rounded-md border border-[var(--cyberdots-border)] px-2 py-0.5 text-xs text-[var(--cyberdots-text-secondary)] hover:bg-[var(--cyberdots-hover-surface)] hover:border-[var(--cyberdots-hover-border)] hover:text-[var(--cyberdots-text-primary)]"
                 >
                   {preset.label}
                 </button>

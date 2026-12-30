@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import {
+  CYBERDOTS_CONFIG_FILENAME,
+  LEGACY_CONFIG_FILENAME,
   expandItemsFiles,
   loadRegistry,
   readJsonIfExists,
@@ -96,7 +98,7 @@ export function verifyTarget({ repoRoot, targetDir, itemIds = null, preferUiLock
   const warnings = [];
 
   if (!state) {
-    errors.push('缺少 linggo.lock.json / linggo-ui.lock.json（请先运行 add / init / sync）');
+    errors.push('缺少 cyberdots.lock.json / linggo.lock.json / linggo-ui.lock.json（请先运行 add / init / sync）');
   }
 
   const lock = state?.raw || null;
@@ -251,7 +253,9 @@ export function verifyTarget({ repoRoot, targetDir, itemIds = null, preferUiLock
   }
 
   if (profile === 'production') {
-    const linggoConfig = readJsonIfExists(join(targetRoot, 'linggo.config.json'));
+    const linggoConfig =
+      readJsonIfExists(join(targetRoot, CYBERDOTS_CONFIG_FILENAME)) ||
+      readJsonIfExists(join(targetRoot, LEGACY_CONFIG_FILENAME));
 
     if (
       !verifiedItems.includes('server') &&

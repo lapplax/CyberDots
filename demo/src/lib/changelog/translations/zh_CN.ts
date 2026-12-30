@@ -1,6 +1,31 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_ZH_CN: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.0.0': {
+    summary: ['全仓升级为 CyberDots 2.0，灵构（LingGo）专注作为内置 AI 助手套件，并提供双轨零中断迁移能力。'],
+    sections: [
+      {
+        bullets: [
+          {
+            lead: '品牌分层与 Orbit C-Dot 主标志',
+            text: '推出 CyberDots 2.0 品牌与极简蓝点缀 7×7 主标志，内置 AI 助手套件继续沿用灵构（LingGo）命名与路径。',
+          },
+          {
+            lead: '中性示例资产与令牌统一',
+            text: '重构示例盾牌点阵图标与主题前缀，将全局 CSS 变量、存储键与动效事件统一收敛至 CyberDots 命名空间。',
+          },
+          {
+            lead: '动效解耦与整套预设上线',
+            text: '新增通用全屏点阵转场并提供完整套件与轻量设计两套组合预设，同时保留所有单模块按需选用能力。',
+          },
+          {
+            lead: '双轨命令行与平滑升级助手',
+            text: '新增 CyberDots 命令行与 MCP 入口，原位兼容 1.x 配置与锁文件并提供一键迁移工具与升级指南。',
+          },
+        ],
+      },
+    ],
+  },
   '1.8.0': {
     summary: ['通用宿主底座解耦、三大扩展能力、全链路性能优化与远程零克隆分发上线。'],
     sections: [

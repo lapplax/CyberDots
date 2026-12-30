@@ -131,11 +131,11 @@ export function HistoryTab({
 
       {usageLoading && usageRecords.length === 0 ? (
         <div className="flex items-center justify-center gap-2 py-16 text-xs text-neutral-500 dark:text-neutral-400">
-          <Sparkles className="h-4 w-4 animate-pulse text-[var(--bbg-skel-accent)]" />
+          <Sparkles className="h-4 w-4 animate-pulse text-[var(--cyberdots-skel-accent)]" />
           <span>{t('settings.loadingRecords', '正在加载使用记录…')}</span>
         </div>
       ) : filteredRecords.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[var(--bbg-skel-card-border)] py-12 text-center text-xs text-neutral-400 dark:text-neutral-500">
+        <div className="rounded-xl border border-dashed border-[var(--cyberdots-skel-card-border)] py-12 text-center text-xs text-neutral-400 dark:text-neutral-500">
           {t('settings.noRecords', '暂无匹配的调用记录')}
         </div>
       ) : (
@@ -163,12 +163,12 @@ export function HistoryTab({
               ? 'border-red-500/45 bg-red-500/[0.06] dark:border-red-500/40 dark:bg-red-500/[0.09]'
               : hasError
                 ? 'border-amber-500/45 bg-amber-500/[0.06] dark:border-amber-500/40 dark:bg-amber-500/[0.09]'
-                : 'border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)]';
+                : 'border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)]';
             const costToneClass = isInterrupted
               ? 'text-red-600 dark:text-red-400'
               : hasError
                 ? 'text-amber-600 dark:text-amber-400'
-                : 'text-[var(--bbg-skel-accent)]';
+                : 'text-[var(--cyberdots-skel-accent)]';
             const previewToneClass = isInterrupted
               ? 'text-red-600/90 dark:text-red-300/90'
               : hasError
@@ -189,7 +189,7 @@ export function HistoryTab({
                         onSelectConversation?.(rec.conversationId);
                         onClose();
                       }}
-                      className="inline-flex max-w-full cursor-pointer items-center gap-1 text-left text-xs font-semibold text-neutral-900 hover:text-[var(--bbg-skel-accent)] dark:text-neutral-100"
+                      className="inline-flex max-w-full cursor-pointer items-center gap-1 text-left text-xs font-semibold text-neutral-900 hover:text-[var(--cyberdots-skel-accent)] dark:text-neutral-100"
                     >
                       <span className="truncate">{displayTitle}</span>
                       <ArrowUpRight className="h-3 w-3 shrink-0 opacity-65" />

@@ -2,6 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  CYBERDOTS_CONFIG_FILENAME,
+  CYBERDOTS_LOCK_FILENAME,
+  LEGACY_CONFIG_FILENAME,
+  LEGACY_LOCK_FILENAME,
   LOCK_FILENAME,
   UI_LOCK_FILENAME,
   EngineError,
@@ -36,39 +40,65 @@ export function getRepoGitInfo(repoRoot, fallbackVersion) {
 }
 
 export function readCombinedLockState(targetRoot, { preferUiLock = false } = {}) {
-  const linggoLock = readJsonIfExists(join(targetRoot, LOCK_FILENAME));
+  const cyberdotsLock = readJsonIfExists(join(targetRoot, CYBERDOTS_LOCK_FILENAME));
+  const linggoLock = readJsonIfExists(join(targetRoot, LEGACY_LOCK_FILENAME));
   const uiLock = readJsonIfExists(join(targetRoot, UI_LOCK_FILENAME));
-  const activeLock = preferUiLock ? uiLock || linggoLock : linggoLock || uiLock;
+  const activeLock = preferUiLock
+    ? uiLock || cyberdotsLock || linggoLock
+    : cyberdotsLock || linggoLock || uiLock;
   if (!activeLock) return null;
 
   const sourceLockType = preferUiLock
     ? uiLock
       ? 'linggo-ui'
-      : 'linggo'
-    : linggoLock
-      ? 'linggo'
-      : 'linggo-ui';
+      : cyberdotsLock
+        ? 'cyberdots'
+        : 'linggo'
+    : cyberdotsLock
+      ? 'cyberdots'
+      : linggoLock
+        ? 'linggo'
+        : 'linggo-ui';
 
+  const activeLockFilename =
+    sourceLockType === 'cyberdots'
+      ? CYBERDOTS_LOCK_FILENAME
+      : sourceLockType === 'linggo'
+        ? LEGACY_LOCK_FILENAME
+        : UI_LOCK_FILENAME;
+
+  const primaryLock = cyberdotsLock || linggoLock;
   const items =
-    sourceLockType === 'linggo' && Array.isArray(linggoLock?.items)
-      ? linggoLock.items
-      : ['dot-wipe', 'ui-base'];
+    (sourceLockType === 'cyberdots' || sourceLockType === 'linggo') &&
+    Array.isArray(activeLock?.items)
+      ? activeLock.items
+      : Array.isArray(primaryLock?.items)
+        ? primaryLock.items
+        : ['dot-wipe', 'ui-base'];
 
-  const pathMap = activeLock.pathMap || uiLock?.pathMap || linggoLock?.pathMap || undefined;
+  const pathMap =
+    activeLock.pathMap || uiLock?.pathMap || cyberdotsLock?.pathMap || linggoLock?.pathMap || undefined;
   const verifyPaths =
-    activeLock.verifyPaths || uiLock?.verifyPaths || linggoLock?.verifyPaths || undefined;
-  const mode = activeLock.mode || uiLock?.mode || linggoLock?.mode || undefined;
+    activeLock.verifyPaths ||
+    uiLock?.verifyPaths ||
+    cyberdotsLock?.verifyPaths ||
+    linggoLock?.verifyPaths ||
+    undefined;
+  const mode = activeLock.mode || uiLock?.mode || cyberdotsLock?.mode || linggoLock?.mode || undefined;
   const sha256 = {
     ...(uiLock?.sha256 || {}),
     ...(linggoLock?.sha256 || {}),
+    ...(cyberdotsLock?.sha256 || {}),
     ...(activeLock?.sha256 || {}),
   };
 
   return {
     raw: activeLock,
+    cyberdotsLock,
     linggoLock,
     uiLock,
     sourceLockType,
+    activeLockFilename,
     items,
     pathMap,
     verifyPaths,
@@ -112,11 +142,17 @@ export function writeUiLock(repoRoot, registry, targetRoot, prevUiLock, fallback
   return lock;
 }
 
+export function resolveTargetLockFilename(prevState, defaultLockFilename = LOCK_FILENAME) {
+  if (prevState?.cyberdotsLock) return CYBERDOTS_LOCK_FILENAME;
+  if (prevState?.linggoLock) return LEGACY_LOCK_FILENAME;
+  return defaultLockFilename;
+}
+
 export function writeLinggoLock(
   repoRoot,
   registry,
   targetRoot,
-  { itemIds, checkedFiles, prevState = null, removedTargets }
+  { itemIds, checkedFiles, prevState = null, removedTargets, defaultLockFilename = LOCK_FILENAME }
 ) {
   const { commit, tag } = getRepoGitInfo(repoRoot, registry.version);
   const pathMap = prevState?.pathMap;
@@ -125,9 +161,10 @@ export function writeLinggoLock(
   const mergedSet = new Set([...(prevState?.items || []), ...itemIds]);
   const mergedItems = resolveItems(registry, Array.from(mergedSet));
   const sha256 = updateHashes(repoRoot, prevState?.sha256, checkedFiles, removedTargets);
+  const lockFilename = resolveTargetLockFilename(prevState, defaultLockFilename);
 
   const lock = {
-    name: registry.name || 'linggo',
+    name: lockFilename === CYBERDOTS_LOCK_FILENAME ? (registry.name || 'cyberdots') : 'linggo',
     version: registry.version,
     tag,
     commit,
@@ -138,9 +175,11 @@ export function writeLinggoLock(
     ...(verifyPaths ? { verifyPaths } : {}),
     sha256,
   };
-  writeFileSync(join(targetRoot, LOCK_FILENAME), JSON.stringify(lock, null, 2) + '\n', 'utf8');
-  return lock;
+  writeFileSync(join(targetRoot, lockFilename), JSON.stringify(lock, null, 2) + '\n', 'utf8');
+  return { ...lock, lockFilename };
 }
+
+export const writeProjectLock = writeLinggoLock;
 
 export function inspectHostDependencies(registry, targetRoot, itemIds) {
   const pkgPath = join(targetRoot, 'package.json');
@@ -215,12 +254,15 @@ export function initHostConfig({
   dryRun = false,
   profile = null,
   registry = null,
+  configFilename = LEGACY_CONFIG_FILENAME,
 }) {
   if (!existsSync(targetDir) || !statSync(targetDir).isDirectory()) {
     throw new EngineError(`目标目录不存在：${targetDir}`, 1);
   }
   const targetRoot = realpathSync(targetDir);
-  assertNoSymlink(targetRoot, 'linggo.config.json');
+  const targetConfigName =
+    configFilename === CYBERDOTS_CONFIG_FILENAME ? CYBERDOTS_CONFIG_FILENAME : LEGACY_CONFIG_FILENAME;
+  assertNoSymlink(targetRoot, targetConfigName);
 
   let normalizedRegistry = null;
   if (typeof registry === 'string' && registry.trim()) {
@@ -236,11 +278,11 @@ export function initHostConfig({
     normalizedRegistry = parsedUrl.toString().replace(/\/+$/, '');
   }
 
-  const configAbs = join(targetRoot, 'linggo.config.json');
+  const configAbs = join(targetRoot, targetConfigName);
   const existed = existsSync(configAbs);
   if (existed && !force && !dryRun) {
     throw new EngineError(
-      '目标目录已存在 linggo.config.json（如需重新探测覆盖请加 --force）',
+      `目标目录已存在 ${targetConfigName}（如需重新探测覆盖请加 --force）`,
       1
     );
   }
@@ -305,7 +347,7 @@ export function initHostConfig({
   return {
     dryRun,
     targetRoot,
-    configPath: 'linggo.config.json',
+    configPath: targetConfigName,
     existed,
     written: !dryRun,
     config,

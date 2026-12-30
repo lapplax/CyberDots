@@ -1,7 +1,9 @@
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import {
+  CYBERDOTS_LOCK_FILENAME,
   EngineError,
+  LEGACY_LOCK_FILENAME,
   addItems,
   diffItems,
   expandItemsFiles,
@@ -14,7 +16,7 @@ import {
   readTargetInstalledItemIds,
   readTargetRegistryUrl,
 } from '../remote-registry.mjs';
-import { classifyItem, MCP_TOOLS } from './tool-schemas.mjs';
+import { ALL_MCP_TOOLS, classifyItem } from './tool-schemas.mjs';
 
 const MAX_SOURCE_CHARS = 24000;
 
@@ -29,8 +31,15 @@ function assertTargetDir(targetDir) {
   return realpathSync(abs);
 }
 
+function normalizeActionName(name) {
+  if (typeof name !== 'string') return '';
+  if (name.startsWith('cyberdots_')) return name.slice('cyberdots_'.length);
+  if (name.startsWith('linggo_')) return name.slice('linggo_'.length);
+  return '';
+}
+
 export function validateToolArguments(name, args) {
-  const tool = MCP_TOOLS.find((entry) => entry.name === name);
+  const tool = ALL_MCP_TOOLS.find((entry) => entry.name === name);
   if (!tool) throw new EngineError(`未知工具: ${name}`, -32601);
   if (!args || typeof args !== 'object' || Array.isArray(args)) {
     throw new EngineError('工具参数必须是对象', 1);
@@ -51,11 +60,16 @@ export function validateToolArguments(name, args) {
   }
 }
 
-export function executeTool(repoRoot, name, args = {}) {
+export function executeTool(repoRoot, name, args = {}, options = {}) {
   validateToolArguments(name, args);
+  const action = normalizeActionName(name);
+  const defaultLockFilename =
+    options?.brand === 'cyberdots' || (typeof name === 'string' && name.startsWith('cyberdots_'))
+      ? CYBERDOTS_LOCK_FILENAME
+      : LEGACY_LOCK_FILENAME;
   const registry = loadRegistry(repoRoot);
 
-  if (name === 'linggo_list_items') {
+  if (action === 'list_items') {
     const layerFilter = args.layer || 'all';
     const fwFilter = args.framework || 'all';
     const items = Object.entries(registry.items)
@@ -83,6 +97,8 @@ export function executeTool(repoRoot, name, args = {}) {
       repoRoot,
       total: items.length,
       recommendedPresets: {
+        starterFull: ['starter-full'],
+        starterLite: ['starter-lite'],
         crossFrameworkShadcn: ['ui-tokens', 'core'],
         mantineAdminFull: ['ui-base', 'ui-controls', 'core'],
         standardProduction: ['production-starter'],
@@ -92,11 +108,11 @@ export function executeTool(repoRoot, name, args = {}) {
     };
   }
 
-  if (name === 'linggo_get_item') {
+  if (action === 'get_item') {
     const itemId = args.itemId;
     if (!itemId || !registry.items[itemId]) {
       throw new EngineError(
-        `未知模块 ID: ${itemId || '(empty)'}。请先调用 linggo_list_items 查看可用清单。`,
+        `未知模块 ID: ${itemId || '(empty)'}。请先调用 ${name.startsWith('cyberdots_') ? 'cyberdots_list_items' : 'linggo_list_items'} 查看可用清单。`,
         1
       );
     }
@@ -174,7 +190,7 @@ export function executeTool(repoRoot, name, args = {}) {
     return result;
   }
 
-  if (name === 'linggo_plan_install') {
+  if (action === 'plan_install') {
     const targetRoot = assertTargetDir(args.targetDir);
     const requested = Array.isArray(args.items) ? args.items : [];
     if (requested.length === 0) {
@@ -205,7 +221,7 @@ export function executeTool(repoRoot, name, args = {}) {
     };
   }
 
-  if (name === 'linggo_add_items') {
+  if (action === 'add_items') {
     const targetRoot = assertTargetDir(args.targetDir);
     const requested = Array.isArray(args.items) ? args.items : [];
     if (requested.length === 0) {
@@ -218,6 +234,7 @@ export function executeTool(repoRoot, name, args = {}) {
       force: Boolean(args.force),
       dryRun: Boolean(args.dryRun),
       noLock: Boolean(args.noLock),
+      defaultLockFilename,
     });
     return {
       ...result,
@@ -225,7 +242,7 @@ export function executeTool(repoRoot, name, args = {}) {
     };
   }
 
-  if (name === 'linggo_sync') {
+  if (action === 'sync') {
     const targetRoot = assertTargetDir(args.targetDir);
     const itemIds =
       Array.isArray(args.items) && args.items.length > 0 ? args.items : null;
@@ -235,10 +252,11 @@ export function executeTool(repoRoot, name, args = {}) {
       itemIds,
       force: Boolean(args.force),
       dryRun: Boolean(args.dryRun),
+      defaultLockFilename,
     });
   }
 
-  if (name === 'linggo_verify_and_diff') {
+  if (action === 'verify_and_diff') {
     const targetRoot = assertTargetDir(args.targetDir);
     const itemIds =
       Array.isArray(args.items) && args.items.length > 0 ? args.items : null;
@@ -263,22 +281,23 @@ export function executeTool(repoRoot, name, args = {}) {
 }
 
 export function resolveRemotePlanForMcp(name, args) {
-  if (name === 'linggo_list_items') {
+  const action = normalizeActionName(name);
+  if (action === 'list_items') {
     return { metadataOnly: true, requestedItems: null };
   }
-  if (name === 'linggo_get_item') {
+  if (action === 'get_item') {
     return {
       metadataOnly: false,
       requestedItems: typeof args?.itemId === 'string' ? [args.itemId] : null,
     };
   }
-  if (name === 'linggo_plan_install' || name === 'linggo_add_items') {
+  if (action === 'plan_install' || action === 'add_items') {
     return {
       metadataOnly: false,
       requestedItems: Array.isArray(args?.items) ? args.items : null,
     };
   }
-  if (name === 'linggo_sync' || name === 'linggo_verify_and_diff') {
+  if (action === 'sync' || action === 'verify_and_diff') {
     const targetDir = typeof args?.targetDir === 'string' ? args.targetDir : null;
     const requested = Array.isArray(args?.items) && args.items.length > 0 ? args.items : null;
     return {
@@ -292,6 +311,9 @@ export function resolveRemotePlanForMcp(name, args) {
 export function getEffectiveMcpRegistryUrl(args, explicitRegistryUrl) {
   if (typeof explicitRegistryUrl === 'string' && explicitRegistryUrl.trim()) {
     return explicitRegistryUrl.trim();
+  }
+  if (typeof process.env.CYBERDOTS_REGISTRY === 'string' && process.env.CYBERDOTS_REGISTRY.trim()) {
+    return process.env.CYBERDOTS_REGISTRY.trim();
   }
   if (typeof process.env.LINGGO_REGISTRY === 'string' && process.env.LINGGO_REGISTRY.trim()) {
     return process.env.LINGGO_REGISTRY.trim();

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { LingGoDotWipeOverlay } from '@/components/linggo/effects';
+import { DotWipeOverlay } from '@/components/common/DotWipeOverlay';
 
 /**
  * Next.js App Router 路由切换自动触发的六边形点阵扫光封装
@@ -25,5 +25,5 @@ export function RouteDotWipe() {
     }
   }, [pathname]);
 
-  return <LingGoDotWipeOverlay triggerKey={seq} />;
+  return <DotWipeOverlay triggerKey={seq} />;
 }

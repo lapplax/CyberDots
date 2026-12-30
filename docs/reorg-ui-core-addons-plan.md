@@ -114,7 +114,7 @@ node scripts/linggo.mjs verify --target <dir> [--items <item...>]
 
 ### 4. 双锁文件机制与旧脚本 100% 向后兼容
 
-> 关键约束：**所有下游项目的落盘目标路径（`target`）一字不改**，`bbg-official-2026`、`web-gm-2026`、`game-test-sg`、`travel-bill`、`demo` 及 `runtime-bridge.mjs` 全部零断链。
+> 关键约束：**所有下游项目的落盘目标路径（`target`）一字不改**，`host-admin-app`、`web-gm-2026`、`game-test-sg`、`travel-bill`、`demo` 及 `runtime-bridge.mjs` 全部零断链。
 
 #### 锁文件读写与联动规则（单一明确规则，禁止双锁漂移）
 

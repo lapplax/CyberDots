@@ -214,18 +214,18 @@ export function BillingTab({
 
       {usageLoading && !usageSummary ? (
         <div className="flex items-center justify-center gap-2 py-16 text-xs text-neutral-500 dark:text-neutral-400">
-          <Sparkles className="h-4 w-4 animate-pulse text-[var(--bbg-skel-accent)]" />
+          <Sparkles className="h-4 w-4 animate-pulse text-[var(--cyberdots-skel-accent)]" />
           <span>{t('settings.loadingUsage', '正在汇总 Token 与费用账单…')}</span>
         </div>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
+            <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3">
               <LingGoDotPerimeterOverlay radius={12} hoverOnly />
               <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                 {t('settings.totalCost', '预估总费用')}
               </div>
-              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--bbg-skel-accent)]">
+              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--cyberdots-skel-accent)]">
                 {formatCost(usageSummary?.estimatedCostUsd ?? 0, currencyMode, usdToCny)}
               </div>
               <div className="mt-0.5 font-mono text-[10px] tabular-nums text-neutral-400 dark:text-neutral-500">
@@ -238,7 +238,7 @@ export function BillingTab({
               </div>
             </div>
 
-            <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
+            <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3">
               <LingGoDotPerimeterOverlay radius={12} hoverOnly />
               <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                 {t('settings.totalTokens', '总 Token 消耗')}
@@ -254,7 +254,7 @@ export function BillingTab({
               </div>
             </div>
 
-            <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
+            <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3">
               <LingGoDotPerimeterOverlay radius={12} hoverOnly />
               <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                 {t('settings.runs', '调用轮次')}
@@ -269,7 +269,7 @@ export function BillingTab({
               </div>
             </div>
 
-            <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
+            <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3">
               <LingGoDotPerimeterOverlay radius={12} hoverOnly />
               <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                 {t('settings.toolsSessions', '工具与会话')}
@@ -285,7 +285,7 @@ export function BillingTab({
             </div>
           </div>
 
-          <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3.5">
+          <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3.5">
             <LingGoDotPerimeterOverlay radius={12} hoverOnly />
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
@@ -302,7 +302,7 @@ export function BillingTab({
               </div>
             ) : (
               <div>
-                <div className="bbg-tj-empty-slot flex h-28 items-end gap-1 rounded-lg px-2 pt-2">
+                <div className="cyberdots-tj-empty-slot flex h-28 items-end gap-1 rounded-lg px-2 pt-2">
                   {chartDaily.map((pt) => {
                     const pct =
                       maxDailyTokens > 0
@@ -326,7 +326,7 @@ export function BillingTab({
                               usdToCny
                             )}`}
                             style={{ height: `${pct}%` }}
-                            className="mx-auto w-full max-w-[24px] rounded-t-sm bg-[var(--bbg-skel-accent)] opacity-85 transition-all hover:opacity-100"
+                            className="mx-auto w-full max-w-[24px] rounded-t-sm bg-[var(--cyberdots-skel-accent)] opacity-85 transition-all hover:opacity-100"
                           />
                         ) : (
                           <div
@@ -359,7 +359,7 @@ export function BillingTab({
             )}
           </div>
 
-          <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3.5">
+          <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3.5">
             <LingGoDotPerimeterOverlay radius={12} hoverOnly glint={false} />
             <div className="mb-2.5 flex items-center justify-between">
               <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
@@ -381,7 +381,7 @@ export function BillingTab({
                   return (
                     <div
                       key={item.model}
-                      className="relative rounded-lg border border-dashed border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] px-3 py-2.5"
+                      className="relative rounded-lg border border-dashed border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] px-3 py-2.5"
                     >
                       <LingGoDotPerimeterOverlay radius={8} hoverOnly />
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -404,7 +404,7 @@ export function BillingTab({
                           )}
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold tabular-nums text-[var(--bbg-skel-accent)]">
+                          <span className="font-mono text-xs font-semibold tabular-nums text-[var(--cyberdots-skel-accent)]">
                             {formatCost(item.estimatedCostUsd, currencyMode, usdToCny)}
                           </span>
                           <ActionIcon
@@ -440,7 +440,7 @@ export function BillingTab({
                       </div>
 
                       {isEditing && (
-                        <div className="mt-2.5 flex flex-wrap items-end gap-2 border-t border-[var(--bbg-skel-card-border)] pt-2.5">
+                        <div className="mt-2.5 flex flex-wrap items-end gap-2 border-t border-[var(--cyberdots-skel-card-border)] pt-2.5">
                           <NumberInput
                             label={t('settings.inputPriceLabel', '输入单价 ($/1M)')}
                             className="w-32"

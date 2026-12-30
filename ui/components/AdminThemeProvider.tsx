@@ -16,7 +16,7 @@ import {
 
 export type AdminSiteThemeKey = 'mtai' | 'blue';
 
-export const ADMIN_THEME_STORAGE_KEY = 'bbg_admin_theme_v1';
+export const ADMIN_THEME_STORAGE_KEY = 'cyberdots_admin_theme_v1';
 
 const MOTION_EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
@@ -133,7 +133,7 @@ const sharedComponents = {
 
 /**
  * 后台统一主题色解析器：
- * - 对默认主色 / color="blue" 统一输出 CSS 变量（--bbg-mtai-*），由 :root[data-admin-theme] 在 CSS 层切换黑白或极简蓝
+ * - 对默认主色 / color="blue" 统一输出 CSS 变量（--cyberdots-mtai-*），由 :root[data-admin-theme] 在 CSS 层切换黑白或极简蓝
  * - 避免在客户端切换 MantineProvider 的 theme 对象导致 SSR/CSR 水合属性不一致
  * - 其它语义色（teal / green / red / orange / yellow / gray）完全保持 Mantine 默认高对比色阶
  */
@@ -142,33 +142,33 @@ const adminVariantColorResolver: VariantColorsResolver = (input) => {
   if (resolvedColor === 'blue') {
     if (input.variant === 'filled') {
       return {
-        background: 'var(--bbg-mtai-primary-bg)',
-        hover: 'var(--bbg-mtai-primary-hover)',
-        color: 'var(--bbg-mtai-primary-fg)',
+        background: 'var(--cyberdots-mtai-primary-bg)',
+        hover: 'var(--cyberdots-mtai-primary-hover)',
+        color: 'var(--cyberdots-mtai-primary-fg)',
         border: 'none',
       };
     }
     if (input.variant === 'light') {
       return {
-        background: 'var(--bbg-mtai-light-bg)',
-        hover: 'var(--bbg-mtai-light-hover)',
-        color: 'var(--bbg-mtai-light-fg)',
+        background: 'var(--cyberdots-mtai-light-bg)',
+        hover: 'var(--cyberdots-mtai-light-hover)',
+        color: 'var(--cyberdots-mtai-light-fg)',
         border: 'none',
       };
     }
     if (input.variant === 'outline') {
       return {
         background: 'transparent',
-        hover: 'var(--bbg-mtai-light-bg)',
-        color: 'var(--bbg-mtai-light-fg)',
-        border: '1px solid var(--bbg-mtai-border)',
+        hover: 'var(--cyberdots-mtai-light-bg)',
+        color: 'var(--cyberdots-mtai-light-fg)',
+        border: '1px solid var(--cyberdots-mtai-border)',
       };
     }
     if (input.variant === 'subtle') {
       return {
         background: 'transparent',
-        hover: 'var(--bbg-mtai-light-bg)',
-        color: 'var(--bbg-mtai-light-fg)',
+        hover: 'var(--cyberdots-mtai-light-bg)',
+        color: 'var(--cyberdots-mtai-light-fg)',
         border: 'none',
       };
     }
@@ -263,17 +263,17 @@ export default function AdminThemeProvider({
       const resolved: AdminSiteThemeKey = saved === 'blue' ? 'blue' : 'mtai';
       setSiteThemeState(resolved);
       document.documentElement.setAttribute('data-admin-theme', resolved);
-      document.documentElement.setAttribute('data-bbg-theme', resolved);
+      document.documentElement.setAttribute('data-cyberdots-theme', resolved);
     } catch {
       document.documentElement.setAttribute('data-admin-theme', 'mtai');
-      document.documentElement.setAttribute('data-bbg-theme', 'mtai');
+      document.documentElement.setAttribute('data-cyberdots-theme', 'mtai');
     }
   }, []);
 
   const setSiteTheme = useCallback((next: AdminSiteThemeKey) => {
     setSiteThemeState(next);
     document.documentElement.setAttribute('data-admin-theme', next);
-    document.documentElement.setAttribute('data-bbg-theme', next);
+    document.documentElement.setAttribute('data-cyberdots-theme', next);
     try {
       window.localStorage.setItem(ADMIN_THEME_STORAGE_KEY, next);
     } catch {

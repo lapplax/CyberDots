@@ -11,8 +11,8 @@ import {
 import {
   DOT_TRANSITION_MS,
   DOT_WIPE_EVENT,
-  LingGoDotWipeOverlay,
-} from './LingGoDotWipeOverlay';
+  DotWipeOverlay,
+} from '../common/DotWipeOverlay';
 import {
   DotSkeletonBox,
   DotTransitionProvider,
@@ -174,7 +174,7 @@ export function LingGoDynamicSkeletonOverlay({
             return (
               <div
                 key={n.id}
-                className="bbg-tj-ruler linggo-ruler opacity-70"
+                className="cyberdots-tj-ruler linggo-ruler opacity-70"
                 style={{
                   position: 'fixed',
                   top: n.top,
@@ -189,7 +189,7 @@ export function LingGoDynamicSkeletonOverlay({
             return (
               <div
                 key={n.id}
-                className="bbg-tj-leader linggo-leader opacity-50"
+                className="cyberdots-tj-leader linggo-leader opacity-50"
                 style={{
                   position: 'fixed',
                   top: n.top,
@@ -345,7 +345,7 @@ export function LingGoDotTransitionShell({
           waveSelectors={waveSelectors}
         />
         {enableWipe && (
-          <LingGoDotWipeOverlay
+          <DotWipeOverlay
             triggerKey={seq}
             excludeTopSelector={excludeTopSelector}
           />

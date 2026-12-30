@@ -128,20 +128,25 @@ test('handleReloadTrigger runs whitelisted cross-project sync/status actions and
     fs.mkdirSync(bridge.runtimeDir, { recursive: true });
     fs.writeFileSync(
       path.join(bridge.runtimeDir, 'hosts.json'),
-      JSON.stringify({ 'custom-host': '/tmp/custom-host-repo' }),
+      JSON.stringify({
+        'host-alpha': '/tmp/host-alpha-repo',
+        'host-beta': '/tmp/host-beta-repo',
+        'host-gamma': '/tmp/host-gamma-repo',
+        'custom-host': '/tmp/custom-host-repo',
+      }),
       'utf8'
     );
 
     const status = bridge.writeStatus();
-    assert.ok(status.allowed_hosts.includes('bbg-official-2026'));
+    assert.ok(status.allowed_hosts.includes('host-alpha'));
     assert.ok(status.allowed_hosts.includes('custom-host'));
 
     fs.writeFileSync(
       bridge.reloadFile,
       JSON.stringify({
-        sync_from_host: { target: 'bbg-official-2026', apply: true },
-        sync_ui: { command: 'verify', target: 'game-test-sg' },
-        host_status: ['travel-bill', 'custom-host'],
+        sync_from_host: { target: 'host-alpha', apply: true },
+        sync_ui: { command: 'verify', target: 'host-beta' },
+        host_status: ['host-gamma', 'custom-host'],
         reason: 'cross-project-test',
       }),
       'utf8'
@@ -151,15 +156,15 @@ test('handleReloadTrigger runs whitelisted cross-project sync/status actions and
     assert.deepEqual(calls, [
       {
         cmd: 'node',
-        args: ['scripts/sync-from-host.mjs', '/Users/jaymini/Code/bbg/bbg-official-2026', '--apply'],
+        args: ['scripts/sync-from-host.mjs', '/tmp/host-alpha-repo', '--apply'],
       },
       {
         cmd: 'node',
-        args: ['scripts/sync-ui.mjs', 'verify', '/Users/jaymini/Code/game-test-sg'],
+        args: ['scripts/sync-ui.mjs', 'verify', '/tmp/host-beta-repo'],
       },
       {
         cmd: 'git',
-        args: ['-C', '/Users/jaymini/Code/lab/travel-bill', 'status', '-sb'],
+        args: ['-C', '/tmp/host-gamma-repo', 'status', '-sb'],
       },
       {
         cmd: 'git',
@@ -170,7 +175,7 @@ test('handleReloadTrigger runs whitelisted cross-project sync/status actions and
     // Raw filesystem path must be rejected
     fs.writeFileSync(
       bridge.reloadFile,
-      JSON.stringify({ host_status: '/Users/jaymini/Code/bbg/bbg-official-2026' }),
+      JSON.stringify({ host_status: '/tmp/host-alpha-repo' }),
       'utf8'
     );
     const rawPathRes = bridge.handleReloadTrigger();
@@ -180,7 +185,7 @@ test('handleReloadTrigger runs whitelisted cross-project sync/status actions and
     // Unsafe sync_ui subcommand must be rejected
     fs.writeFileSync(
       bridge.reloadFile,
-      JSON.stringify({ sync_ui: { command: 'rm -rf', target: 'game-test-sg' } }),
+      JSON.stringify({ sync_ui: { command: 'rm -rf', target: 'host-beta' } }),
       'utf8'
     );
     const badCmdRes = bridge.handleReloadTrigger();

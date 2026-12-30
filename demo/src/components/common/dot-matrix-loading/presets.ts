@@ -47,7 +47,7 @@ export const PRESET_CONFIGS: Record<AdminSkeletonPreset, SkeletonPresetConfig> =
   },
   hub: {
     variant: 'hub',
-    title: 'BBGame 应用中心',
+    title: 'CyberDots 应用中心',
     subtitle: '选择官网、画布活动页或 S 级独立站进入独立管理工作台',
   },
   lottery: {

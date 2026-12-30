@@ -169,7 +169,7 @@ export function LandingView({
                       p="sm"
                       style={{
                         borderRadius: 8,
-                        border: '1px solid var(--bbg-border)',
+                        border: '1px solid var(--cyberdots-border)',
                       }}
                     >
                       <Box
@@ -178,7 +178,7 @@ export function LandingView({
                           height: 36,
                           borderRadius: 6,
                           background: sw.bg,
-                          border: '1px solid var(--bbg-border)',
+                          border: '1px solid var(--cyberdots-border)',
                         }}
                       />
                       <Text size="xs" fw={600}>{sw.label}</Text>

@@ -128,7 +128,7 @@ export function DotMatrixPageSkeleton({
             {resolvedFormCards.map((card) => (
               <div
                 key={card.title}
-                className="flex flex-col gap-3 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-4"
+                className="flex flex-col gap-3 rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-4"
               >
                 <div className="text-sm font-semibold text-neutral-800/85 dark:text-neutral-200/85">
                   {card.title}
@@ -146,7 +146,7 @@ export function DotMatrixPageSkeleton({
               </div>
             ))}
           </div>
-          <div className="rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-4">
+          <div className="rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-4">
             <GridlinedDotWave className="h-24" />
           </div>
         </div>
@@ -163,7 +163,7 @@ export function DotMatrixPageSkeleton({
         {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
 
         {resolvedTabs && resolvedTabs.length > 0 && (
-          <div className="flex flex-wrap items-center gap-4 border-b border-[var(--bbg-skel-card-border)] pb-2 text-xs">
+          <div className="flex flex-wrap items-center gap-4 border-b border-[var(--cyberdots-skel-card-border)] pb-2 text-xs">
             {resolvedTabs.map((tabLabel, idx) => (
               <span
                 key={tabLabel}
@@ -180,7 +180,7 @@ export function DotMatrixPageSkeleton({
           </div>
         )}
 
-        <div className="flex flex-col gap-3 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-4">
+        <div className="flex flex-col gap-3 rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <DotSkeletonBox className="h-3.5 w-72 max-w-full" />
             <DotSkeletonBox className="h-7 w-24 rounded-md" />
@@ -229,7 +229,7 @@ export function DotMatrixPageSkeleton({
           {resolvedFormCards.map((card) => (
             <div
               key={card.title}
-              className="flex flex-col gap-3 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-4"
+              className="flex flex-col gap-3 rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-4"
             >
               <div className="text-sm font-semibold text-neutral-800/85 dark:text-neutral-200/85">
                 {card.title}
@@ -248,7 +248,7 @@ export function DotMatrixPageSkeleton({
           ))}
         </div>
 
-        <div className="rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-4">
+        <div className="rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-4">
           <GridlinedDotWave className="h-24" />
         </div>
       </div>
@@ -289,7 +289,7 @@ export function DotMatrixPageSkeleton({
       </div>
 
       {resolvedTabs && resolvedTabs.length > 0 && (
-        <div className="flex flex-wrap items-center gap-4 border-b border-[var(--bbg-skel-card-border)] pb-2 text-xs">
+        <div className="flex flex-wrap items-center gap-4 border-b border-[var(--cyberdots-skel-card-border)] pb-2 text-xs">
           {resolvedTabs.map((tabLabel, idx) => (
             <span
               key={tabLabel}
@@ -311,7 +311,7 @@ export function DotMatrixPageSkeleton({
           {resolvedKpis.map((kpiLabel) => (
             <div
               key={kpiLabel}
-              className="flex flex-col gap-2 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-3.5"
+              className="flex flex-col gap-2 rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-3.5"
             >
               <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                 {kpiLabel}
@@ -323,7 +323,7 @@ export function DotMatrixPageSkeleton({
         </div>
       )}
 
-      <div className="flex flex-col gap-3 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-4">
+      <div className="flex flex-col gap-3 rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <DotSkeletonBox className="h-3.5 w-72 max-w-full" />
           <DotSkeletonBox className="h-7 w-24 rounded-md" />

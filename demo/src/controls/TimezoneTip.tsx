@@ -90,11 +90,11 @@ export function TimezoneTip({ value, zones, sourceTimezone = 'Asia/Shanghai' }: 
   if (rows.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-1 border-b border-[var(--bbg-border)] px-3 py-2 text-xs font-mono">
+    <div className="flex flex-col gap-1 border-b border-[var(--cyberdots-border)] px-3 py-2 text-xs font-mono">
       {rows.map((row) => (
         <div key={row.key} className="flex items-center justify-between gap-3">
-          <span className="shrink-0 text-[var(--bbg-text-muted)]">{row.label}</span>
-          <span className="truncate font-semibold text-[var(--bbg-text-primary)]">{row.text}</span>
+          <span className="shrink-0 text-[var(--cyberdots-text-muted)]">{row.label}</span>
+          <span className="truncate font-semibold text-[var(--cyberdots-text-primary)]">{row.text}</span>
         </div>
       ))}
     </div>

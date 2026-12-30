@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 构建可静态托管的 LingGo Registry 产物（shadcn 风格静态 JSON + llms.txt）
+ * 构建可静态托管的 CyberDots Registry 产物（shadcn 风格静态 JSON + llms.txt）
  *
  * 默认输出到 dist/registry/：
  *   - index.json        轻量目录索引
@@ -40,15 +40,16 @@ export function buildRegistryDist({
 
   const indexItems = {};
   const llmsLines = [
-    `# LingGo Registry v${registry.version}`,
+    `# CyberDots Registry v${registry.version}`,
     '',
-    '可静态托管的 LingGo 模块清单，供无本地 clone 宿主通过 `--registry <url>` 或 MCP `LINGGO_REGISTRY` 拉取。',
+    '可静态托管的 CyberDots 模块与内置 LingGo（灵构）Agent 套件清单，供无本地 clone 宿主通过 `--registry <url>`、环境变量 `CYBERDOTS_REGISTRY`（兼容 `LINGGO_REGISTRY`）或 MCP 拉取。',
     normalizedBase ? `Base URL: ${normalizedBase}` : '',
     '',
     '## Quick Start',
-    '- Standard Production: `linggo init --target <dir> --registry <url> && linggo add production-starter --target <dir>`',
-    '- Headless Server: `linggo init --target <dir> --profile headless --registry <url> && linggo add server --target <dir>`',
-    '- Production Verify: `linggo verify --target <dir> --profile production`',
+    '- Full Preset: `node scripts/cyberdots.mjs init --target <dir> --registry <url> && node scripts/cyberdots.mjs add starter-full --target <dir>`',
+    '- Lite Preset: `node scripts/cyberdots.mjs init --target <dir> --registry <url> && node scripts/cyberdots.mjs add starter-lite --target <dir>`',
+    '- Headless Server: `node scripts/cyberdots.mjs init --target <dir> --profile headless --registry <url> && node scripts/cyberdots.mjs add server --target <dir>`',
+    '- Production Verify: `node scripts/cyberdots.mjs verify --target <dir> --profile production`',
     '',
     '## Items',
   ].filter(Boolean);
@@ -121,7 +122,7 @@ export function buildRegistryDist({
   }
 
   const indexPayload = {
-    name: registry.name || 'linggo',
+    name: registry.name || 'cyberdots',
     version: registry.version,
     generatedAt: new Date().toISOString(),
     ...(normalizedBase ? { baseUrl: normalizedBase } : {}),

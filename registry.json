@@ -1,13 +1,18 @@
 {
-  "name": "linggo",
-  "version": "1.8.0",
+  "name": "cyberdots",
+  "version": "2.0.0",
   "items": {
     "dot-wipe": {
       "type": "ui:effect",
       "ownership": "managed",
-      "description": "全屏六边形点阵扫光过场组件（唯一源）",
+      "description": "全屏六边形点阵扫光过场组件（主源 DotWipeOverlay + 兼容桥接 LingGoDotWipeOverlay）",
       "registryDependencies": [],
       "files": [
+        {
+          "source": "ui/effects/DotWipeOverlay.tsx",
+          "target": "src/components/common/DotWipeOverlay.tsx",
+          "kind": "file"
+        },
         {
           "source": "ui/effects/LingGoDotWipeOverlay.tsx",
           "target": "src/components/linggo/LingGoDotWipeOverlay.tsx",
@@ -48,6 +53,11 @@
           "source": "ui/effects/dot-matrix-loading",
           "target": "src/components/common/dot-matrix-loading",
           "kind": "dir"
+        },
+        {
+          "source": "ui/components/CyberDotsMark.tsx",
+          "target": "src/components/common/CyberDotsMark.tsx",
+          "kind": "file"
         },
         {
           "source": "ui/components/BrandDotLogo.tsx",
@@ -105,7 +115,7 @@
       "type": "ui:base",
       "ownership": "managed",
       "description": "LingGo UI Mantine 全量组合包（向后兼容别名：ui-tokens + ui-mantine）",
-      "docs": "在 globals.css 中引入 globals-custom.css，并在根 layout.tsx 用 <AdminThemeProvider> 包裹 <body className=\"bbg-admin-body\">。",
+      "docs": "在 globals.css 中引入 globals-custom.css，并在根 layout.tsx 用 <AdminThemeProvider> 包裹 <body className=\"cyberdots-admin-body\">。",
       "registryDependencies": [
         "ui-tokens",
         "ui-mantine"
@@ -122,7 +132,7 @@
         ],
         "layoutContains": [
           "AdminThemeProvider",
-          "bbg-admin-body"
+          "cyberdots-admin-body"
         ],
         "requireRealLingGoDrawer": true
       }
@@ -588,6 +598,37 @@
           "kind": "file"
         }
       ]
+    },
+    "starter-full": {
+      "type": "preset",
+      "ownership": "owned",
+      "description": "一键整套方案：完整 CyberDots 赛博点阵 UI（基础 + 控件）+ 生产级灵构（LingGo）AI Agent 套件",
+      "docs": "1) 补齐 src/lib/linggo-adapter/context.ts 真实鉴权与 Prisma/MySQL 存储；2) 在 globals.css 引入 globals-custom.css 并在根 layout.tsx 用 <AdminThemeProvider> 包裹 <body className=\"cyberdots-admin-body\">；3) 运行 node scripts/cyberdots.mjs verify --target <dir> --profile production。",
+      "registryDependencies": [
+        "ui-base",
+        "ui-controls",
+        "production-starter"
+      ],
+      "conflictsWith": [
+        "core-starter",
+        "starter-lite"
+      ],
+      "files": []
+    },
+    "starter-lite": {
+      "type": "preset",
+      "ownership": "owned",
+      "description": "轻量整套方案：CyberDots 基础赛博点阵 UI + 轻量级灵构（LingGo）AI Agent 套件",
+      "docs": "1) 在 globals.css 引入 globals-custom.css 与 linggo.css，并在根 layout.tsx 用 <AdminThemeProvider> 包裹 <body className=\"cyberdots-admin-body\"> 并挂载 <LingGoMount />；2) 生产多用户请改用 starter-full 或 production-starter。",
+      "registryDependencies": [
+        "ui-base",
+        "core-starter"
+      ],
+      "conflictsWith": [
+        "production-starter",
+        "starter-full"
+      ],
+      "files": []
     }
   }
 }

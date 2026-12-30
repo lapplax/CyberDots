@@ -67,7 +67,7 @@ function makeMinimalNextHost(dir, { withDrawer = true, withDbStore = true } = {}
   writeFileSync(join(dir, 'src/app/globals.css'), '@import "./globals-custom.css";\n', 'utf8');
   writeFileSync(
     join(dir, 'src/app/layout.tsx'),
-    'export default function Layout({ children }: any) { return <body className="bbg-admin-body"><AdminThemeProvider>{children}</AdminThemeProvider></body>; }\n',
+    'export default function Layout({ children }: any) { return <body className="cyberdots-admin-body"><AdminThemeProvider>{children}</AdminThemeProvider></body>; }\n',
     'utf8'
   );
   if (withDrawer) {
@@ -87,12 +87,12 @@ function makeMinimalNextHost(dir, { withDrawer = true, withDbStore = true } = {}
   }
 }
 
-test('1. 拓扑依赖解析、24 个 Item 声明、过滤规则、安全拦截与依赖体检', () => {
+test('1. 拓扑依赖解析、26 个 Item 声明、过滤规则、安全拦截与依赖体检', () => {
   const registry = loadRegistry(realRepoRoot);
   const deps = JSON.parse(readFileSync(join(realRepoRoot, 'package.deps.json'), 'utf8'));
   assert.equal(registry.version, deps.version);
   assert.match(registry.version, /^\d+\.\d+\.\d+$/);
-  assert.equal(Object.keys(registry.items).length, 24);
+  assert.equal(Object.keys(registry.items).length, 26);
 
   assert.deepEqual(resolveItems(registry, ['core-starter']), [
     'core-runtime',
@@ -122,7 +122,7 @@ test('1. 拓扑依赖解析、24 个 Item 声明、过滤规则、安全拦截�
   const listRes = runNode(join(realRepoRoot, 'scripts/linggo.mjs'), ['list', '--json']);
   assert.equal(listRes.status, 0);
   const parsedList = JSON.parse(listRes.stdout);
-  assert.equal(Object.keys(parsedList.items).length, 24);
+  assert.equal(Object.keys(parsedList.items).length, 26);
 
   // Verify symlink blocking and ignored files (.DS_Store / __pycache__ / *.pyc)
   const mockRepo = createIsolatedRepo();

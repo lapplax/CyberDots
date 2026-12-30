@@ -44,7 +44,7 @@ export function DrawerWakeTab({
     >
       <LingGoMark
         framed
-        className={`h-5 w-5 shrink-0 ${hasRunningTask ? 'bbg-linggo-breathe' : ''}`}
+        className={`h-5 w-5 shrink-0 ${hasRunningTask ? 'cyberdots-linggo-breathe' : ''}`}
       />
       <span className="text-xs font-bold tracking-wider [writing-mode:vertical-rl]">
         {resolvedWakeLabel}
@@ -88,7 +88,7 @@ export function DrawerHeader({
       </ActionIcon>
       <LingGoMark
         framed
-        className={`h-7 w-7 shrink-0 ${theme.iconClass} ${streaming ? 'bbg-linggo-breathe' : ''}`}
+        className={`h-7 w-7 shrink-0 ${theme.iconClass} ${streaming ? 'cyberdots-linggo-breathe' : ''}`}
       />
       <div className="min-w-0">
         <div className="flex items-center gap-2">

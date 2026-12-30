@@ -56,7 +56,7 @@ export function LgCollapse({
 }
 
 const BTN_FILLED_CLASS: Record<LgTone, string> = {
-  blue: 'bg-[var(--bbg-mtai-primary-bg,#262624)] text-[var(--bbg-mtai-primary-fg,#fafafa)] hover:bg-[var(--bbg-mtai-primary-hover,#171716)] border-transparent',
+  blue: 'bg-[var(--cyberdots-mtai-primary-bg,#262624)] text-[var(--cyberdots-mtai-primary-fg,#fafafa)] hover:bg-[var(--cyberdots-mtai-primary-hover,#171716)] border-transparent',
   teal: 'bg-teal-600 text-white hover:bg-teal-700 border-transparent',
   yellow: 'bg-amber-500 text-neutral-950 hover:bg-amber-600 border-transparent',
   orange: 'bg-orange-600 text-white hover:bg-orange-700 border-transparent',
@@ -65,7 +65,7 @@ const BTN_FILLED_CLASS: Record<LgTone, string> = {
 };
 
 const BTN_LIGHT_CLASS: Record<LgTone, string> = {
-  blue: 'bg-[var(--bbg-mtai-light-bg,rgba(23,23,22,0.07))] text-[var(--bbg-mtai-light-fg,#171716)] hover:bg-[var(--bbg-mtai-light-hover,rgba(23,23,22,0.13))] border-transparent',
+  blue: 'bg-[var(--cyberdots-mtai-light-bg,rgba(23,23,22,0.07))] text-[var(--cyberdots-mtai-light-fg,#171716)] hover:bg-[var(--cyberdots-mtai-light-hover,rgba(23,23,22,0.13))] border-transparent',
   teal: 'bg-teal-500/12 text-teal-700 hover:bg-teal-500/20 dark:text-teal-300 border-transparent',
   yellow: 'bg-amber-500/15 text-amber-800 hover:bg-amber-500/24 dark:text-amber-300 border-transparent',
   orange: 'bg-orange-500/14 text-orange-700 hover:bg-orange-500/22 dark:text-orange-300 border-transparent',
@@ -105,8 +105,8 @@ export function LgButton({
       : variant === 'light'
         ? BTN_LIGHT_CLASS[tone]
         : variant === 'subtle'
-          ? 'bg-transparent text-[var(--bbg-text-muted,#73736e)] hover:bg-[var(--bbg-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--bbg-text,#171716)] border-transparent'
-          : 'bg-[var(--bbg-surface,#ffffff)] text-[var(--bbg-text,#171716)] border-[var(--bbg-border-strong,#d4d4d1)] hover:bg-[var(--bbg-surface-subtle,#f6f6f4)]';
+          ? 'bg-transparent text-[var(--cyberdots-text-muted,#73736e)] hover:bg-[var(--cyberdots-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--cyberdots-text,#171716)] border-transparent'
+          : 'bg-[var(--cyberdots-surface,#ffffff)] text-[var(--cyberdots-text,#171716)] border-[var(--cyberdots-border-strong,#d4d4d1)] hover:bg-[var(--cyberdots-surface-subtle,#f6f6f4)]';
   const sizeCls =
     size === 'compact-xs'
       ? 'h-6 px-2.5 text-[11px] gap-1'
@@ -150,8 +150,8 @@ export function LgIconButton({
   const sizeCls = size === 'xs' ? 'h-6 w-6' : size === 'md' ? 'h-8 w-8' : 'h-7 w-7';
   const varCls =
     variant === 'default'
-      ? 'border border-[var(--bbg-border-strong,#d4d4d1)] bg-[var(--bbg-surface,#ffffff)] text-[var(--bbg-text,#171716)] hover:bg-[var(--bbg-surface-subtle,#f6f6f4)]'
-      : 'border border-transparent bg-transparent text-[var(--bbg-text-muted,#73736e)] hover:bg-[var(--bbg-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--bbg-text,#171716)]';
+      ? 'border border-[var(--cyberdots-border-strong,#d4d4d1)] bg-[var(--cyberdots-surface,#ffffff)] text-[var(--cyberdots-text,#171716)] hover:bg-[var(--cyberdots-surface-subtle,#f6f6f4)]'
+      : 'border border-transparent bg-transparent text-[var(--cyberdots-text-muted,#73736e)] hover:bg-[var(--cyberdots-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--cyberdots-text,#171716)]';
   return (
     <button
       type="button"
@@ -221,7 +221,7 @@ export function LgSegmented({
   return (
     <div
       role="radiogroup"
-      className="inline-flex items-center rounded-lg border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-subtle,#f6f6f4)] p-0.5"
+      className="inline-flex items-center rounded-lg border border-[var(--cyberdots-border,#e5e5e2)] bg-[var(--cyberdots-surface-subtle,#f6f6f4)] p-0.5"
     >
       {data.map((opt) => {
         const active = opt.value === value;
@@ -234,8 +234,8 @@ export function LgSegmented({
             onClick={() => onChange(opt.value)}
             className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium transition-all whitespace-nowrap ${
               active
-                ? 'bg-[var(--bbg-surface,#ffffff)] text-[var(--bbg-text,#171716)] shadow-xs'
-                : 'text-[var(--bbg-text-muted,#73736e)] hover:text-[var(--bbg-text,#171716)]'
+                ? 'bg-[var(--cyberdots-surface,#ffffff)] text-[var(--cyberdots-text,#171716)] shadow-xs'
+                : 'text-[var(--cyberdots-text-muted,#73736e)] hover:text-[var(--cyberdots-text,#171716)]'
             }`}
           >
             {opt.label}
@@ -260,9 +260,9 @@ export function LgSwitch({
   return (
     <label className="flex cursor-pointer items-center justify-between gap-3">
       <div className="min-w-0">
-        <div className="text-xs font-semibold text-[var(--bbg-text,#171716)]">{label}</div>
+        <div className="text-xs font-semibold text-[var(--cyberdots-text,#171716)]">{label}</div>
         {description && (
-          <div className="mt-0.5 text-[11px] text-[var(--bbg-text-muted,#73736e)]">
+          <div className="mt-0.5 text-[11px] text-[var(--cyberdots-text-muted,#73736e)]">
             {description}
           </div>
         )}
@@ -274,8 +274,8 @@ export function LgSwitch({
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
           checked
-            ? 'border-transparent bg-[var(--bbg-mtai-primary-bg,#262624)]'
-            : 'border-[var(--bbg-border-strong,#d4d4d1)] bg-[var(--bbg-surface-subtle,#e5e5e2)]'
+            ? 'border-transparent bg-[var(--cyberdots-mtai-primary-bg,#262624)]'
+            : 'border-[var(--cyberdots-border-strong,#d4d4d1)] bg-[var(--cyberdots-surface-subtle,#e5e5e2)]'
         }`}
       >
         <span
@@ -327,7 +327,7 @@ export function LgTextInput({
         disabled={disabled}
         placeholder={placeholder}
         onChange={(e) => onChange(e.currentTarget.value)}
-        className={`w-full rounded-lg border border-[var(--bbg-border-strong,#d4d4d1)] bg-[var(--bbg-surface,#ffffff)] py-1.5 text-xs text-[var(--bbg-text,#171716)] outline-none transition-colors placeholder:text-[var(--bbg-text-muted,#73736e)]/70 focus:border-[var(--bbg-accent,#262624)] disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`w-full rounded-lg border border-[var(--cyberdots-border-strong,#d4d4d1)] bg-[var(--cyberdots-surface,#ffffff)] py-1.5 text-xs text-[var(--cyberdots-text,#171716)] outline-none transition-colors placeholder:text-[var(--cyberdots-text-muted,#73736e)]/70 focus:border-[var(--cyberdots-accent,#262624)] disabled:cursor-not-allowed disabled:opacity-60 ${
           leftSection ? 'pl-8 pr-2.5' : 'px-2.5'
         }`}
       />
@@ -336,13 +336,13 @@ export function LgTextInput({
   return (
     <div className={`space-y-1 ${className}`}>
       {label && (
-        <div className="text-xs font-medium text-[var(--bbg-text,#171716)]">
+        <div className="text-xs font-medium text-[var(--cyberdots-text,#171716)]">
           {label}
           {required && <span className="ml-0.5 text-red-500">*</span>}
         </div>
       )}
       {description && (
-        <div className="text-[11px] text-[var(--bbg-text-muted,#73736e)]">{description}</div>
+        <div className="text-[11px] text-[var(--cyberdots-text-muted,#73736e)]">{description}</div>
       )}
       {wrapInput ? wrapInput(inputNode) : inputNode}
     </div>
@@ -376,14 +376,14 @@ export function LgPasswordInput({
         disabled={disabled}
         placeholder={placeholder}
         onChange={(e) => onChange(e.currentTarget.value)}
-        className="w-full rounded-lg border border-[var(--bbg-border-strong,#d4d4d1)] bg-[var(--bbg-surface,#ffffff)] py-1.5 pl-2.5 pr-8 text-xs text-[var(--bbg-text,#171716)] outline-none transition-colors placeholder:text-[var(--bbg-text-muted,#73736e)]/70 focus:border-[var(--bbg-accent,#262624)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-lg border border-[var(--cyberdots-border-strong,#d4d4d1)] bg-[var(--cyberdots-surface,#ffffff)] py-1.5 pl-2.5 pr-8 text-xs text-[var(--cyberdots-text,#171716)] outline-none transition-colors placeholder:text-[var(--cyberdots-text-muted,#73736e)]/70 focus:border-[var(--cyberdots-accent,#262624)] disabled:cursor-not-allowed disabled:opacity-60"
       />
       <button
         type="button"
         disabled={disabled}
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? t('primitives.hideKey', '隐藏密钥') : t('primitives.showKey', '显示密钥')}
-        className="absolute right-2 inline-flex cursor-pointer items-center text-[var(--bbg-text-muted,#73736e)] hover:text-[var(--bbg-text,#171716)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="absolute right-2 inline-flex cursor-pointer items-center text-[var(--cyberdots-text-muted,#73736e)] hover:text-[var(--cyberdots-text,#171716)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {visible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
       </button>
@@ -391,9 +391,9 @@ export function LgPasswordInput({
   );
   return (
     <div className="space-y-1">
-      {label && <div className="text-xs font-medium text-[var(--bbg-text,#171716)]">{label}</div>}
+      {label && <div className="text-xs font-medium text-[var(--cyberdots-text,#171716)]">{label}</div>}
       {description && (
-        <div className="text-[11px] text-[var(--bbg-text-muted,#73736e)]">{description}</div>
+        <div className="text-[11px] text-[var(--cyberdots-text-muted,#73736e)]">{description}</div>
       )}
       {wrapInput ? wrapInput(inputNode) : inputNode}
     </div>
@@ -417,14 +417,14 @@ export function LgNumberInput({
 }) {
   return (
     <div className={`space-y-1 ${className}`}>
-      {label && <div className="text-[11px] font-medium text-[var(--bbg-text,#171716)]">{label}</div>}
+      {label && <div className="text-[11px] font-medium text-[var(--cyberdots-text,#171716)]">{label}</div>}
       <input
         type="number"
         min={min}
         step={step}
         value={value}
         onChange={(e) => onChange(e.currentTarget.value)}
-        className="w-full rounded-lg border border-[var(--bbg-border-strong,#d4d4d1)] bg-[var(--bbg-surface,#ffffff)] px-2.5 py-1 text-xs text-[var(--bbg-text,#171716)] outline-none transition-colors focus:border-[var(--bbg-accent,#262624)]"
+        className="w-full rounded-lg border border-[var(--cyberdots-border-strong,#d4d4d1)] bg-[var(--cyberdots-surface,#ffffff)] px-2.5 py-1 text-xs text-[var(--cyberdots-text,#171716)] outline-none transition-colors focus:border-[var(--cyberdots-accent,#262624)]"
       />
     </div>
   );
@@ -445,7 +445,7 @@ export function LgSelect({
     <select
       value={value}
       onChange={(e) => onChange(e.currentTarget.value)}
-      className={`cursor-pointer rounded-lg border border-[var(--bbg-border-strong,#d4d4d1)] bg-[var(--bbg-surface,#ffffff)] px-2.5 py-1.5 text-xs text-[var(--bbg-text,#171716)] outline-none transition-colors focus:border-[var(--bbg-accent,#262624)] ${className}`}
+      className={`cursor-pointer rounded-lg border border-[var(--cyberdots-border-strong,#d4d4d1)] bg-[var(--cyberdots-surface,#ffffff)] px-2.5 py-1.5 text-xs text-[var(--cyberdots-text,#171716)] outline-none transition-colors focus:border-[var(--cyberdots-accent,#262624)] ${className}`}
     >
       {data.map((opt) => (
         <option key={opt.value} value={opt.value}>
@@ -500,24 +500,24 @@ export function LgModal({
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[var(--bbg-overlay,rgba(0,0,0,0.45))] backdrop-blur-[3px]"
+        className="fixed inset-0 bg-[var(--cyberdots-overlay,rgba(0,0,0,0.45))] backdrop-blur-[3px]"
       />
       <div
         style={{ maxWidth, width: '100%' }}
         className={
           bare
             ? 'relative z-10 max-h-[90vh]'
-            : 'relative z-10 flex max-h-[90vh] flex-col overflow-hidden rounded-xl border border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface-elevated,#ffffff)] text-[var(--bbg-text,#171716)] shadow-[var(--bbg-shadow-lg)]'
+            : 'relative z-10 flex max-h-[90vh] flex-col overflow-hidden rounded-xl border border-[var(--cyberdots-border,#e5e5e2)] bg-[var(--cyberdots-surface-elevated,#ffffff)] text-[var(--cyberdots-text,#171716)] shadow-[var(--cyberdots-shadow-lg)]'
         }
       >
         {!bare && (
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--bbg-border,#e5e5e2)] px-4 py-3">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--cyberdots-border,#e5e5e2)] px-4 py-3">
             <div className="min-w-0 flex-1 text-sm font-semibold">{title}</div>
             <button
               type="button"
               onClick={onClose}
               aria-label={t('primitives.closeModal', '关闭弹窗')}
-              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--bbg-text-muted,#73736e)] transition-colors hover:bg-[var(--bbg-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--bbg-text,#171716)]"
+              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--cyberdots-text-muted,#73736e)] transition-colors hover:bg-[var(--cyberdots-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--cyberdots-text,#171716)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -573,7 +573,7 @@ export function LgDrawer({
       <div
         onClick={onClose}
         style={{ transitionDuration: `${transitionMs}ms` }}
-        className={`fixed inset-0 bg-[var(--bbg-overlay,rgba(0,0,0,0.38))] backdrop-blur-[2px] transition-opacity ${
+        className={`fixed inset-0 bg-[var(--cyberdots-overlay,rgba(0,0,0,0.38))] backdrop-blur-[2px] transition-opacity ${
           opened ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -584,17 +584,17 @@ export function LgDrawer({
           width: `min(${width}px, 100vw)`,
           transitionDuration: `${transitionMs}ms`,
         }}
-        className={`fixed bottom-0 right-0 top-0 z-10 flex flex-col border-l border-[var(--bbg-border,#e5e5e2)] bg-[var(--bbg-surface,#ffffff)] text-[var(--bbg-text,#171716)] shadow-[var(--bbg-shadow-lg)] transition-transform ease-out ${
+        className={`fixed bottom-0 right-0 top-0 z-10 flex flex-col border-l border-[var(--cyberdots-border,#e5e5e2)] bg-[var(--cyberdots-surface,#ffffff)] text-[var(--cyberdots-text,#171716)] shadow-[var(--cyberdots-shadow-lg)] transition-transform ease-out ${
           opened ? 'translate-x-0' : 'translate-x-full'
         } ${className}`}
       >
-        <div className="flex min-h-[56px] shrink-0 items-center justify-between gap-2 border-b border-[var(--bbg-mtai-border,rgba(128,128,128,0.2))] px-3.5 py-2.5">
+        <div className="flex min-h-[56px] shrink-0 items-center justify-between gap-2 border-b border-[var(--cyberdots-mtai-border,rgba(128,128,128,0.2))] px-3.5 py-2.5">
           <div className="min-w-0 flex-1">{header}</div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('primitives.closeDrawer', '关闭助手抽屉')}
-            className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--bbg-text-muted,#73736e)] transition-colors hover:bg-[var(--bbg-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--bbg-text,#171716)]"
+            className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--cyberdots-text-muted,#73736e)] transition-colors hover:bg-[var(--cyberdots-surface-hover,rgba(23,23,22,0.06))] hover:text-[var(--cyberdots-text,#171716)]"
           >
             <X className="h-4 w-4" />
           </button>

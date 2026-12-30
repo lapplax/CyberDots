@@ -191,9 +191,9 @@ export default function DotLogoWorkbench() {
         style={{
           borderRadius: 10,
           border: dragOver
-            ? '1.5px dashed var(--bbg-mtai-primary-bg, #2563eb)'
-            : '1px dashed var(--bbg-border-strong, #d4d4d1)',
-          background: 'var(--bbg-surface-subtle, rgba(23,23,22,0.02))',
+            ? '1.5px dashed var(--cyberdots-mtai-primary-bg, #2563eb)'
+            : '1px dashed var(--cyberdots-border-strong, #d4d4d1)',
+          background: 'var(--cyberdots-surface-subtle, rgba(23,23,22,0.02))',
           transition: 'border-color 150ms ease',
         }}
       >
@@ -214,7 +214,7 @@ export default function DotLogoWorkbench() {
                 width: 40,
                 height: 40,
                 borderRadius: 8,
-                border: '1px solid var(--bbg-border)',
+                border: '1px solid var(--cyberdots-border)',
                 background: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
@@ -349,8 +349,8 @@ export default function DotLogoWorkbench() {
           p="md"
           style={{
             borderRadius: 10,
-            border: '1px solid var(--bbg-border)',
-            background: 'var(--bbg-surface)',
+            border: '1px solid var(--cyberdots-border)',
+            background: 'var(--cyberdots-surface)',
           }}
         >
           <Group justify="space-between" mb="xs" wrap="wrap" gap="xs">
@@ -408,8 +408,8 @@ export default function DotLogoWorkbench() {
                 width="93.75"
                 height="93.75"
                 rx="21.875"
-                fill={accent === 'gold' ? '#141413' : 'var(--bbg-surface, #ffffff)'}
-                stroke={accent === 'gold' ? '#2e2e2b' : 'var(--bbg-border, #e5e5e2)'}
+                fill={accent === 'gold' ? '#141413' : 'var(--cyberdots-surface, #ffffff)'}
+                stroke={accent === 'gold' ? '#2e2e2b' : 'var(--cyberdots-border, #e5e5e2)'}
                 strokeWidth="4.6875"
               />
               {rows.map((row, gy) =>
@@ -432,10 +432,10 @@ export default function DotLogoWorkbench() {
                           isLit
                             ? accent === 'gold'
                               ? '#f6ce18'
-                              : 'var(--bbg-text, #171716)'
+                              : 'var(--cyberdots-text, #171716)'
                             : accent === 'gold'
                               ? '#3a3a36'
-                              : 'var(--bbg-border, #d4d4d1)'
+                              : 'var(--cyberdots-border, #d4d4d1)'
                         }
                       />
                     </g>
@@ -461,8 +461,8 @@ export default function DotLogoWorkbench() {
             p="md"
             style={{
               borderRadius: 10,
-              border: '1px solid var(--bbg-border)',
-              background: 'var(--bbg-surface)',
+              border: '1px solid var(--cyberdots-border)',
+              background: 'var(--cyberdots-surface)',
               flex: 1,
             }}
           >
@@ -498,7 +498,7 @@ export default function DotLogoWorkbench() {
                   style={{
                     borderRadius: 8,
                     background: panel.bg,
-                    border: '1px solid var(--bbg-border)',
+                    border: '1px solid var(--cyberdots-border)',
                   }}
                 >
                   <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
@@ -533,8 +533,8 @@ export default function DotLogoWorkbench() {
             p="sm"
             style={{
               borderRadius: 10,
-              border: '1px solid var(--bbg-border)',
-              background: 'var(--bbg-surface)',
+              border: '1px solid var(--cyberdots-border)',
+              background: 'var(--cyberdots-surface)',
             }}
           >
             <Group gap="xs" mb="xs" align="flex-end" wrap="wrap">

@@ -16,8 +16,8 @@ export interface LocaleMeta {
 }
 
 export const DEFAULT_LOCALE: SiteLocale = 'zh_CN';
-export const LOCALE_COOKIE_NAME = 'bbg_locale';
-export const LOCALE_STORAGE_KEY = 'bbg_locale';
+export const LOCALE_COOKIE_NAME = 'cyberdots_locale';
+export const LOCALE_STORAGE_KEY = 'cyberdots_locale';
 export const LOCALE_CHANGE_EVENT = 'linggo:locale-change';
 
 export function normalizeLocale(input?: string | null): SiteLocale {

@@ -1,10 +1,10 @@
-# LingGo · Agnir 项目指引
+# CyberDots（LingGo）· Agnir 项目指引
 
-本文件是 LingGo 项目的规范激活与连续性操作入口。安装、升级、迁移与修复按 [Agnir 官方 v1.0.2 SKILL.md](https://github.com/iorLab/agnir/blob/v1.0.2/SKILL.md) 及目标发布版规范执行；日常恢复不自动升级。
+本文件是 CyberDots 项目（底层身份 `urn:agnir:project:linggo`）的规范激活与连续性操作入口。安装、升级、迁移与修复按 [Agnir 官方 v1.0.2 SKILL.md](https://github.com/iorLab/agnir/blob/v1.0.2/SKILL.md) 及目标发布版规范执行；日常恢复不自动升级。
 
 ## 开始工作
 
-1. 从用户或执行环境授权的 LingGo 项目根开始，只在该根查找顶层 [AGNIR.yaml](AGNIR.yaml)，禁止猜测父目录、其他项目或其他分支。
+1. 从用户或执行环境授权的 CyberDots 项目根开始，只在该根查找顶层 [AGNIR.yaml](AGNIR.yaml)，禁止猜测父目录、其他项目或其他分支。
 2. 按清单实际声明的 Core 及发现配置选择兼容规范：Core `1.0` 与 `repository-filesystem/1.0`，项目身份 `urn:agnir:project:linggo`。校验清单格式、项目身份与唯一选定的逻辑记忆线，并核对 VCS 选择器绑定：初始主线为 `urn:linggo:lineage:primary`，绑定 `refs/heads/main`。提交号仅作版本凭据，不代替记忆线身份。
 3. 从清单定位并读取当前状态与下一步，按需要读取决策与证据目录的直接文件。所有本地路径解析后必须留在授权项目根内；缺失、越界、兼容性不符或绑定不明时明确报告具体错误，先解决该层，不得擅自绑定、初始化或覆盖。
 4. 遵循当前明确指令和直接核实的项目事实。发生冲突时核对时间、来源与适用范围；持久项目记录优先于执行者私人记忆，除非被更新的委托人意图或直接观察取代。

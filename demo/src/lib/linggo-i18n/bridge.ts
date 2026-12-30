@@ -101,7 +101,7 @@ export function applyDocumentLocale(locale: SiteLocale): void {
   if (typeof document === 'undefined') return;
   const meta = getLocaleMeta(locale);
   document.documentElement.lang = meta.htmlLang;
-  document.documentElement.setAttribute('data-bbg-locale', locale);
+  document.documentElement.setAttribute('data-cyberdots-locale', locale);
 }
 
 export function persistLocale(locale: SiteLocale): void {

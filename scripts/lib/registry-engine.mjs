@@ -1,4 +1,8 @@
 export {
+  CYBERDOTS_CONFIG_FILENAME,
+  CYBERDOTS_LOCK_FILENAME,
+  LEGACY_CONFIG_FILENAME,
+  LEGACY_LOCK_FILENAME,
   LOCK_FILENAME,
   UI_LOCK_FILENAME,
   EngineError,
@@ -19,8 +23,10 @@ export {
 export {
   getRepoGitInfo,
   readCombinedLockState,
+  resolveTargetLockFilename,
   writeUiLock,
   writeLinggoLock,
+  writeProjectLock,
   inspectHostDependencies,
   collectItemDocs,
   initHostConfig,
@@ -41,3 +47,7 @@ export {
 export {
   verifyTarget,
 } from './registry-engine/verify.mjs';
+
+export {
+  migrateHostToV2,
+} from './registry-engine/migrate-v2.mjs';

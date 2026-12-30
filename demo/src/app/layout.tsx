@@ -21,11 +21,11 @@ export default function RootLayout({
         <ColorSchemeScript defaultColorScheme="light" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=new URLSearchParams(window.location.search).get('doc');if(d){document.documentElement.setAttribute('data-linggo-initial-doc',d);}var t=window.localStorage.getItem('bbg_admin_theme_v1');if(t==='blue'){document.documentElement.setAttribute('data-admin-theme','blue');document.documentElement.setAttribute('data-bbg-theme','blue');}}catch(e){}})();`,
+            __html: `(function(){try{var d=new URLSearchParams(window.location.search).get('doc');if(d){document.documentElement.setAttribute('data-linggo-initial-doc',d);}var t=window.localStorage.getItem('cyberdots_admin_theme_v1');if(t==='blue'){document.documentElement.setAttribute('data-admin-theme','blue');document.documentElement.setAttribute('data-cyberdots-theme','blue');}}catch(e){}})();`,
           }}
         />
       </head>
-      <body className="bbg-admin-body antialiased" suppressHydrationWarning>
+      <body className="cyberdots-admin-body antialiased" suppressHydrationWarning>
         <AdminThemeProvider>
           <LingGoLocaleProvider>
             {children}

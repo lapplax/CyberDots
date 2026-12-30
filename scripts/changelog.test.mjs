@@ -88,8 +88,8 @@ test('CHANGELOG.md 解析去重完整且无空条目', () => {
   const raw = fs.readFileSync(path.join(repoRoot, 'CHANGELOG.md'), 'utf8');
   const releases = parserMod.parseChangelogMarkdown(raw);
 
-  assert.equal(releases.length, 14);
-  assert.equal(releases[0].version, '1.8.0');
+  assert.equal(releases.length, 15);
+  assert.equal(releases[0].version, '2.0.0');
   assert.equal(releases[0].isLatest, true);
   assert.equal(releases[0].kind, 'major-minor');
   assert.equal(releases[releases.length - 1].version, '1.1.0-rc.1');
@@ -106,7 +106,7 @@ test('CHANGELOG.md 解析去重完整且无空条目', () => {
   }
 });
 
-test('5 语言 UI 文案与 14 个历史版本精简亮点全覆盖，且未知新版自动精简并回退简体', () => {
+test('5 语言 UI 文案与 15 个历史版本精简亮点全覆盖，且未知新版自动精简并回退简体', () => {
   const raw = fs.readFileSync(path.join(repoRoot, 'CHANGELOG.md'), 'utf8');
   const releases = parserMod.parseChangelogMarkdown(raw);
   const locales = ['zh_CN', 'zh_HK', 'en_US', 'ja_JP', 'ko_KR'];
@@ -137,11 +137,11 @@ test('5 语言 UI 文案与 14 个历史版本精简亮点全覆盖，且未知�
   }
 
   const withFuture = parserMod.parseChangelogMarkdown(
-    `# Changelog\n\n## 2.0.0 · 2027-01-01\n\n未来版本 \`v2\` 简体更新。第二句忽略。\n\n- **核心升级**：重构 \`streaming-store.ts\` 并完成迁移。附加技术细节。\n  - 深层子项不应透出\n`
+    `# Changelog\n\n## 2.1.0 · 2027-01-01\n\n未来版本 \`v2.1\` 简体更新。第二句忽略。\n\n- **核心升级**：重构 \`streaming-store.ts\` 并完成迁移。附加技术细节。\n  - 深层子项不应透出\n`
   );
   const enFuture = translationsMod.localizeChangelogReleases(withFuture, 'en_US');
   assert.equal(enFuture[0].fallbackLocale, true);
-  assert.equal(enFuture[0].summary[0], '未来版本 v2 简体更新。');
+  assert.equal(enFuture[0].summary[0], '未来版本 v2.1 简体更新。');
   assert.equal(enFuture[0].sections[0].bullets[0].lead, '核心升级');
   assert.equal(enFuture[0].sections[0].bullets[0].children, undefined);
 

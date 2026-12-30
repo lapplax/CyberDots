@@ -288,7 +288,7 @@ const LingGoInlineQuoteInput = forwardRef<
     <div
       className={`relative rounded-xl border transition-colors ${
         isStreaming
-          ? 'bbg-linggo-input-scan cursor-not-allowed border-[#dcd7c9] bg-white/95 dark:border-[#2e2e2b] dark:bg-[#161615]'
+          ? 'cyberdots-linggo-input-scan cursor-not-allowed border-[#dcd7c9] bg-white/95 dark:border-[#2e2e2b] dark:bg-[#161615]'
           : disabled
             ? 'cursor-not-allowed border-neutral-200/80 bg-neutral-100/80 opacity-60 dark:border-[#2e2e2b] dark:bg-[#161615]'
             : 'border-[#dcd7c9] bg-white/95 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus-within:border-neutral-500 dark:border-[#2e2e2b] dark:bg-[#161615] dark:focus-within:border-neutral-400'
@@ -387,7 +387,7 @@ const LingGoInlineQuoteInput = forwardRef<
             onSubmit?.();
           }
         }}
-        className="bbg-thin-scroll min-h-[56px] max-h-[210px] w-full overflow-y-auto whitespace-pre-wrap break-words px-3 py-2 text-[13px] leading-relaxed text-neutral-900 outline-none dark:text-neutral-100"
+        className="cyberdots-thin-scroll min-h-[56px] max-h-[210px] w-full overflow-y-auto whitespace-pre-wrap break-words px-3 py-2 text-[13px] leading-relaxed text-neutral-900 outline-none dark:text-neutral-100"
       />
     </div>
   );

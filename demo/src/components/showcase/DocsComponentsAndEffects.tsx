@@ -44,7 +44,7 @@ export function DocsComponentsAndEffects({
   const [dotBtnLoading, setDotBtnLoading] = useState(false);
   const [switchChecked, setSwitchChecked] = useState(true);
   const [motionMode, setMotionMode] = useState('standard');
-  const [versionPreset, setVersionPreset] = useState<string>('v18');
+  const [versionPreset, setVersionPreset] = useState<string>('v20');
   const [modalOpen, setModalOpen] = useState(false);
   const [perimeterActive, setPerimeterActive] = useState(true);
 
@@ -275,7 +275,7 @@ export function DocsComponentsAndEffects({
               style={{
                 position: 'relative',
                 borderRadius: 10,
-                border: '1px solid var(--bbg-border)',
+                border: '1px solid var(--cyberdots-border)',
                 overflow: 'visible',
               }}
             >

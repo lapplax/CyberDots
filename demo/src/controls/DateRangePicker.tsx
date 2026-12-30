@@ -119,7 +119,7 @@ export function DateRangePicker({
 
   return (
     <div className="flex flex-col gap-1" style={{ width: w }}>
-      {resolvedLabel && <span className="text-[13px] font-medium text-[var(--bbg-text-primary)]">{resolvedLabel}</span>}
+      {resolvedLabel && <span className="text-[13px] font-medium text-[var(--cyberdots-text-primary)]">{resolvedLabel}</span>}
       <Popover opened={opened} onChange={setOpened} position="bottom-start" shadow="md" radius="md" withinPortal>
         <Popover.Target>
           <div
@@ -132,12 +132,12 @@ export function DateRangePicker({
             onKeyDown={(e) => {
               if (!disabled && (e.key === 'Enter' || e.key === ' ')) setOpened((o) => !o);
             }}
-            className={`flex ${heightClass} cursor-pointer items-center justify-between gap-2 rounded-md border border-[var(--bbg-border)] bg-[var(--bbg-surface)] px-2.5 text-xs bbg-press hover:border-[var(--bbg-hover-border)] ${startValue || endValue ? 'bbg-trigger-flash' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+            className={`flex ${heightClass} cursor-pointer items-center justify-between gap-2 rounded-md border border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface)] px-2.5 text-xs cyberdots-press hover:border-[var(--cyberdots-hover-border)] ${startValue || endValue ? 'cyberdots-trigger-flash' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
           >
             <div className="flex min-w-0 items-center gap-2">
-              <Calendar size={14} className="shrink-0 text-[var(--bbg-text-muted)]" />
+              <Calendar size={14} className="shrink-0 text-[var(--cyberdots-text-muted)]" />
               <span
-                className={`truncate font-mono ${startValue || endValue ? 'text-[var(--bbg-text-primary)]' : 'text-[var(--bbg-text-muted)]'}`}
+                className={`truncate font-mono ${startValue || endValue ? 'text-[var(--cyberdots-text-primary)]' : 'text-[var(--cyberdots-text-muted)]'}`}
               >
                 {displayText}
               </span>
@@ -158,7 +158,7 @@ export function DateRangePicker({
             )}
           </div>
         </Popover.Target>
-        <Popover.Dropdown p={0} className="overflow-hidden border-[var(--bbg-border)] bg-[var(--bbg-surface)]">
+        <Popover.Dropdown p={0} className="overflow-hidden border-[var(--cyberdots-border)] bg-[var(--cyberdots-surface)]">
           {zones.length > 0 && (
             <TimezoneTip
               value={draftStart || draftEnd ? [draftStart, draftEnd] : null}
@@ -167,7 +167,7 @@ export function DateRangePicker({
             />
           )}
           <div className="flex">
-            <div className="flex w-[108px] flex-col gap-0.5 border-r border-[var(--bbg-border)] p-2 max-h-[360px] overflow-y-auto">
+            <div className="flex w-[108px] flex-col gap-0.5 border-r border-[var(--cyberdots-border)] p-2 max-h-[360px] overflow-y-auto">
               {presets.map((preset) => (
                 <button
                   key={preset.key}
@@ -183,7 +183,7 @@ export function DateRangePicker({
                     onChange(preset.start, preset.end);
                     setOpened(false);
                   }}
-                  className="cursor-pointer rounded-md px-2 py-1 text-left text-xs text-[var(--bbg-text-secondary)] hover:bg-[var(--bbg-hover-surface)] hover:text-[var(--bbg-text-primary)]"
+                  className="cursor-pointer rounded-md px-2 py-1 text-left text-xs text-[var(--cyberdots-text-secondary)] hover:bg-[var(--cyberdots-hover-surface)] hover:text-[var(--cyberdots-text-primary)]"
                 >
                   {preset.label}
                 </button>
@@ -194,15 +194,15 @@ export function DateRangePicker({
                 <button
                   type="button"
                   onClick={() => setSelectingEnd(false)}
-                  className={`cursor-pointer rounded-md border px-2 py-1 font-mono ${!selectingEnd ? 'border-[var(--bbg-border-strong)] bg-[var(--bbg-hover-surface)] text-[var(--bbg-text-primary)] font-semibold' : 'border-[var(--bbg-border)] text-[var(--bbg-text-muted)]'}`}
+                  className={`cursor-pointer rounded-md border px-2 py-1 font-mono ${!selectingEnd ? 'border-[var(--cyberdots-border-strong)] bg-[var(--cyberdots-hover-surface)] text-[var(--cyberdots-text-primary)] font-semibold' : 'border-[var(--cyberdots-border)] text-[var(--cyberdots-text-muted)]'}`}
                 >
                   {draftStart || t('range.startTime', '开始时间')}
                 </button>
-                <span className="text-[var(--bbg-text-muted)]">~</span>
+                <span className="text-[var(--cyberdots-text-muted)]">~</span>
                 <button
                   type="button"
                   onClick={() => setSelectingEnd(true)}
-                  className={`cursor-pointer rounded-md border px-2 py-1 font-mono ${selectingEnd ? 'border-[var(--bbg-border-strong)] bg-[var(--bbg-hover-surface)] text-[var(--bbg-text-primary)] font-semibold' : 'border-[var(--bbg-border)] text-[var(--bbg-text-muted)]'}`}
+                  className={`cursor-pointer rounded-md border px-2 py-1 font-mono ${selectingEnd ? 'border-[var(--cyberdots-border-strong)] bg-[var(--cyberdots-hover-surface)] text-[var(--cyberdots-text-primary)] font-semibold' : 'border-[var(--cyberdots-border)] text-[var(--cyberdots-text-muted)]'}`}
                 >
                   {draftEnd || t('range.endTime', '结束时间')}
                 </button>
@@ -222,7 +222,7 @@ export function DateRangePicker({
                 onTimeChange={handleTimeChange}
                 timeLabel={selectingEnd ? t('range.endTime', '结束时间') : t('range.startTime', '开始时间')}
               />
-              <div className="flex items-center justify-end gap-2 border-t border-[var(--bbg-border)] pt-2">
+              <div className="flex items-center justify-end gap-2 border-t border-[var(--cyberdots-border)] pt-2">
                 <Button size="xs" variant="default" onClick={() => setOpened(false)}>
                   {t('range.cancel', '取消')}
                 </Button>

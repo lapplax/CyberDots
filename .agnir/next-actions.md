@@ -1,6 +1,6 @@
 # 下一步
 
-1. 本地 6 个模块化提交已完成并通过全量验收，待确认后按需执行 `git push origin main`（未显式授权不推送远程）。
-2. 后续任何受控源码、UI、服务端或脚本改动完成后，继续通过 `make check-lines-strict`、`make test` 与 `make check` 验收，防止单文件体积回弹。
-3. 修改受控源码或 UI 后同步更新 `demo/` 对应副本（并在 `src/lib/linggo-server/` 等按文件声明的模块新增文件时更新 `registry.json`），避免上游与演示站漂移。
-4. 仅当项目当前状态、关键决策或下一步发生实质变化时，在提交检查点同步更新 `.agnir/` 连续性记忆文件。
+1. 用户审阅 CyberDots v2.0.0 全量改动与验收结果，确认后创建提交并按需重命名 GitHub 仓库为 `lapplax/CyberDots`（及打 `v2.0.0` Tag、推送远程）。
+2. GitHub 仓库重命名及域名切换完成后，同步更新 `deploy/`（`cf-registry-worker`、`cf-site` 中的默认仓库与站点/文档提示）并重新部署远程静态 Registry Worker。
+3. 对 4～5 个存量 1.x 业务宿主项目，按 [v2.0 平滑迁移指南](../docs/migration-to-cyberdots.zh.md) 执行 `migrate-v2`（如需清理旧前缀传入 `--legacy-prefix <prefix>`）与 `sync` / `verify`。
+4. 后续任何受控源码、UI、服务端或脚本改动完成后，继续通过 `make check-lines-strict`、`make test`、`make check` 与 `cd demo && npm run typecheck && npm run build` 验收，并在改动受控源码后同步更新 `demo/`。

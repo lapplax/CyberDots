@@ -60,7 +60,7 @@ export default function AddonsWorkbench() {
     const syncScheme = () => {
       const root = document.documentElement;
       const scheme =
-        root.getAttribute('data-bbg-scheme') ||
+        root.getAttribute('data-cyberdots-scheme') ||
         root.getAttribute('data-mantine-color-scheme');
       setColorScheme(scheme === 'dark' ? 'dark' : 'light');
     };
@@ -68,7 +68,7 @@ export default function AddonsWorkbench() {
     const observer = new MutationObserver(syncScheme);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-bbg-scheme', 'data-mantine-color-scheme'],
+      attributeFilter: ['data-cyberdots-scheme', 'data-mantine-color-scheme'],
     });
     return () => observer.disconnect();
   }, []);

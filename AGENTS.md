@@ -1,4 +1,4 @@
-# LingGo 仓库协作约定
+# CyberDots（含灵构 LingGo 套件）仓库协作约定
 
 在本项目开展工作前，先阅读并遵循根目录 [AGNIR.md](AGNIR.md)（Agnir 连续性激活与操作入口；此处仅作定位，不重复其流程）。
 

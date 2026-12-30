@@ -3,6 +3,7 @@
 import { Box, Group, SimpleGrid, Stack, Table, Text } from '@mantine/core';
 import CliCopyBar from '@/components/CliCopyBar';
 import BrandDotLogo from '@/components/common/BrandDotLogo';
+import CyberDotsMark from '@/components/common/CyberDotsMark';
 import { DocPreview, DocSection } from '@/components/DocPreview';
 import DotLogoWorkbench from '@/components/DotLogoWorkbench';
 import { CODE_SNIPPETS, type ShowcaseCopy } from './constants';
@@ -45,8 +46,8 @@ export function DocsTokensAndLogo({
                 p="sm"
                 style={{
                   borderRadius: 8,
-                  border: '1px solid var(--bbg-border)',
-                  background: 'var(--bbg-surface)',
+                  border: '1px solid var(--cyberdots-border)',
+                  background: 'var(--cyberdots-surface)',
                 }}
               >
                 <Box
@@ -55,7 +56,7 @@ export function DocsTokensAndLogo({
                     height: 40,
                     borderRadius: 6,
                     background: item.bg,
-                    border: '1px solid var(--bbg-border)',
+                    border: '1px solid var(--cyberdots-border)',
                   }}
                 />
                 <Text size="xs" fw={600}>{item.label}</Text>
@@ -109,25 +110,46 @@ export function DocsTokensAndLogo({
         description={copy.docs.logo.variantsDesc}
       >
         <DocPreview code={CODE_SNIPPETS.brandDotLogo} dotted>
-          <Group gap="xl" wrap="wrap" justify="center">
-            {[
-              { title: copy.docs.logo.variantLabels[0], framed: true, accent: 'mono' as const },
-              { title: copy.docs.logo.variantLabels[1], framed: true, accent: 'gold' as const },
-              { title: copy.docs.logo.variantLabels[2], framed: false, accent: 'mono' as const },
-              { title: copy.docs.logo.variantLabels[3], framed: false, accent: 'gold' as const },
-            ].map((item) => (
-              <Stack key={`${item.framed}-${item.accent}`} gap={8} align="center">
-                <Box style={{ width: 56, height: 56 }}>
-                  <BrandDotLogo
-                    framed={item.framed}
-                    accent={item.accent}
-                    className="h-full w-full"
-                  />
-                </Box>
-                <Text size="xs" c="dimmed">{item.title}</Text>
-              </Stack>
-            ))}
-          </Group>
+          <Stack gap="lg" align="center">
+            <Group gap="xl" wrap="wrap" justify="center">
+              {[
+                { label: 'Orbit C-Dot · Blue (Default)', framed: true, accent: 'blue' as const },
+                { label: 'Orbit C-Dot · Mono', framed: true, accent: 'mono' as const },
+                { label: 'Orbit C-Dot · Cyan', framed: true, accent: 'cyan' as const },
+                { label: 'Unframed · Auto', framed: false, accent: 'blue' as const },
+              ].map((mark) => (
+                <Stack key={`${mark.framed}-${mark.accent}`} gap={8} align="center">
+                  <Box style={{ width: 48, height: 48 }}>
+                    <CyberDotsMark
+                      framed={mark.framed}
+                      accent={mark.accent}
+                      className="h-full w-full"
+                    />
+                  </Box>
+                  <Text size="xs" c="dimmed">{mark.label}</Text>
+                </Stack>
+              ))}
+            </Group>
+            <Group gap="xl" wrap="wrap" justify="center">
+              {[
+                { title: copy.docs.logo.variantLabels[0], framed: true, accent: 'mono' as const },
+                { title: copy.docs.logo.variantLabels[1], framed: true, accent: 'gold' as const },
+                { title: copy.docs.logo.variantLabels[2], framed: false, accent: 'mono' as const },
+                { title: copy.docs.logo.variantLabels[3], framed: false, accent: 'gold' as const },
+              ].map((item) => (
+                <Stack key={`${item.framed}-${item.accent}`} gap={8} align="center">
+                  <Box style={{ width: 56, height: 56 }}>
+                    <BrandDotLogo
+                      framed={item.framed}
+                      accent={item.accent}
+                      className="h-full w-full"
+                    />
+                  </Box>
+                  <Text size="xs" c="dimmed">{item.title}</Text>
+                </Stack>
+              ))}
+            </Group>
+          </Stack>
         </DocPreview>
       </DocSection>
 

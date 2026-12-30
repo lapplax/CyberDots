@@ -9,23 +9,23 @@
   --primary-gold: #ffd835;
   --primary-amber: #f59e0b;
   /* 默认 mt.ai 极简黑白主题：Mantine 主操作色令牌（亮色：柔和炭灰，避免纯黑按钮过重） */
-  --bbg-mtai-primary-bg: #363633;
-  --bbg-mtai-primary-hover: #242422;
-  --bbg-mtai-primary-fg: #fafafa;
-  --mantine-primary-color-filled: var(--bbg-mtai-primary-bg);
-  --mantine-primary-color-filled-hover: var(--bbg-mtai-primary-hover);
-  --mantine-primary-color-contrast: var(--bbg-mtai-primary-fg);
-  --bbg-mtai-light-bg: rgba(23, 23, 22, 0.07);
-  --bbg-mtai-light-hover: rgba(23, 23, 22, 0.13);
-  --bbg-mtai-light-fg: #171716;
-  --bbg-mtai-border: #d4d4d1;
+  --cyberdots-mtai-primary-bg: #363633;
+  --cyberdots-mtai-primary-hover: #242422;
+  --cyberdots-mtai-primary-fg: #fafafa;
+  --mantine-primary-color-filled: var(--cyberdots-mtai-primary-bg);
+  --mantine-primary-color-filled-hover: var(--cyberdots-mtai-primary-hover);
+  --mantine-primary-color-contrast: var(--cyberdots-mtai-primary-fg);
+  --cyberdots-mtai-light-bg: rgba(23, 23, 22, 0.07);
+  --cyberdots-mtai-light-hover: rgba(23, 23, 22, 0.13);
+  --cyberdots-mtai-light-fg: #171716;
+  --cyberdots-mtai-border: #d4d4d1;
   /* 骨架屏主题同步令牌（默认 mt.ai 极简黑白 · 亮色） */
-  --bbg-skel-card-bg: rgba(255, 255, 255, 0.92);
-  --bbg-skel-card-border: #e5e5e2;
-  --bbg-skel-sub-bg: rgba(245, 245, 243, 0.82);
-  --bbg-skel-accent: #171716;
-  --bbg-skel-accent-bg: rgba(23, 23, 22, 0.06);
-  --bbg-skel-accent-border: rgba(23, 23, 22, 0.28);
+  --cyberdots-skel-card-bg: rgba(255, 255, 255, 0.92);
+  --cyberdots-skel-card-border: #e5e5e2;
+  --cyberdots-skel-sub-bg: rgba(245, 245, 243, 0.82);
+  --cyberdots-skel-accent: #171716;
+  --cyberdots-skel-accent-bg: rgba(23, 23, 22, 0.06);
+  --cyberdots-skel-accent-border: rgba(23, 23, 22, 0.28);
 }
 
 body {
@@ -36,26 +36,26 @@ body {
 }
 
 /* 加入我们职位列表页右侧自定义细轨明黄拖条（还原 4-加入我们---1.jpg 设计稿） */
-.bbg-job-scroll {
+.cyberdots-job-scroll {
   scrollbar-width: thin;
   scrollbar-color: #ffd31a #eeeeee;
 }
-.bbg-job-scroll::-webkit-scrollbar {
+.cyberdots-job-scroll::-webkit-scrollbar {
   width: 4px;
 }
-.bbg-job-scroll::-webkit-scrollbar-track {
+.cyberdots-job-scroll::-webkit-scrollbar-track {
   background: #eeeeee;
   border-radius: 9999px;
 }
-.bbg-job-scroll::-webkit-scrollbar-thumb {
+.cyberdots-job-scroll::-webkit-scrollbar-thumb {
   background: #ffd31a;
   border-radius: 9999px;
 }
-.bbg-job-scroll::-webkit-scrollbar-thumb:hover {
+.cyberdots-job-scroll::-webkit-scrollbar-thumb:hover {
   background: #f5b800;
 }
 
-@keyframes bbg-tab-enter {
+@keyframes cyberdots-tab-enter {
   from {
     opacity: 0;
     transform: translate3d(0, 10px, 0);
@@ -66,12 +66,12 @@ body {
   }
 }
 
-.animate-bbg-tab-enter {
-  animation: bbg-tab-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-cyberdots-tab-enter {
+  animation: cyberdots-tab-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ================= 加入我们：六大岗位卡片微交互动效 ================= */
-@keyframes bbg-gear-spin {
+@keyframes cyberdots-gear-spin {
   from {
     transform: rotate(0deg);
   }
@@ -80,7 +80,7 @@ body {
   }
 }
 
-@keyframes bbg-cube-float {
+@keyframes cyberdots-cube-float {
   0%, 100% {
     transform: translateY(0) rotate(0deg);
   }
@@ -89,7 +89,7 @@ body {
   }
 }
 
-@keyframes bbg-palette-rock {
+@keyframes cyberdots-palette-rock {
   0%, 100% {
     transform: rotate(0deg) scale(1);
   }
@@ -101,7 +101,7 @@ body {
   }
 }
 
-@keyframes bbg-card-sheen {
+@keyframes cyberdots-card-sheen {
   0% {
     transform: translateX(-140%) skewX(-18deg);
     opacity: 0;
@@ -118,61 +118,61 @@ body {
   }
 }
 
-.bbg-icon-gear-active {
-  animation: bbg-gear-spin 11s linear infinite;
+.cyberdots-icon-gear-active {
+  animation: cyberdots-gear-spin 11s linear infinite;
 }
 
-.bbg-icon-cube-active {
-  animation: bbg-cube-float 2.8s ease-in-out infinite;
+.cyberdots-icon-cube-active {
+  animation: cyberdots-cube-float 2.8s ease-in-out infinite;
 }
 
-.bbg-icon-palette-active {
-  animation: bbg-palette-rock 2.6s ease-in-out infinite;
+.cyberdots-icon-palette-active {
+  animation: cyberdots-palette-rock 2.6s ease-in-out infinite;
 }
 
-.bbg-card-sheen-sweep {
-  animation: bbg-card-sheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.cyberdots-card-sheen-sweep {
+  animation: cyberdots-card-sheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.bbg-job-card-active {
+.cyberdots-job-card-active {
   box-shadow: 0 12px 22px -6px rgba(217, 130, 12, 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-bbg-tab-enter,
-  .bbg-icon-gear-active,
-  .bbg-icon-cube-active,
-  .bbg-icon-palette-active,
-  .bbg-card-sheen-sweep {
+  .animate-cyberdots-tab-enter,
+  .cyberdots-icon-gear-active,
+  .cyberdots-icon-cube-active,
+  .cyberdots-icon-palette-active,
+  .cyberdots-card-sheen-sweep {
     animation: none !important;
   }
 }
 
 /* ================= 后台管理系统 亮色/暗色主题（默认对齐 mt.ai 极简炭黑；极简蓝保留为可选） ================= */
-/* 仅 /admin 引入了 .bbg-admin-body 与 Mantine ColorSchemeScript，严格只作用于后台，不影响前台官网 */
-body.bbg-admin-body {
+/* 仅 /admin 引入了 .cyberdots-admin-body 与 Mantine ColorSchemeScript，严格只作用于后台，不影响前台官网 */
+body.cyberdots-admin-body {
   background-color: #fafafa;
   color: #171716;
 }
 
-body.bbg-admin-body .bg-\[\#fcfbf7\],
-body.bbg-admin-body .bg-\[\#f8fafc\] {
+body.cyberdots-admin-body .bg-\[\#fcfbf7\],
+body.cyberdots-admin-body .bg-\[\#f8fafc\] {
   background-color: #fafafa !important;
 }
 
-body.bbg-admin-body .bg-\[\#fffdf4\],
-body.bbg-admin-body .bg-\[\#fffdf0\] {
+body.cyberdots-admin-body .bg-\[\#fffdf4\],
+body.cyberdots-admin-body .bg-\[\#fffdf0\] {
   background-color: #f5f5f3 !important;
 }
 
-body.bbg-admin-body .bg-\[\#fff8d6\],
-body.bbg-admin-body .bg-\[\#fff3bf\] {
+body.cyberdots-admin-body .bg-\[\#fff8d6\],
+body.cyberdots-admin-body .bg-\[\#fff3bf\] {
   background-color: #ecece9 !important;
 }
 
-body.bbg-admin-body .border-\[\#ece6d8\],
-body.bbg-admin-body .border-\[\#e6decb\],
-body.bbg-admin-body .border-\[\#dfd6be\] {
+body.cyberdots-admin-body .border-\[\#ece6d8\],
+body.cyberdots-admin-body .border-\[\#e6decb\],
+body.cyberdots-admin-body .border-\[\#dfd6be\] {
   border-color: #e5e5e2 !important;
 }
 
@@ -198,47 +198,47 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   --mantine-color-dark-7: #141a26;
   --mantine-color-dark-8: #0f131a;
   --mantine-color-dark-9: #090c12;
-  --bbg-mtai-primary-bg: #2563eb;
-  --bbg-mtai-primary-hover: #1d4ed8;
-  --bbg-mtai-primary-fg: #ffffff;
-  --mantine-primary-color-filled: var(--bbg-mtai-primary-bg);
-  --mantine-primary-color-filled-hover: var(--bbg-mtai-primary-hover);
-  --mantine-primary-color-contrast: var(--bbg-mtai-primary-fg);
-  --bbg-mtai-light-bg: rgba(37, 99, 235, 0.1);
-  --bbg-mtai-light-hover: rgba(37, 99, 235, 0.16);
-  --bbg-mtai-light-fg: #1d4ed8;
-  --bbg-mtai-border: rgba(37, 99, 235, 0.35);
-  --bbg-skel-card-bg: rgba(255, 255, 255, 0.92);
-  --bbg-skel-card-border: rgba(226, 232, 240, 0.9);
-  --bbg-skel-sub-bg: rgba(248, 250, 252, 0.85);
-  --bbg-skel-accent: #2563eb;
-  --bbg-skel-accent-bg: rgba(239, 246, 255, 0.9);
-  --bbg-skel-accent-border: rgba(59, 130, 246, 0.4);
+  --cyberdots-mtai-primary-bg: #2563eb;
+  --cyberdots-mtai-primary-hover: #1d4ed8;
+  --cyberdots-mtai-primary-fg: #ffffff;
+  --mantine-primary-color-filled: var(--cyberdots-mtai-primary-bg);
+  --mantine-primary-color-filled-hover: var(--cyberdots-mtai-primary-hover);
+  --mantine-primary-color-contrast: var(--cyberdots-mtai-primary-fg);
+  --cyberdots-mtai-light-bg: rgba(37, 99, 235, 0.1);
+  --cyberdots-mtai-light-hover: rgba(37, 99, 235, 0.16);
+  --cyberdots-mtai-light-fg: #1d4ed8;
+  --cyberdots-mtai-border: rgba(37, 99, 235, 0.35);
+  --cyberdots-skel-card-bg: rgba(255, 255, 255, 0.92);
+  --cyberdots-skel-card-border: rgba(226, 232, 240, 0.9);
+  --cyberdots-skel-sub-bg: rgba(248, 250, 252, 0.85);
+  --cyberdots-skel-accent: #2563eb;
+  --cyberdots-skel-accent-bg: rgba(239, 246, 255, 0.9);
+  --cyberdots-skel-accent-border: rgba(59, 130, 246, 0.4);
 }
 
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body {
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body {
   background-color: #f8fafc;
   color: #0f172a;
 }
 
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body .bg-\[\#fcfbf7\],
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body .bg-\[\#f8fafc\] {
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body .bg-\[\#fcfbf7\],
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body .bg-\[\#f8fafc\] {
   background-color: #f8fafc !important;
 }
 
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body .bg-\[\#fffdf4\],
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body .bg-\[\#fffdf0\] {
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body .bg-\[\#fffdf4\],
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body .bg-\[\#fffdf0\] {
   background-color: #eff6ff !important;
 }
 
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body .bg-\[\#fff8d6\],
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body .bg-\[\#fff3bf\] {
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body .bg-\[\#fff8d6\],
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body .bg-\[\#fff3bf\] {
   background-color: #dbeafe !important;
 }
 
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body .border-\[\#ece6d8\],
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body .border-\[\#e6decb\],
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.bbg-admin-body .border-\[\#dfd6be\] {
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body .border-\[\#ece6d8\],
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body .border-\[\#e6decb\],
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) body.cyberdots-admin-body .border-\[\#dfd6be\] {
   border-color: #e2e8f0 !important;
 }
 
@@ -246,22 +246,22 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 :root[data-mantine-color-scheme="dark"] {
   --background: #141413;
   --foreground: #f5f5f3;
-  --bbg-mtai-primary-bg: #f5f5f3;
-  --bbg-mtai-primary-hover: #e2e2de;
-  --bbg-mtai-primary-fg: #141413;
-  --mantine-primary-color-filled: var(--bbg-mtai-primary-bg);
-  --mantine-primary-color-filled-hover: var(--bbg-mtai-primary-hover);
-  --mantine-primary-color-contrast: var(--bbg-mtai-primary-fg);
-  --bbg-mtai-light-bg: rgba(255, 255, 255, 0.09);
-  --bbg-mtai-light-hover: rgba(255, 255, 255, 0.15);
-  --bbg-mtai-light-fg: #f5f5f3;
-  --bbg-mtai-border: #3a3a36;
-  --bbg-skel-card-bg: rgba(26, 26, 25, 0.96);
-  --bbg-skel-card-border: #2e2e2b;
-  --bbg-skel-sub-bg: rgba(20, 20, 19, 0.82);
-  --bbg-skel-accent: #f5f5f3;
-  --bbg-skel-accent-bg: rgba(255, 255, 255, 0.08);
-  --bbg-skel-accent-border: rgba(245, 245, 243, 0.35);
+  --cyberdots-mtai-primary-bg: #f5f5f3;
+  --cyberdots-mtai-primary-hover: #e2e2de;
+  --cyberdots-mtai-primary-fg: #141413;
+  --mantine-primary-color-filled: var(--cyberdots-mtai-primary-bg);
+  --mantine-primary-color-filled-hover: var(--cyberdots-mtai-primary-hover);
+  --mantine-primary-color-contrast: var(--cyberdots-mtai-primary-fg);
+  --cyberdots-mtai-light-bg: rgba(255, 255, 255, 0.09);
+  --cyberdots-mtai-light-hover: rgba(255, 255, 255, 0.15);
+  --cyberdots-mtai-light-fg: #f5f5f3;
+  --cyberdots-mtai-border: #3a3a36;
+  --cyberdots-skel-card-bg: rgba(26, 26, 25, 0.96);
+  --cyberdots-skel-card-border: #2e2e2b;
+  --cyberdots-skel-sub-bg: rgba(20, 20, 19, 0.82);
+  --cyberdots-skel-accent: #f5f5f3;
+  --cyberdots-skel-accent-bg: rgba(255, 255, 255, 0.08);
+  --cyberdots-skel-accent-border: rgba(245, 245, 243, 0.35);
 }
 
 :root[data-mantine-color-scheme="dark"] body,
@@ -340,17 +340,17 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 }
 
 /* 后台侧边栏菜单暗色适配（默认 mt.ai 纯黑白高对比） */
-:root[data-mantine-color-scheme="dark"] .bbg-nav-active {
+:root[data-mantine-color-scheme="dark"] .cyberdots-nav-active {
   background-color: #262624 !important;
   border-color: #3a3a36 !important;
   color: #fafafa !important;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-nav-active svg {
+:root[data-mantine-color-scheme="dark"] .cyberdots-nav-active svg {
   color: #f5f5f3 !important;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-nav-item:hover {
+:root[data-mantine-color-scheme="dark"] .cyberdots-nav-item:hover {
   background-color: rgba(255, 255, 255, 0.06) !important;
   color: #fafafa !important;
 }
@@ -391,16 +391,16 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 }
 
 /* 媒体预览浅底在暗色模式下自动适配深底 */
-:root[data-mantine-color-scheme="dark"] .bbg-preview-light {
+:root[data-mantine-color-scheme="dark"] .cyberdots-preview-light {
   background-color: #222220 !important;
   border-color: #2e2e2b !important;
 }
 
 /* 侧边栏底部：主题切换滑块 + 账号退出区 */
-.bbg-sidebar-footer {
+.cyberdots-sidebar-footer {
   border-color: #e5e5e2;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-sidebar-footer {
+:root[data-mantine-color-scheme="dark"] .cyberdots-sidebar-footer {
   border-color: #2e2e2b;
 }
 
@@ -445,17 +445,17 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   border-color: #f5f5f3;
 }
 
-.bbg-theme-track {
+.cyberdots-theme-track {
   background-color: transparent;
   border: 1px solid #e5e5e2;
   border-radius: 8px;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-track {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-track {
   background-color: transparent;
   border-color: #2e2e2b;
 }
 
-.bbg-theme-thumb {
+.cyberdots-theme-thumb {
   position: absolute;
   top: 4px;
   bottom: 4px;
@@ -467,7 +467,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   transform: translateX(0);
   pointer-events: none;
 }
-.bbg-theme-thumb::after {
+.cyberdots-theme-thumb::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -479,17 +479,17 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   background: #171716;
   box-shadow: 0 0 5px rgba(23, 23, 22, 0.32);
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-thumb {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-thumb {
   background-color: rgba(255, 255, 255, 0.095);
   box-shadow: none;
   transform: translateX(calc(100% + 4px));
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-thumb::after {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-thumb::after {
   background: #f5f5f3;
   box-shadow: 0 0 6px rgba(245, 245, 243, 0.55);
 }
 
-@keyframes bbg-theme-dot-sweep {
+@keyframes cyberdots-theme-dot-sweep {
   0% {
     opacity: 0.9;
     -webkit-mask-position: -65% 0;
@@ -506,17 +506,17 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 }
 
 /* 顶栏紧凑圆角主题滑块开关（扁平赛博扫光 + 底部微光点） */
-.bbg-theme-switch {
+.cyberdots-theme-switch {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   background-color: transparent;
-  border: 1px solid var(--bbg-border, rgba(23, 23, 22, 0.14));
+  border: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.14));
   box-shadow: none;
   outline-offset: 2px;
 }
-.bbg-theme-switch::before,
-.bbg-theme-switch::after {
+.cyberdots-theme-switch::before,
+.cyberdots-theme-switch::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -524,53 +524,53 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   pointer-events: none;
   border-radius: inherit;
 }
-.bbg-theme-switch::before {
+.cyberdots-theme-switch::before {
   background: radial-gradient(circle, rgba(23, 23, 22, 0.1) 0.8px, transparent 1.1px) 0 0 / 4.5px 4.5px;
   -webkit-mask: linear-gradient(90deg, transparent, #000 72%);
   mask: linear-gradient(90deg, transparent, #000 72%);
   opacity: 0;
   transition: opacity 180ms ease;
 }
-.bbg-theme-switch::after {
+.cyberdots-theme-switch::after {
   opacity: 0;
   background: radial-gradient(circle, rgba(23, 23, 22, 0.22) 0.9px, transparent 1.15px) 0 0 / 4.5px 4.5px;
   -webkit-mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) -65% 0 / 46% 100% no-repeat;
   mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) -65% 0 / 46% 100% no-repeat;
 }
-.bbg-theme-switch:hover {
+.cyberdots-theme-switch:hover {
   background-color: rgba(23, 23, 22, 0.035);
-  border-color: var(--bbg-border-strong, rgba(23, 23, 22, 0.24));
+  border-color: var(--cyberdots-border-strong, rgba(23, 23, 22, 0.24));
 }
-.bbg-theme-switch:hover::before {
+.cyberdots-theme-switch:hover::before {
   opacity: 0.65;
 }
-.bbg-theme-switch:hover::after {
-  animation: bbg-theme-dot-sweep 0.52s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+.cyberdots-theme-switch:hover::after {
+  animation: cyberdots-theme-dot-sweep 0.52s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
-.bbg-theme-switch:focus:not(:focus-visible) {
+.cyberdots-theme-switch:focus:not(:focus-visible) {
   outline: none;
 }
-.bbg-theme-switch:focus-visible {
-  outline: 2px solid var(--bbg-border-strong, rgba(23, 23, 22, 0.35));
+.cyberdots-theme-switch:focus-visible {
+  outline: 2px solid var(--cyberdots-border-strong, rgba(23, 23, 22, 0.35));
   outline-offset: 2px;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-switch {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-switch {
   background-color: transparent;
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: none;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-switch::before {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-switch::before {
   background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 0.8px, transparent 1.1px) 0 0 / 4.5px 4.5px;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-switch::after {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-switch::after {
   background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0.9px, transparent 1.15px) 0 0 / 4.5px 4.5px;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-switch:hover {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-switch:hover {
   background-color: rgba(255, 255, 255, 0.055);
   border-color: rgba(255, 255, 255, 0.24);
 }
 
-.bbg-theme-switch-thumb {
+.cyberdots-theme-switch-thumb {
   position: absolute;
   top: 1px;
   left: 1px;
@@ -583,7 +583,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   transform: translateX(0);
   pointer-events: none;
 }
-.bbg-theme-switch-thumb::after {
+.cyberdots-theme-switch-thumb::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -595,136 +595,136 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   background: #171716;
   box-shadow: 0 0 5px rgba(23, 23, 22, 0.32);
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-switch-thumb {
   background-color: rgba(255, 255, 255, 0.095);
   box-shadow: none;
   transform: translateX(32px);
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb::after {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-switch-thumb::after {
   background: #f5f5f3;
   box-shadow: 0 0 6px rgba(245, 245, 243, 0.55);
 }
 
 /* 应用中心卡片主入口按钮：克制浅灰底/深炭底，避免亮色模式下整排纯黑条过重 */
-.bbg-hub-enter-btn {
+.cyberdots-hub-enter-btn {
   background-color: #f4f4f1 !important;
   color: #1c1c1a !important;
   border: 1px solid #e0e0da !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-.bbg-hub-enter-btn:hover,
-.bbg-hub-enter-btn:focus-visible {
+.cyberdots-hub-enter-btn:hover,
+.cyberdots-hub-enter-btn:focus-visible {
   background-color: #ecece7 !important;
   border-color: #c8c8c0 !important;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-hub-enter-btn {
+:root[data-mantine-color-scheme="dark"] .cyberdots-hub-enter-btn {
   background-color: #1f1f1d !important;
   color: #ececea !important;
   border: 1px solid #30302d !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
-:root[data-mantine-color-scheme="dark"] .bbg-hub-enter-btn:hover,
-:root[data-mantine-color-scheme="dark"] .bbg-hub-enter-btn:focus-visible {
+:root[data-mantine-color-scheme="dark"] .cyberdots-hub-enter-btn:hover,
+:root[data-mantine-color-scheme="dark"] .cyberdots-hub-enter-btn:focus-visible {
   background-color: #272724 !important;
   border-color: #464640 !important;
   color: #ffffff !important;
 }
 
-.bbg-theme-btn {
+.cyberdots-theme-btn {
   color: #52524e;
   background-color: transparent;
   transition: color 140ms ease, opacity 140ms ease;
 }
-.bbg-theme-btn .bbg-dot-icon {
+.cyberdots-theme-btn .cyberdots-dot-icon {
   opacity: 0.48;
   transition: opacity 160ms ease;
 }
-.bbg-theme-btn:hover {
+.cyberdots-theme-btn:hover {
   color: #171716;
 }
-.bbg-theme-switch:hover .bbg-theme-btn .bbg-dot-icon,
-.bbg-theme-btn:hover .bbg-dot-icon {
+.cyberdots-theme-switch:hover .cyberdots-theme-btn .cyberdots-dot-icon,
+.cyberdots-theme-btn:hover .cyberdots-dot-icon {
   opacity: 0.85;
 }
-.bbg-theme-btn-light {
+.cyberdots-theme-btn-light {
   color: #171716;
 }
-.bbg-theme-btn-light .bbg-dot-icon {
+.cyberdots-theme-btn-light .cyberdots-dot-icon {
   opacity: 1;
 }
-.bbg-theme-btn-light svg {
+.cyberdots-theme-btn-light svg {
   color: #171716;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-theme-btn {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-btn {
   color: #b4b4ae;
   background-color: transparent;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-btn:hover {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-btn:hover {
   color: #f5f5f3;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-btn-light .bbg-dot-icon {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-btn-light .cyberdots-dot-icon {
   opacity: 0.48;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-switch:hover .bbg-theme-btn-light .bbg-dot-icon {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-switch:hover .cyberdots-theme-btn-light .cyberdots-dot-icon {
   opacity: 0.85;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-btn-light svg {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-btn-light svg {
   color: inherit;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-btn-dark {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-btn-dark {
   color: #ffffff;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-btn-dark .bbg-dot-icon {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-btn-dark .cyberdots-dot-icon {
   opacity: 1;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-theme-btn-dark svg {
+:root[data-mantine-color-scheme="dark"] .cyberdots-theme-btn-dark svg {
   color: #f5f5f3;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bbg-theme-btn .bbg-dot-icon {
+  .cyberdots-theme-btn .cyberdots-dot-icon {
     transition: none;
   }
-  .bbg-theme-switch:hover::after {
+  .cyberdots-theme-switch:hover::after {
     animation: none;
   }
 }
 
-.bbg-user-avatar {
+.cyberdots-user-avatar {
   background-color: #ecece9;
   color: #171716;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-user-avatar {
+:root[data-mantine-color-scheme="dark"] .cyberdots-user-avatar {
   background-color: #262624;
   color: #f5f5f3;
 }
 
-.bbg-user-dot {
+.cyberdots-user-dot {
   box-shadow: 0 0 0 2px #ffffff;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-user-dot {
+:root[data-mantine-color-scheme="dark"] .cyberdots-user-dot {
   box-shadow: 0 0 0 2px #1a1a19;
 }
 
-.bbg-user-name {
+.cyberdots-user-name {
   color: #171716;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-user-name {
+:root[data-mantine-color-scheme="dark"] .cyberdots-user-name {
   color: #f5f5f3;
 }
 
-.bbg-logout-btn {
+.cyberdots-logout-btn {
   color: #52524e;
 }
-.bbg-logout-btn:hover {
+.cyberdots-logout-btn:hover {
   background-color: #fef2f2;
   color: #dc2626;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-logout-btn {
+:root[data-mantine-color-scheme="dark"] .cyberdots-logout-btn {
   color: #a3a39e;
 }
-:root[data-mantine-color-scheme="dark"] .bbg-logout-btn:hover {
+:root[data-mantine-color-scheme="dark"] .cyberdots-logout-btn:hover {
   background-color: rgba(239, 68, 68, 0.15);
   color: #f87171;
 }
@@ -733,22 +733,22 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 :root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] {
   --background: #0f131a;
   --foreground: #f1f5f9;
-  --bbg-mtai-primary-bg: #3b82f6;
-  --bbg-mtai-primary-hover: #2563eb;
-  --bbg-mtai-primary-fg: #ffffff;
-  --mantine-primary-color-filled: var(--bbg-mtai-primary-bg);
-  --mantine-primary-color-filled-hover: var(--bbg-mtai-primary-hover);
-  --mantine-primary-color-contrast: var(--bbg-mtai-primary-fg);
-  --bbg-mtai-light-bg: rgba(59, 130, 246, 0.16);
-  --bbg-mtai-light-hover: rgba(59, 130, 246, 0.24);
-  --bbg-mtai-light-fg: #93c5fd;
-  --bbg-mtai-border: rgba(59, 130, 246, 0.4);
-  --bbg-skel-card-bg: rgba(20, 26, 38, 0.95);
-  --bbg-skel-card-border: #253046;
-  --bbg-skel-sub-bg: rgba(15, 19, 26, 0.72);
-  --bbg-skel-accent: #60a5fa;
-  --bbg-skel-accent-bg: rgba(22, 32, 51, 0.9);
-  --bbg-skel-accent-border: rgba(59, 130, 246, 0.45);
+  --cyberdots-mtai-primary-bg: #3b82f6;
+  --cyberdots-mtai-primary-hover: #2563eb;
+  --cyberdots-mtai-primary-fg: #ffffff;
+  --mantine-primary-color-filled: var(--cyberdots-mtai-primary-bg);
+  --mantine-primary-color-filled-hover: var(--cyberdots-mtai-primary-hover);
+  --mantine-primary-color-contrast: var(--cyberdots-mtai-primary-fg);
+  --cyberdots-mtai-light-bg: rgba(59, 130, 246, 0.16);
+  --cyberdots-mtai-light-hover: rgba(59, 130, 246, 0.24);
+  --cyberdots-mtai-light-fg: #93c5fd;
+  --cyberdots-mtai-border: rgba(59, 130, 246, 0.4);
+  --cyberdots-skel-card-bg: rgba(20, 26, 38, 0.95);
+  --cyberdots-skel-card-border: #253046;
+  --cyberdots-skel-sub-bg: rgba(15, 19, 26, 0.72);
+  --cyberdots-skel-accent: #60a5fa;
+  --cyberdots-skel-accent-bg: rgba(22, 32, 51, 0.9);
+  --cyberdots-skel-accent-border: rgba(59, 130, 246, 0.45);
 }
 
 :root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] body,
@@ -767,9 +767,9 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   border-color: #253046 !important;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-app-hub-create {
-  --bbg-mtai-primary-bg: #2563eb;
-  --bbg-mtai-primary-hover: #1d4ed8;
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-app-hub-create {
+  --cyberdots-mtai-primary-bg: #2563eb;
+  --cyberdots-mtai-primary-hover: #1d4ed8;
 }
 
 :root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root {
@@ -814,17 +814,17 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   border-color: #253046 !important;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-nav-active {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-nav-active {
   background-color: #162033 !important;
   border-color: #253654 !important;
   color: #eff6ff !important;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-nav-active svg {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-nav-active svg {
   color: #60a5fa !important;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-nav-item:hover {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-nav-item:hover {
   background-color: rgba(59, 130, 246, 0.08) !important;
   color: #f8fafc !important;
 }
@@ -838,15 +838,15 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   background-color: #1a2436 !important;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-preview-light {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-preview-light {
   background-color: #1a2234 !important;
   border-color: #253046 !important;
 }
 
-:root[data-admin-theme="blue"] .bbg-sidebar-footer {
+:root[data-admin-theme="blue"] .cyberdots-sidebar-footer {
   border-color: #e2e8f0;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-sidebar-footer {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-sidebar-footer {
   border-color: #253046;
 }
 
@@ -873,104 +873,104 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   border-color: #60a5fa;
 }
 
-:root[data-admin-theme="blue"] .bbg-theme-track,
-:root[data-admin-theme="blue"] .bbg-theme-switch {
+:root[data-admin-theme="blue"] .cyberdots-theme-track,
+:root[data-admin-theme="blue"] .cyberdots-theme-switch {
   background-color: transparent;
   border-color: rgba(37, 99, 235, 0.16);
 }
-:root[data-admin-theme="blue"] .bbg-theme-switch::before {
+:root[data-admin-theme="blue"] .cyberdots-theme-switch::before {
   background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0.8px, transparent 1.1px) 0 0 / 4.5px 4.5px;
 }
-:root[data-admin-theme="blue"] .bbg-theme-switch::after {
+:root[data-admin-theme="blue"] .cyberdots-theme-switch::after {
   background: radial-gradient(circle, rgba(37, 99, 235, 0.34) 0.9px, transparent 1.15px) 0 0 / 4.5px 4.5px;
 }
-:root[data-admin-theme="blue"] .bbg-theme-switch:hover {
+:root[data-admin-theme="blue"] .cyberdots-theme-switch:hover {
   background-color: rgba(37, 99, 235, 0.055);
   border-color: rgba(37, 99, 235, 0.28);
 }
-:root[data-admin-theme="blue"] .bbg-theme-thumb,
-:root[data-admin-theme="blue"] .bbg-theme-switch-thumb {
+:root[data-admin-theme="blue"] .cyberdots-theme-thumb,
+:root[data-admin-theme="blue"] .cyberdots-theme-switch-thumb {
   background-color: rgba(37, 99, 235, 0.1);
 }
-:root[data-admin-theme="blue"] .bbg-theme-thumb::after,
-:root[data-admin-theme="blue"] .bbg-theme-switch-thumb::after {
+:root[data-admin-theme="blue"] .cyberdots-theme-thumb::after,
+:root[data-admin-theme="blue"] .cyberdots-theme-switch-thumb::after {
   background: #2563eb;
   box-shadow: 0 0 6px rgba(37, 99, 235, 0.48);
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-track,
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-track,
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-switch {
   background-color: transparent;
   border-color: rgba(96, 165, 250, 0.18);
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch::before {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-switch::before {
   background: radial-gradient(circle, rgba(96, 165, 250, 0.18) 0.8px, transparent 1.1px) 0 0 / 4.5px 4.5px;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch::after {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-switch::after {
   background: radial-gradient(circle, rgba(147, 197, 253, 0.38) 0.9px, transparent 1.15px) 0 0 / 4.5px 4.5px;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch:hover {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-switch:hover {
   background-color: rgba(59, 130, 246, 0.1);
   border-color: rgba(96, 165, 250, 0.32);
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-thumb,
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-thumb,
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-switch-thumb {
   background-color: rgba(59, 130, 246, 0.18);
   box-shadow: none;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-thumb::after,
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-switch-thumb::after {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-thumb::after,
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-switch-thumb::after {
   background: #60a5fa;
   box-shadow: 0 0 7px rgba(96, 165, 250, 0.65);
 }
-:root[data-admin-theme="blue"] .bbg-hub-enter-btn {
+:root[data-admin-theme="blue"] .cyberdots-hub-enter-btn {
   background-color: rgba(239, 246, 255, 0.82) !important;
   color: #1d4ed8 !important;
   border-color: rgba(191, 219, 254, 0.9) !important;
 }
-:root[data-admin-theme="blue"] .bbg-hub-enter-btn:hover,
-:root[data-admin-theme="blue"] .bbg-hub-enter-btn:focus-visible {
+:root[data-admin-theme="blue"] .cyberdots-hub-enter-btn:hover,
+:root[data-admin-theme="blue"] .cyberdots-hub-enter-btn:focus-visible {
   background-color: rgba(219, 234, 254, 0.92) !important;
   border-color: rgba(147, 197, 253, 0.95) !important;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-hub-enter-btn {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-hub-enter-btn {
   background-color: #162033 !important;
   color: #60a5fa !important;
   border-color: #253654 !important;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-hub-enter-btn:hover,
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-hub-enter-btn:focus-visible {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-hub-enter-btn:hover,
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-hub-enter-btn:focus-visible {
   background-color: #1c2940 !important;
   border-color: #35507d !important;
   color: #93c5fd !important;
 }
 
-:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) .bbg-theme-btn-light svg {
+:root[data-admin-theme="blue"]:not([data-mantine-color-scheme="dark"]) .cyberdots-theme-btn-light svg {
   color: #2563eb;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-btn {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-btn {
   color: #a8b8d0;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-btn:hover {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-btn:hover {
   color: #e2e8f0;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-theme-btn-dark svg {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-theme-btn-dark svg {
   color: #60a5fa;
 }
 
-:root[data-admin-theme="blue"] .bbg-user-avatar {
+:root[data-admin-theme="blue"] .cyberdots-user-avatar {
   background-color: #eff6ff;
   color: #1d4ed8;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-user-avatar {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-user-avatar {
   background-color: #162033;
   color: #60a5fa;
 }
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-user-dot {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-user-dot {
   box-shadow: 0 0 0 2px #141a26;
 }
 
 /* 画布编辑器外围工作台衬底（跟随管理后台浅/深色主题，类似 Figma / PS 透明网格衬底） */
-.bbg-canvas-workbench {
+.cyberdots-canvas-workbench {
   background-color: #f3f3f0;
   background-image:
     linear-gradient(45deg, rgba(115, 115, 110, 0.12) 25%, transparent 25%),
@@ -981,7 +981,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   background-position: 0 0, 0 10px, 10px -10px, -10px 0;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-canvas-workbench {
+:root[data-mantine-color-scheme="dark"] .cyberdots-canvas-workbench {
   background-color: #141413;
   background-image:
     linear-gradient(45deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%),
@@ -990,12 +990,12 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
     linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.04) 75%);
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-canvas-workbench {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-canvas-workbench {
   background-color: #0f131a;
 }
 
 /* 画布未上传底图时的画板自身底纹（默认跟随后台浅/深色主题） */
-.bbg-stage-empty {
+.cyberdots-stage-empty {
   background-color: #fafafa;
   background-image:
     linear-gradient(to right, rgba(115, 115, 110, 0.14) 1px, transparent 1px),
@@ -1003,7 +1003,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   background-size: 24px 24px;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-stage-empty {
+:root[data-mantine-color-scheme="dark"] .cyberdots-stage-empty {
   background-color: #181816;
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
@@ -1011,7 +1011,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   background-size: 24px 24px;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-stage-empty {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-stage-empty {
   background-color: #131926;
   background-image:
     linear-gradient(to right, rgba(96, 165, 250, 0.07) 1px, transparent 1px),
@@ -1021,7 +1021,7 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 
 
 /* ================= 应用中心：初次新建（待初始化）应用卡片高亮样式 ================= */
-.bbg-hub-card-fresh {
+.cyberdots-hub-card-fresh {
   border-style: solid dashed dashed dashed !important;
   border-top-width: 3px !important;
   border-color: rgba(217, 119, 6, 0.48) !important;
@@ -1033,12 +1033,12 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   ) !important;
 }
 
-.bbg-hub-card-fresh:hover {
+.cyberdots-hub-card-fresh:hover {
   border-color: rgba(217, 119, 6, 0.82) !important;
   border-top-color: rgba(217, 119, 6, 0.95) !important;
 }
 
-:root[data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-fresh {
+:root[data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-fresh {
   border-style: solid dashed dashed dashed !important;
   border-top-width: 3px !important;
   border-color: rgba(245, 158, 11, 0.58) !important;
@@ -1050,12 +1050,12 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   ) !important;
 }
 
-:root[data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-fresh:hover {
+:root[data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-fresh:hover {
   border-color: rgba(251, 191, 36, 0.85) !important;
   border-top-color: rgba(251, 191, 36, 0.96) !important;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-fresh {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-fresh {
   border-color: rgba(245, 158, 11, 0.58) !important;
   border-top-color: rgba(245, 158, 11, 0.9) !important;
   background: linear-gradient(
@@ -1067,19 +1067,19 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
 
 
 /* 点阵围边流光激活时（data-dot-frame="on"），确保覆盖待初始化卡片的高特异性实线/虚线边框，避免双层叠线 */
-:root .mantine-Card-root.bbg-hub-card-fresh[data-dot-frame="on"],
-:root .mantine-Card-root.bbg-hub-card-fresh[data-dot-frame="on"]:hover,
-:root[data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-fresh[data-dot-frame="on"],
-:root[data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-fresh[data-dot-frame="on"]:hover,
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-fresh[data-dot-frame="on"],
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-fresh[data-dot-frame="on"]:hover {
+:root .mantine-Card-root.cyberdots-hub-card-fresh[data-dot-frame="on"],
+:root .mantine-Card-root.cyberdots-hub-card-fresh[data-dot-frame="on"]:hover,
+:root[data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-fresh[data-dot-frame="on"],
+:root[data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-fresh[data-dot-frame="on"]:hover,
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-fresh[data-dot-frame="on"],
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-fresh[data-dot-frame="on"]:hover {
   border-color: transparent !important;
   border-top-color: transparent !important;
 }
 
 
 /* 已归档/只读状态卡片：四边虚线 + 下沉斜纹底色，与运行中实线/待初始化琥珀形成清晰三态区分 */
-.mantine-Card-root.bbg-hub-card-archived {
+.mantine-Card-root.cyberdots-hub-card-archived {
   border-style: dashed !important;
   border-color: rgba(23, 23, 22, 0.22) !important;
   background-color: #f5f5f3 !important;
@@ -1090,11 +1090,11 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   ) !important;
 }
 
-.mantine-Card-root.bbg-hub-card-archived:hover {
+.mantine-Card-root.cyberdots-hub-card-archived:hover {
   border-color: rgba(23, 23, 22, 0.36) !important;
 }
 
-:root[data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-archived {
+:root[data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-archived {
   border-style: dashed !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
   background-color: #131312 !important;
@@ -1105,11 +1105,11 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   ) !important;
 }
 
-:root[data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-archived:hover {
+:root[data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-archived:hover {
   border-color: rgba(255, 255, 255, 0.26) !important;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-archived {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-archived {
   border-color: rgba(148, 163, 184, 0.22) !important;
   background-color: #0f141f !important;
   background-image: repeating-linear-gradient(
@@ -1119,47 +1119,47 @@ body.bbg-admin-body .border-\[\#dfd6be\] {
   ) !important;
 }
 
-:root .mantine-Card-root.bbg-hub-card-archived[data-dot-frame="on"],
-:root .mantine-Card-root.bbg-hub-card-archived[data-dot-frame="on"]:hover,
-:root[data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-archived[data-dot-frame="on"],
-:root[data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-archived[data-dot-frame="on"]:hover,
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-archived[data-dot-frame="on"],
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.bbg-hub-card-archived[data-dot-frame="on"]:hover {
+:root .mantine-Card-root.cyberdots-hub-card-archived[data-dot-frame="on"],
+:root .mantine-Card-root.cyberdots-hub-card-archived[data-dot-frame="on"]:hover,
+:root[data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-archived[data-dot-frame="on"],
+:root[data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-archived[data-dot-frame="on"]:hover,
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-archived[data-dot-frame="on"],
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .mantine-Card-root.cyberdots-hub-card-archived[data-dot-frame="on"]:hover {
   border-color: transparent !important;
   border-top-color: transparent !important;
 }
 
-.bbg-hub-card-just-created {
+.cyberdots-hub-card-just-created {
   border-top-color: rgba(245, 158, 11, 0.95) !important;
   box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
 }
 
-.bbg-hub-enter-btn-fresh {
+.cyberdots-hub-enter-btn-fresh {
   background-color: #fef3c7 !important;
   color: #92400e !important;
   border: 1px solid rgba(217, 119, 6, 0.42) !important;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
-.bbg-hub-enter-btn-fresh:hover {
+.cyberdots-hub-enter-btn-fresh:hover {
   background-color: #fde68a !important;
   border-color: rgba(217, 119, 6, 0.65) !important;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-hub-enter-btn-fresh {
+:root[data-mantine-color-scheme="dark"] .cyberdots-hub-enter-btn-fresh {
   background-color: rgba(245, 158, 11, 0.18) !important;
   color: #fcd34d !important;
   border: 1px solid rgba(245, 158, 11, 0.45) !important;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-hub-enter-btn-fresh:hover {
+:root[data-mantine-color-scheme="dark"] .cyberdots-hub-enter-btn-fresh:hover {
   background-color: rgba(245, 158, 11, 0.28) !important;
   border-color: rgba(251, 191, 36, 0.68) !important;
 }
 
 /* ================= 后台 Mantine 统一交互动效精调 ================= */
-body.bbg-admin-body .mantine-Button-root,
-body.bbg-admin-body .mantine-ActionIcon-root {
+body.cyberdots-admin-body .mantine-Button-root,
+body.cyberdots-admin-body .mantine-ActionIcon-root {
   transition:
     transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -1168,42 +1168,42 @@ body.bbg-admin-body .mantine-ActionIcon-root {
     box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.bbg-admin-body .mantine-Button-root:active:not(:disabled):not([data-disabled="true"]),
-body.bbg-admin-body .mantine-ActionIcon-root:active:not(:disabled):not([data-disabled="true"]) {
+body.cyberdots-admin-body .mantine-Button-root:active:not(:disabled):not([data-disabled="true"]),
+body.cyberdots-admin-body .mantine-ActionIcon-root:active:not(:disabled):not([data-disabled="true"]) {
   transform: scale(0.975);
 }
 
-body.bbg-admin-body .mantine-Modal-content {
+body.cyberdots-admin-body .mantine-Modal-content {
   box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.28);
 }
 
-:root[data-mantine-color-scheme="dark"] body.bbg-admin-body .mantine-Modal-content {
+:root[data-mantine-color-scheme="dark"] body.cyberdots-admin-body .mantine-Modal-content {
   box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.62);
 }
 
-body.bbg-admin-body .mantine-Menu-dropdown,
-body.bbg-admin-body .mantine-Select-dropdown,
-body.bbg-admin-body .mantine-Popover-dropdown {
+body.cyberdots-admin-body .mantine-Menu-dropdown,
+body.cyberdots-admin-body .mantine-Select-dropdown,
+body.cyberdots-admin-body .mantine-Popover-dropdown {
   box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.16);
 }
 
-:root[data-mantine-color-scheme="dark"] body.bbg-admin-body .mantine-Menu-dropdown,
-:root[data-mantine-color-scheme="dark"] body.bbg-admin-body .mantine-Select-dropdown,
-:root[data-mantine-color-scheme="dark"] body.bbg-admin-body .mantine-Popover-dropdown {
+:root[data-mantine-color-scheme="dark"] body.cyberdots-admin-body .mantine-Menu-dropdown,
+:root[data-mantine-color-scheme="dark"] body.cyberdots-admin-body .mantine-Select-dropdown,
+:root[data-mantine-color-scheme="dark"] body.cyberdots-admin-body .mantine-Popover-dropdown {
   box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.58);
 }
 
-body.bbg-admin-body .mantine-Menu-item,
-body.bbg-admin-body .mantine-Select-option {
+body.cyberdots-admin-body .mantine-Menu-item,
+body.cyberdots-admin-body .mantine-Select-option {
   transition: background-color 120ms cubic-bezier(0.22, 1, 0.36, 1), color 120ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.bbg-admin-body .mantine-Accordion-chevron {
+body.cyberdots-admin-body .mantine-Accordion-chevron {
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ================= 参考 TRUE-JPEG 的点阵返回按钮整体动效 ================= */
-@keyframes bbg-back-scan-rtl {
+@keyframes cyberdots-back-scan-rtl {
   0% {
     opacity: 0.95;
     -webkit-mask-position: 155% 0;
@@ -1219,7 +1219,7 @@ body.bbg-admin-body .mantine-Accordion-chevron {
   }
 }
 
-.bbg-back-btn {
+.cyberdots-back-btn {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -1235,8 +1235,8 @@ body.bbg-admin-body .mantine-Accordion-chevron {
     box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.bbg-back-btn::before,
-.bbg-back-btn::after {
+.cyberdots-back-btn::before,
+.cyberdots-back-btn::after {
   content: '';
   position: absolute;
   top: 0;
@@ -1249,7 +1249,7 @@ body.bbg-admin-body .mantine-Accordion-chevron {
 }
 
 /* 左侧常驻细腻点阵底纹，hover 时向右平滑铺开 */
-.bbg-back-btn::before {
+.cyberdots-back-btn::before {
   width: 44%;
   background: radial-gradient(circle, rgba(23, 23, 22, 0.14) 0.9px, transparent 1.25px) 0 0 / 5px 5px;
   -webkit-mask: linear-gradient(90deg, #000, transparent);
@@ -1259,7 +1259,7 @@ body.bbg-admin-body .mantine-Accordion-chevron {
 }
 
 /* hover 时从右向左轻扫一次点阵高光，呼应“返回”方向感 */
-.bbg-back-btn::after {
+.cyberdots-back-btn::after {
   right: 0;
   opacity: 0;
   will-change: opacity;
@@ -1268,53 +1268,53 @@ body.bbg-admin-body .mantine-Accordion-chevron {
   mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) 155% 0 / 42% 100% no-repeat;
 }
 
-.bbg-back-btn:hover,
-.bbg-back-btn:focus-visible {
+.cyberdots-back-btn:hover,
+.cyberdots-back-btn:focus-visible {
   background-color: #ecece7;
   border-color: #c8c8c0;
   box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.22);
 }
 
-.bbg-back-btn:hover::before,
-.bbg-back-btn:focus-visible::before {
+.cyberdots-back-btn:hover::before,
+.cyberdots-back-btn:focus-visible::before {
   opacity: 0.78;
 }
 
-.bbg-back-btn:hover::after,
-.bbg-back-btn:focus-visible::after {
-  animation: bbg-back-scan-rtl 0.56s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+.cyberdots-back-btn:hover::after,
+.cyberdots-back-btn:focus-visible::after {
+  animation: cyberdots-back-scan-rtl 0.56s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
 
-.bbg-back-btn:active {
+.cyberdots-back-btn:active {
   transform: translateY(1px);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   transition-duration: 120ms;
 }
 
-.bbg-back-btn:focus-visible {
-  outline: 2px solid var(--bbg-mtai-border);
+.cyberdots-back-btn:focus-visible {
+  outline: 2px solid var(--cyberdots-mtai-border);
   outline-offset: 2px;
 }
 
 /* 暗色默认（mt.ai 极简黑白） */
-:root[data-mantine-color-scheme="dark"] .bbg-back-btn {
+:root[data-mantine-color-scheme="dark"] .cyberdots-back-btn {
   background-color: #1f1f1d;
   border-color: #30302d;
   color: #ececea;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-back-btn::before {
+:root[data-mantine-color-scheme="dark"] .cyberdots-back-btn::before {
   background: radial-gradient(circle, rgba(245, 245, 243, 0.2) 0.9px, transparent 1.25px) 0 0 / 5px 5px;
   opacity: 0.45;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-back-btn::after {
+:root[data-mantine-color-scheme="dark"] .cyberdots-back-btn::after {
   background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 1.15px, transparent 1.45px) 0 0 / 5px 5px;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-back-btn:hover,
-:root[data-mantine-color-scheme="dark"] .bbg-back-btn:focus-visible {
+:root[data-mantine-color-scheme="dark"] .cyberdots-back-btn:hover,
+:root[data-mantine-color-scheme="dark"] .cyberdots-back-btn:focus-visible {
   background-color: #272724;
   border-color: #464640;
   color: #ffffff;
@@ -1322,50 +1322,50 @@ body.bbg-admin-body .mantine-Accordion-chevron {
 }
 
 /* 可选主题：极简蓝（亮色 / 暗色） */
-:root[data-admin-theme="blue"] .bbg-back-btn {
+:root[data-admin-theme="blue"] .cyberdots-back-btn {
   background-color: rgba(239, 246, 255, 0.82);
   border-color: rgba(191, 219, 254, 0.9);
   color: #1d4ed8;
 }
 
-:root[data-admin-theme="blue"] .bbg-back-btn::before {
+:root[data-admin-theme="blue"] .cyberdots-back-btn::before {
   background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0.9px, transparent 1.25px) 0 0 / 5px 5px;
 }
 
-:root[data-admin-theme="blue"] .bbg-back-btn::after {
+:root[data-admin-theme="blue"] .cyberdots-back-btn::after {
   background: radial-gradient(circle, rgba(37, 99, 235, 0.34) 1.1px, transparent 1.4px) 0 0 / 5px 5px;
 }
 
-:root[data-admin-theme="blue"] .bbg-back-btn:hover,
-:root[data-admin-theme="blue"] .bbg-back-btn:focus-visible {
+:root[data-admin-theme="blue"] .cyberdots-back-btn:hover,
+:root[data-admin-theme="blue"] .cyberdots-back-btn:focus-visible {
   background-color: rgba(219, 234, 254, 0.92);
   border-color: rgba(147, 197, 253, 0.95);
   box-shadow: 0 8px 18px -12px rgba(37, 99, 235, 0.35);
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-back-btn {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-back-btn {
   background-color: #162033;
   border-color: #253654;
   color: #60a5fa;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-back-btn::before {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-back-btn::before {
   background: radial-gradient(circle, rgba(96, 165, 250, 0.26) 0.9px, transparent 1.25px) 0 0 / 5px 5px;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-back-btn::after {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-back-btn::after {
   background: radial-gradient(circle, rgba(147, 197, 253, 0.48) 1.15px, transparent 1.45px) 0 0 / 5px 5px;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-back-btn:hover,
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-back-btn:focus-visible {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-back-btn:hover,
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-back-btn:focus-visible {
   background-color: #1c2940;
   border-color: #35507d;
   color: #93c5fd;
   box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.72);
 }
 
-.bbg-dot-arrow-ico {
+.cyberdots-dot-arrow-ico {
   width: 16px;
   height: 16px;
   fill: currentColor;
@@ -1373,31 +1373,31 @@ body.bbg-admin-body .mantine-Accordion-chevron {
   flex-shrink: 0;
 }
 
-.bbg-dot-arrow-ico circle {
+.cyberdots-dot-arrow-ico circle {
   transition:
     transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d, 0) * 22ms),
     opacity 0.3s ease;
 }
 
-.bbg-back-label {
+.cyberdots-back-label {
   display: inline-block;
   position: relative;
   z-index: 2;
 }
 
-.bbg-back-btn:hover .bbg-dot-arrow-ico--left circle,
-.bbg-back-btn:focus-visible .bbg-dot-arrow-ico--left circle {
+.cyberdots-back-btn:hover .cyberdots-dot-arrow-ico--left circle,
+.cyberdots-back-btn:focus-visible .cyberdots-dot-arrow-ico--left circle {
   transform: translateX(-3px);
 }
 
-.bbg-back-btn:active .bbg-dot-arrow-ico--left circle {
+.cyberdots-back-btn:active .cyberdots-dot-arrow-ico--left circle {
   transform: translateX(-5px);
   transition-duration: 0.15s;
   transition-delay: 0s;
 }
 
 /* ================= 应用中心入口按钮（进入管理 / 开始搭建 / 进入只读工作台）正向点阵动效 ================= */
-@keyframes bbg-enter-scan-ltr {
+@keyframes cyberdots-enter-scan-ltr {
   0% {
     opacity: 0.95;
     -webkit-mask-position: -65% 0;
@@ -1413,8 +1413,8 @@ body.bbg-admin-body .mantine-Accordion-chevron {
   }
 }
 
-.mantine-Button-root.bbg-enter-btn,
-.bbg-enter-btn {
+.mantine-Button-root.cyberdots-enter-btn,
+.cyberdots-enter-btn {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -1427,16 +1427,16 @@ body.bbg-admin-body .mantine-Accordion-chevron {
     box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mantine-Button-root.bbg-enter-btn .mantine-Button-inner,
-.bbg-enter-btn .mantine-Button-inner {
+.mantine-Button-root.cyberdots-enter-btn .mantine-Button-inner,
+.cyberdots-enter-btn .mantine-Button-inner {
   position: relative;
   z-index: 2;
 }
 
-.mantine-Button-root.bbg-enter-btn::before,
-.mantine-Button-root.bbg-enter-btn::after,
-.bbg-enter-btn::before,
-.bbg-enter-btn::after {
+.mantine-Button-root.cyberdots-enter-btn::before,
+.mantine-Button-root.cyberdots-enter-btn::after,
+.cyberdots-enter-btn::before,
+.cyberdots-enter-btn::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1449,8 +1449,8 @@ body.bbg-admin-body .mantine-Accordion-chevron {
 }
 
 /* 右侧常驻细腻点阵底纹，hover 时向左平滑铺开（高权重覆盖 Mantine Button::before 的 inset/blur/transition） */
-.mantine-Button-root.bbg-enter-btn::before,
-.bbg-enter-btn::before {
+.mantine-Button-root.cyberdots-enter-btn::before,
+.cyberdots-enter-btn::before {
   left: auto;
   right: 0;
   width: 44%;
@@ -1462,8 +1462,8 @@ body.bbg-admin-body .mantine-Accordion-chevron {
 }
 
 /* hover 时从左向右轻扫一次点阵高光，呼应“进入”方向感 */
-.mantine-Button-root.bbg-enter-btn::after,
-.bbg-enter-btn::after {
+.mantine-Button-root.cyberdots-enter-btn::after,
+.cyberdots-enter-btn::after {
   left: 0;
   opacity: 0;
   will-change: opacity;
@@ -1472,174 +1472,174 @@ body.bbg-admin-body .mantine-Accordion-chevron {
   mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) -65% 0 / 42% 100% no-repeat;
 }
 
-.mantine-Button-root.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"]),
-.mantine-Button-root.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]),
-.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"]),
-.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]) {
+.mantine-Button-root.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"]),
+.mantine-Button-root.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]),
+.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"]),
+.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]) {
   box-shadow: 0 8px 18px -12px rgba(15, 23, 42, 0.24);
 }
 
-.mantine-Button-root.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"])::before,
-.mantine-Button-root.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::before,
-.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"])::before,
-.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::before {
+.mantine-Button-root.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"])::before,
+.mantine-Button-root.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::before,
+.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"])::before,
+.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::before {
   opacity: 0.78;
 }
 
-.mantine-Button-root.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"])::after,
-.mantine-Button-root.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::after,
-.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"])::after,
-.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::after {
-  animation: bbg-enter-scan-ltr 0.56s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+.mantine-Button-root.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"])::after,
+.mantine-Button-root.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::after,
+.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"])::after,
+.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::after {
+  animation: cyberdots-enter-scan-ltr 0.56s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
 
-.mantine-Button-root.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"]) .bbg-dot-arrow-ico--right circle,
-.mantine-Button-root.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]) .bbg-dot-arrow-ico--right circle,
-.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"]) .bbg-dot-arrow-ico--right circle,
-.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]) .bbg-dot-arrow-ico--right circle {
+.mantine-Button-root.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"]) .cyberdots-dot-arrow-ico--right circle,
+.mantine-Button-root.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]) .cyberdots-dot-arrow-ico--right circle,
+.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"]) .cyberdots-dot-arrow-ico--right circle,
+.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]) .cyberdots-dot-arrow-ico--right circle {
   transform: translateX(3px);
 }
 
-.mantine-Button-root.bbg-enter-btn:active:not(:disabled):not([data-loading="true"]),
-.bbg-enter-btn:active:not(:disabled):not([data-loading="true"]) {
+.mantine-Button-root.cyberdots-enter-btn:active:not(:disabled):not([data-loading="true"]),
+.cyberdots-enter-btn:active:not(:disabled):not([data-loading="true"]) {
   transform: translateY(1px) !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   transition-duration: 120ms;
 }
 
-.mantine-Button-root.bbg-enter-btn:active:not(:disabled):not([data-loading="true"]) .bbg-dot-arrow-ico--right circle,
-.bbg-enter-btn:active:not(:disabled):not([data-loading="true"]) .bbg-dot-arrow-ico--right circle {
+.mantine-Button-root.cyberdots-enter-btn:active:not(:disabled):not([data-loading="true"]) .cyberdots-dot-arrow-ico--right circle,
+.cyberdots-enter-btn:active:not(:disabled):not([data-loading="true"]) .cyberdots-dot-arrow-ico--right circle {
   transform: translateX(5px);
   transition-duration: 0.15s;
   transition-delay: 0s;
 }
 
 /* 暗色默认（mt.ai 极简黑白） */
-:root[data-mantine-color-scheme="dark"] .mantine-Button-root.bbg-enter-btn::before,
-:root[data-mantine-color-scheme="dark"] .bbg-enter-btn::before {
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root.cyberdots-enter-btn::before,
+:root[data-mantine-color-scheme="dark"] .cyberdots-enter-btn::before {
   background: radial-gradient(circle, rgba(245, 245, 243, 0.2) 0.9px, transparent 1.25px) 0 0 / 5px 5px;
   opacity: 0.48;
 }
 
-:root[data-mantine-color-scheme="dark"] .mantine-Button-root.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"])::before,
-:root[data-mantine-color-scheme="dark"] .mantine-Button-root.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::before {
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"])::before,
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"])::before {
   width: 100%;
   opacity: 0.82;
 }
 
-:root[data-mantine-color-scheme="dark"] .mantine-Button-root.bbg-enter-btn::after,
-:root[data-mantine-color-scheme="dark"] .bbg-enter-btn::after {
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root.cyberdots-enter-btn::after,
+:root[data-mantine-color-scheme="dark"] .cyberdots-enter-btn::after {
   background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 1.15px, transparent 1.45px) 0 0 / 5px 5px;
 }
 
-:root[data-mantine-color-scheme="dark"] .mantine-Button-root.bbg-enter-btn:hover:not(:disabled):not([data-loading="true"]),
-:root[data-mantine-color-scheme="dark"] .mantine-Button-root.bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]),
-:root[data-mantine-color-scheme="dark"] .bbg-enter-btn:hover:not(:disabled):not([data-loading="true"]),
-:root[data-mantine-color-scheme="dark"] .bbg-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]) {
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root.cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"]),
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root.cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]),
+:root[data-mantine-color-scheme="dark"] .cyberdots-enter-btn:hover:not(:disabled):not([data-loading="true"]),
+:root[data-mantine-color-scheme="dark"] .cyberdots-enter-btn:focus-visible:not(:disabled):not([data-loading="true"]) {
   box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.72);
 }
 
 /* 待初始化站点（琥珀暖金点阵） */
-.bbg-enter-btn.bbg-hub-enter-btn-fresh::before {
+.cyberdots-enter-btn.cyberdots-hub-enter-btn-fresh::before {
   background: radial-gradient(circle, rgba(217, 119, 6, 0.24) 0.9px, transparent 1.25px) right 0 top 0 / 5px 5px;
 }
 
-.bbg-enter-btn.bbg-hub-enter-btn-fresh::after {
+.cyberdots-enter-btn.cyberdots-hub-enter-btn-fresh::after {
   background: radial-gradient(circle, rgba(217, 119, 6, 0.36) 1.1px, transparent 1.4px) right 0 top 0 / 5px 5px;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-enter-btn.bbg-hub-enter-btn-fresh::before {
+:root[data-mantine-color-scheme="dark"] .cyberdots-enter-btn.cyberdots-hub-enter-btn-fresh::before {
   background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0.9px, transparent 1.25px) right 0 top 0 / 5px 5px;
 }
 
-:root[data-mantine-color-scheme="dark"] .bbg-enter-btn.bbg-hub-enter-btn-fresh::after {
+:root[data-mantine-color-scheme="dark"] .cyberdots-enter-btn.cyberdots-hub-enter-btn-fresh::after {
   background: radial-gradient(circle, rgba(252, 211, 77, 0.5) 1.15px, transparent 1.45px) right 0 top 0 / 5px 5px;
 }
 
 /* 可选主题：极简蓝（常规入口点阵） */
-:root[data-admin-theme="blue"] .bbg-enter-btn.bbg-hub-enter-btn::before {
+:root[data-admin-theme="blue"] .cyberdots-enter-btn.cyberdots-hub-enter-btn::before {
   background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0.9px, transparent 1.25px) right 0 top 0 / 5px 5px;
 }
 
-:root[data-admin-theme="blue"] .bbg-enter-btn.bbg-hub-enter-btn::after {
+:root[data-admin-theme="blue"] .cyberdots-enter-btn.cyberdots-hub-enter-btn::after {
   background: radial-gradient(circle, rgba(37, 99, 235, 0.34) 1.1px, transparent 1.4px) right 0 top 0 / 5px 5px;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-enter-btn.bbg-hub-enter-btn::before {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-enter-btn.cyberdots-hub-enter-btn::before {
   background: radial-gradient(circle, rgba(96, 165, 250, 0.26) 0.9px, transparent 1.25px) right 0 top 0 / 5px 5px;
 }
 
-:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .bbg-enter-btn.bbg-hub-enter-btn::after {
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .cyberdots-enter-btn.cyberdots-hub-enter-btn::after {
   background: radial-gradient(circle, rgba(147, 197, 253, 0.48) 1.15px, transparent 1.45px) right 0 top 0 / 5px 5px;
 }
 
 /* Dark-mode monochrome Switch contrast fix:
- * In mt.ai dark mode, --bbg-mtai-primary-bg is light (#fafafa) so a white thumb vanishes.
- * Match the thumb color to --bbg-mtai-primary-fg so it always contrasts with the checked track.
+ * In mt.ai dark mode, --cyberdots-mtai-primary-bg is light (#fafafa) so a white thumb vanishes.
+ * Match the thumb color to --cyberdots-mtai-primary-fg so it always contrasts with the checked track.
  */
 :root[data-mantine-color-scheme="dark"] .mantine-Switch-input:checked + .mantine-Switch-track .mantine-Switch-thumb {
-  background-color: var(--bbg-mtai-primary-fg);
-  border-color: var(--bbg-mtai-primary-fg);
+  background-color: var(--cyberdots-mtai-primary-fg);
+  border-color: var(--cyberdots-mtai-primary-fg);
 }
 
 /*
  * Fix active Pagination button contrast in mt.ai dark mode:
- * --bbg-mtai-primary-bg is light (#f5f5f3), so default white text disappears.
- * Match active text color to --bbg-mtai-primary-fg (#141413 in dark mode).
+ * --cyberdots-mtai-primary-bg is light (#f5f5f3), so default white text disappears.
+ * Match active text color to --cyberdots-mtai-primary-fg (#141413 in dark mode).
  */
 .mantine-Pagination-control[data-active="true"] {
-  background-color: var(--bbg-mtai-primary-bg);
-  border-color: var(--bbg-mtai-primary-bg);
-  color: var(--bbg-mtai-primary-fg);
+  background-color: var(--cyberdots-mtai-primary-bg);
+  border-color: var(--cyberdots-mtai-primary-bg);
+  color: var(--cyberdots-mtai-primary-fg);
 }
 .mantine-Pagination-control[data-active="true"]:hover {
-  background-color: var(--bbg-mtai-primary-hover);
-  border-color: var(--bbg-mtai-primary-hover);
+  background-color: var(--cyberdots-mtai-primary-hover);
+  border-color: var(--cyberdots-mtai-primary-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bbg-dot-led,
-  .bbg-content-enter,
-  .bbg-skeleton-shimmer::after,
-  .bbg-back-btn,
-  .bbg-back-btn::before,
-  .bbg-back-btn::after,
-  .bbg-enter-btn,
-  .bbg-enter-btn::before,
-  .bbg-enter-btn::after,
-  .bbg-enter-btn .mantine-Button-label,
-  .bbg-dot-arrow-ico circle,
-  .bbg-back-label,
-  body.bbg-admin-body .mantine-Button-root,
-  body.bbg-admin-body .mantine-ActionIcon-root,
-  body.bbg-admin-body .mantine-Menu-item,
-  body.bbg-admin-body .mantine-Select-option,
-  body.bbg-admin-body .mantine-Accordion-chevron {
+  .cyberdots-dot-led,
+  .cyberdots-content-enter,
+  .cyberdots-skeleton-shimmer::after,
+  .cyberdots-back-btn,
+  .cyberdots-back-btn::before,
+  .cyberdots-back-btn::after,
+  .cyberdots-enter-btn,
+  .cyberdots-enter-btn::before,
+  .cyberdots-enter-btn::after,
+  .cyberdots-enter-btn .mantine-Button-label,
+  .cyberdots-dot-arrow-ico circle,
+  .cyberdots-back-label,
+  body.cyberdots-admin-body .mantine-Button-root,
+  body.cyberdots-admin-body .mantine-ActionIcon-root,
+  body.cyberdots-admin-body .mantine-Menu-item,
+  body.cyberdots-admin-body .mantine-Select-option,
+  body.cyberdots-admin-body .mantine-Accordion-chevron {
     animation: none;
     transition: none;
   }
-  .bbg-back-btn:hover,
-  .bbg-back-btn:focus-visible,
-  .bbg-back-btn:active,
-  .bbg-enter-btn:hover,
-  .bbg-enter-btn:focus-visible,
-  .bbg-enter-btn:active,
-  .bbg-back-btn:hover .bbg-dot-arrow-ico--left circle,
-  .bbg-back-btn:focus-visible .bbg-dot-arrow-ico--left circle,
-  .bbg-back-btn:active .bbg-dot-arrow-ico--left circle,
-  .bbg-back-btn:hover .bbg-back-label,
-  .bbg-back-btn:focus-visible .bbg-back-label,
-  .bbg-back-btn:active .bbg-back-label,
-  .bbg-enter-btn:hover .bbg-dot-arrow-ico--right circle,
-  .bbg-enter-btn:focus-visible .bbg-dot-arrow-ico--right circle,
-  .bbg-enter-btn:active .bbg-dot-arrow-ico--right circle,
-  .bbg-enter-btn:hover .mantine-Button-label,
-  .bbg-enter-btn:focus-visible .mantine-Button-label,
-  .bbg-enter-btn:active .mantine-Button-label {
+  .cyberdots-back-btn:hover,
+  .cyberdots-back-btn:focus-visible,
+  .cyberdots-back-btn:active,
+  .cyberdots-enter-btn:hover,
+  .cyberdots-enter-btn:focus-visible,
+  .cyberdots-enter-btn:active,
+  .cyberdots-back-btn:hover .cyberdots-dot-arrow-ico--left circle,
+  .cyberdots-back-btn:focus-visible .cyberdots-dot-arrow-ico--left circle,
+  .cyberdots-back-btn:active .cyberdots-dot-arrow-ico--left circle,
+  .cyberdots-back-btn:hover .cyberdots-back-label,
+  .cyberdots-back-btn:focus-visible .cyberdots-back-label,
+  .cyberdots-back-btn:active .cyberdots-back-label,
+  .cyberdots-enter-btn:hover .cyberdots-dot-arrow-ico--right circle,
+  .cyberdots-enter-btn:focus-visible .cyberdots-dot-arrow-ico--right circle,
+  .cyberdots-enter-btn:active .cyberdots-dot-arrow-ico--right circle,
+  .cyberdots-enter-btn:hover .mantine-Button-label,
+  .cyberdots-enter-btn:focus-visible .mantine-Button-label,
+  .cyberdots-enter-btn:active .mantine-Button-label {
     transform: none !important;
   }
-  body.bbg-admin-body .mantine-Button-root:active,
-  body.bbg-admin-body .mantine-ActionIcon-root:active {
+  body.cyberdots-admin-body .mantine-Button-root:active,
+  body.cyberdots-admin-body .mantine-ActionIcon-root:active {
     transform: none;
   }
 }

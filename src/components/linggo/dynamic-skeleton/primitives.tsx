@@ -8,7 +8,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import { DOT_TRANSITION_MS, triggerDotWipe } from '../LingGoDotWipeOverlay';
+import { DOT_TRANSITION_MS, triggerDotWipe } from '../../common/DotWipeOverlay';
 
 function isDarkThemeActive(): boolean {
   if (typeof document === 'undefined') return false;

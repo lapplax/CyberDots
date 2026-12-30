@@ -44,8 +44,8 @@ export default function DemoError({
         alignItems: 'center',
         justifyContent: 'center',
         padding: 24,
-        background: 'var(--bbg-bg, #fafafa)',
-        color: 'var(--bbg-text, #171716)',
+        background: 'var(--cyberdots-bg, #fafafa)',
+        color: 'var(--cyberdots-text, #171716)',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
@@ -55,8 +55,8 @@ export default function DemoError({
           width: '100%',
           padding: 24,
           borderRadius: 12,
-          border: '1px solid var(--bbg-border, rgba(23, 23, 22, 0.14))',
-          background: 'var(--bbg-surface, #ffffff)',
+          border: '1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.14))',
+          background: 'var(--cyberdots-surface, #ffffff)',
         }}
       >
         <h2 style={{ margin: '0 0 8px', fontSize: 18, fontWeight: 700 }}>
@@ -67,7 +67,7 @@ export default function DemoError({
             margin: '0 0 14px',
             fontSize: 13.5,
             lineHeight: 1.6,
-            color: 'var(--bbg-text-muted, #575752)',
+            color: 'var(--cyberdots-text-muted, #575752)',
           }}
         >
           可能是浏览器缓存了旧版资源或扩展脚本干扰，刷新页面通常即可恢复。
@@ -82,8 +82,8 @@ export default function DemoError({
             overflowX: 'auto',
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-word',
-            background: 'var(--bbg-surface-subtle, rgba(23, 23, 22, 0.05))',
-            border: '1px solid var(--bbg-border, rgba(23, 23, 22, 0.1))',
+            background: 'var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.05))',
+            border: '1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.1))',
           }}
         >
           {error?.name ? `${error.name}: ` : ''}
@@ -114,7 +114,7 @@ export default function DemoError({
             style={{
               padding: '7px 14px',
               borderRadius: 8,
-              border: '1px solid var(--bbg-border, rgba(23, 23, 22, 0.2))',
+              border: '1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.2))',
               background: 'transparent',
               color: 'inherit',
               cursor: 'pointer',
@@ -129,7 +129,7 @@ export default function DemoError({
             style={{
               padding: '7px 14px',
               borderRadius: 8,
-              border: '1px solid var(--bbg-border, rgba(23, 23, 22, 0.2))',
+              border: '1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.2))',
               color: 'inherit',
               textDecoration: 'none',
               fontSize: 13,

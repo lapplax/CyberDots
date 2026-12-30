@@ -57,7 +57,7 @@ export function DocsShell({
           display: 'flex',
           gap: 6,
           overflowX: 'auto',
-          borderBottom: '1px solid var(--bbg-border)',
+          borderBottom: '1px solid var(--cyberdots-border)',
         }}
       >
         {copy.docPages.map((p) => (
@@ -114,7 +114,7 @@ export function DocsShell({
             <ChevronRight size={13} />
             <span>{currentDoc.groupLabel}</span>
             <ChevronRight size={13} />
-            <span style={{ color: 'var(--bbg-text)' }}>{currentDoc.navLabel}</span>
+            <span style={{ color: 'var(--cyberdots-text)' }}>{currentDoc.navLabel}</span>
           </div>
 
           <header className="docs-page-header">

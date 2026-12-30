@@ -66,8 +66,8 @@ test('dot-logo-tool eval: 验证现有 23x23 BrandDotLogo 保真指标与预览�
     assert.equal(res.status, 0, res.stderr);
     const data = JSON.parse(res.stdout);
     assert.equal(data.metrics.n, 23);
-    assert.equal(data.metrics.lit_count, 248);
-    assert.equal(data.metrics.unlit_count, 281);
+    assert.equal(data.metrics.lit_count, 294);
+    assert.equal(data.metrics.unlit_count, 235);
     assert.equal(data.metrics.bbox.h, 21);
     assert.ok(data.metrics.iou >= 83.0, `期望 IoU >= 83.0，实际 ${data.metrics.iou}`);
     assert.ok(data.metrics.dice >= 90.5, `期望 Dice >= 90.5，实际 ${data.metrics.dice}`);
@@ -105,8 +105,8 @@ test('dot-logo-tool emit: 导出与 BrandDotLogo 一致的零 Mantine TSX 与独
     const svg = readFileSync(svgOut, 'utf8');
     assert.match(svg, /viewBox="0 0 100 100"/);
     assert.match(svg, /rx="21\.875"/);
-    assert.equal((svg.match(/r="1\.59"/g) || []).length, 248);
-    assert.equal((svg.match(/r="0\.56"/g) || []).length, 281);
+    assert.equal((svg.match(/r="1\.59"/g) || []).length, 294);
+    assert.equal((svg.match(/r="0\.56"/g) || []).length, 235);
 
     const tsx = readFileSync(tsxOut, 'utf8');
     assert.match(tsx, /^"use client";/m);
@@ -119,8 +119,8 @@ test('dot-logo-tool emit: 导出与 BrandDotLogo 一致的零 Mantine TSX 与独
     const evalRes = runTool(['eval', logoMarkPath, tsxOut, '--json']);
     assert.equal(evalRes.status, 0, evalRes.stderr);
     const evalData = JSON.parse(evalRes.stdout);
-    assert.equal(evalData.metrics.iou, 83.5);
-    assert.equal(evalData.metrics.dice, 91.0);
+    assert.equal(evalData.metrics.iou, 83.8);
+    assert.equal(evalData.metrics.dice, 91.2);
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

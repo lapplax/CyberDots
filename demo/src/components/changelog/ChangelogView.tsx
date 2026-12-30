@@ -46,7 +46,7 @@ export default function ChangelogView({
   version: string;
   releases: readonly ChangelogRelease[];
 }) {
-  const { locale, brandName } = useLingGoLocale();
+  const { locale } = useLingGoLocale();
   const showcaseCopy = getShowcaseCopy(locale);
   const ui = getChangelogUiCopy(locale);
 
@@ -93,7 +93,7 @@ export default function ChangelogView({
   return (
     <div className="changelog-page">
       <ShowcaseHeader
-        brandName={brandName}
+        brandName="CyberDots"
         version={version}
         viewMode="changelog"
         isStandalonePage

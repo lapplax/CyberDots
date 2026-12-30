@@ -2,7 +2,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, posix, relative } from 'node:path';
 
-export const LOCK_FILENAME = 'linggo.lock.json';
+export const CYBERDOTS_LOCK_FILENAME = 'cyberdots.lock.json';
+export const CYBERDOTS_CONFIG_FILENAME = 'cyberdots.config.json';
+export const LEGACY_LOCK_FILENAME = 'linggo.lock.json';
+export const LEGACY_CONFIG_FILENAME = 'linggo.config.json';
+export const LOCK_FILENAME = LEGACY_LOCK_FILENAME;
 export const UI_LOCK_FILENAME = 'linggo-ui.lock.json';
 const IGNORED_NAMES = new Set(['.DS_Store', '__pycache__']);
 

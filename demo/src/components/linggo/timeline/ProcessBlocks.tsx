@@ -62,11 +62,11 @@ export function AgentThinkingIndicator({
     >
       <LingGoDotPerimeterOverlay radius={10} active />
       <span className="inline-flex min-w-0 items-center gap-2">
-        <LingGoMark className={`bbg-linggo-breathe h-4 w-4 shrink-0 ${accentClass}`} />
+        <LingGoMark className={`cyberdots-linggo-breathe h-4 w-4 shrink-0 ${accentClass}`} />
         <span className="truncate font-medium tracking-tight text-neutral-900 dark:text-[#ececea]">
           {statusLabel}
         </span>
-        <span aria-hidden="true" className="bbg-tj-led is-on is-blink" />
+        <span aria-hidden="true" className="cyberdots-tj-led is-on is-blink" />
       </span>
       {(model || elapsedSec > 0) && (
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-500 dark:text-[#9b9b98]">
@@ -80,7 +80,7 @@ export function AgentThinkingIndicator({
             <span className="inline-flex items-center gap-1.5 tabular-nums">
               <span
                 aria-hidden="true"
-                className="bbg-dot-led text-emerald-500 dark:text-emerald-400"
+                className="cyberdots-dot-led text-emerald-500 dark:text-emerald-400"
               />
               {elapsedSec}s
             </span>
@@ -165,7 +165,7 @@ export function ThinkingBlock({
             const el = e.currentTarget;
             autoStickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 24;
           }}
-          className={`bbg-thin-scroll ml-1.5 mt-1 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words border-l pl-3 pr-2 text-[11.5px] leading-relaxed text-neutral-500 dark:text-neutral-400 ${isStreaming ? 'max-h-44' : 'max-h-60'} ${theme.railClass}`}
+          className={`cyberdots-thin-scroll ml-1.5 mt-1 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words border-l pl-3 pr-2 text-[11.5px] leading-relaxed text-neutral-500 dark:text-neutral-400 ${isStreaming ? 'max-h-44' : 'max-h-60'} ${theme.railClass}`}
         >
           {trimmed}
         </div>

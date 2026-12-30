@@ -27,7 +27,7 @@ export function HubSkeletonView({
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="flex flex-col justify-between rounded-lg border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-5"
+          className="flex flex-col justify-between rounded-lg border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-5"
         >
           <div className="flex flex-col gap-3">
             <div>
@@ -38,7 +38,7 @@ export function HubSkeletonView({
               <DotSkeletonBox className="mt-2 h-6 w-40" />
               <DotSkeletonBox className="mt-1 h-4 w-28" />
             </div>
-            <div className="border-t border-[var(--bbg-skel-card-border)]" />
+            <div className="border-t border-[var(--cyberdots-skel-card-border)]" />
             <div className="flex flex-col gap-1.5">
               <DotSkeletonBox className="h-4 w-4/5" />
               <DotSkeletonBox className="h-4 w-3/4" />
@@ -75,16 +75,16 @@ export function HubSkeletonView({
       className="flex min-h-screen w-full flex-col"
     >
       {showFloatingPill && <FloatingDotSyncPill label={resolvedLabel} />}
-      <div className="border-b border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)]">
+      <div className="border-b border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
           <div className="flex items-center gap-3">
             <DotSkeletonBox className="h-10 w-10 rounded-full" />
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
                 <span className="text-base font-bold text-neutral-900/85 dark:text-neutral-100/85">
-                  {resolvedTitle || t('loading.appCenterTitle', 'BBGame 应用中心')}
+                  {resolvedTitle || t('loading.appCenterTitle', 'CyberDots 应用中心')}
                 </span>
-                <span className="rounded-full border border-[var(--bbg-skel-accent-border)] bg-[var(--bbg-skel-accent-bg)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--bbg-skel-accent)]">
+                <span className="rounded-full border border-[var(--cyberdots-skel-accent-border)] bg-[var(--cyberdots-skel-accent-bg)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--cyberdots-skel-accent)]">
                   Multi-Site Hub
                 </span>
               </div>
@@ -102,7 +102,7 @@ export function HubSkeletonView({
         </div>
       </div>
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-6 py-6 lg:py-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <DotSkeletonBox className="h-9 w-64 max-w-full rounded-md" />
             <DotSkeletonBox className="h-9 w-36 rounded-md" />
@@ -127,8 +127,8 @@ export function CanvasSkeletonView({
   const canvasWorkspace = (
     <div className="flex w-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-5 border-b border-[var(--bbg-skel-card-border)] text-xs">
-          <span className="border-b-2 border-[var(--bbg-skel-accent)] pb-2 font-medium text-neutral-900 dark:text-neutral-100">
+        <div className="flex items-center gap-5 border-b border-[var(--cyberdots-skel-card-border)] text-xs">
+          <span className="border-b-2 border-[var(--cyberdots-skel-accent)] pb-2 font-medium text-neutral-900 dark:text-neutral-100">
             {t('loading.pageTab', '页面')}
           </span>
           <span className="pb-2 font-medium text-neutral-400 dark:text-neutral-500">
@@ -144,7 +144,7 @@ export function CanvasSkeletonView({
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[196px_minmax(0,1fr)]">
-        <div className="flex flex-col gap-2 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-2.5">
+        <div className="flex flex-col gap-2 rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-2.5">
           <div className="flex items-center justify-between px-0.5">
             <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
               {t('loading.pageCatalog', '页面目录')}
@@ -157,8 +157,8 @@ export function CanvasSkeletonView({
                 key={idx}
                 className={`flex flex-col gap-1.5 rounded-lg border px-2.5 py-1.5 ${
                   idx === 0
-                    ? 'border-[var(--bbg-skel-accent-border)] bg-[var(--bbg-skel-accent-bg)]'
-                    : 'border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)]'
+                    ? 'border-[var(--cyberdots-skel-accent-border)] bg-[var(--cyberdots-skel-accent-bg)]'
+                    : 'border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)]'
                 }`}
               >
                 <DotSkeletonBox className="h-3.5 w-28" />
@@ -169,7 +169,7 @@ export function CanvasSkeletonView({
         </div>
 
         <div className="flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] px-3 py-2">
             <div className="flex flex-wrap items-center gap-2">
               <DotSkeletonBox className="h-4 w-28" />
               <span className="hidden text-xs text-neutral-400 sm:inline dark:text-neutral-500">
@@ -180,8 +180,8 @@ export function CanvasSkeletonView({
             <DotSkeletonBox className="h-7 w-32 rounded-md" />
           </div>
 
-          <div className="rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-3">
-            <div className="bbg-dot-slot relative aspect-[16/9] min-h-[340px] w-full overflow-hidden rounded-lg border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)]">
+          <div className="rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-3">
+            <div className="cyberdots-dot-slot relative aspect-[16/9] min-h-[340px] w-full overflow-hidden rounded-lg border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)]">
               <div className="pointer-events-none absolute inset-x-5 inset-y-5 flex flex-col justify-between opacity-25">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="border-t border-neutral-400/60 dark:border-white/25" />
@@ -220,11 +220,11 @@ export function CanvasGlobalSkeletonView({
   const globalWorkspace = (
     <div className="flex w-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-5 border-b border-[var(--bbg-skel-card-border)] text-xs">
+        <div className="flex items-center gap-5 border-b border-[var(--cyberdots-skel-card-border)] text-xs">
           <span className="pb-2 font-medium text-neutral-400 dark:text-neutral-500">
             {t('loading.pageTab', '页面')}
           </span>
-          <span className="border-b-2 border-[var(--bbg-skel-accent)] pb-2 font-semibold text-neutral-900 dark:text-neutral-100">
+          <span className="border-b-2 border-[var(--cyberdots-skel-accent)] pb-2 font-semibold text-neutral-900 dark:text-neutral-100">
             {t('loading.globalTab', '全局')}
           </span>
         </div>
@@ -236,7 +236,7 @@ export function CanvasGlobalSkeletonView({
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[216px_minmax(0,1fr)]">
-        <div className="flex flex-col gap-3 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-3">
+        <div className="flex flex-col gap-3 rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-3">
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
               {t('loading.globalCatalog', '全局目录')}
@@ -247,8 +247,8 @@ export function CanvasGlobalSkeletonView({
                   key={layerName}
                   className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${
                     idx === 0
-                      ? 'border-[var(--bbg-skel-accent-border)] bg-[var(--bbg-skel-accent-bg)]'
-                      : 'border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)]'
+                      ? 'border-[var(--cyberdots-skel-accent-border)] bg-[var(--cyberdots-skel-accent-bg)]'
+                      : 'border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)]'
                   }`}
                 >
                   <span className="text-xs text-neutral-700 dark:text-neutral-200">
@@ -260,7 +260,7 @@ export function CanvasGlobalSkeletonView({
             </div>
           </div>
 
-          <div className="border-t border-[var(--bbg-skel-card-border)]" />
+          <div className="border-t border-[var(--cyberdots-skel-card-border)]" />
 
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
@@ -270,7 +270,7 @@ export function CanvasGlobalSkeletonView({
               {Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-col gap-1 rounded-lg border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] px-2.5 py-2"
+                  className="flex flex-col gap-1 rounded-lg border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] px-2.5 py-2"
                 >
                   <DotSkeletonBox className="h-3.5 w-28" />
                   <DotSkeletonBox className="h-2.5 w-20" />
@@ -280,7 +280,7 @@ export function CanvasGlobalSkeletonView({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-card-bg)] p-3">
+        <div className="flex flex-col gap-3 rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-card-bg)] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <DotSkeletonBox className="h-4 w-24" />
@@ -288,7 +288,7 @@ export function CanvasGlobalSkeletonView({
             </div>
             <DotSkeletonBox className="h-6 w-20 rounded-md" />
           </div>
-          <div className="bbg-dot-slot relative aspect-[16/9] min-h-[360px] w-full overflow-hidden rounded-lg border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)]">
+          <div className="cyberdots-dot-slot relative aspect-[16/9] min-h-[360px] w-full overflow-hidden rounded-lg border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)]">
             <div className="pointer-events-none absolute inset-x-5 inset-y-5 flex flex-col justify-between opacity-25">
               {Array.from({ length: 7 }).map((_, i) => (
                 <div key={i} className="border-t border-neutral-400/60 dark:border-white/25" />

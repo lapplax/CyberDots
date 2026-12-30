@@ -1,6 +1,33 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_EN_US: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.0.0': {
+    summary: [
+      'Upgraded to CyberDots 2.0 with LingGo focused as the built-in AI assistant suite and dual-track zero-breakage compatibility.',
+    ],
+    sections: [
+      {
+        bullets: [
+          {
+            lead: 'Brand hierarchy & Orbit C-Dot mark',
+            text: 'Introduced CyberDots 2.0 with a 7×7 Orbit C-Dot emblem accented in Polar Blue while keeping LingGo for the AI assistant suite.',
+          },
+          {
+            lead: 'Neutral sample assets & unified tokens',
+            text: 'Replaced legacy sample assets with a neutral geometric shield and unified CSS variables, storage keys, and transition events under CyberDots.',
+          },
+          {
+            lead: 'Decoupled transitions & starter presets',
+            text: 'Extracted the general screen-wipe transition and added full-stack and lite starter presets while preserving per-module selection.',
+          },
+          {
+            lead: 'Dual-track CLI & migration helper',
+            text: 'Added CyberDots CLI and MCP entrypoints with in-place 1.x lockfile compatibility, a migration command, and an upgrade guide.',
+          },
+        ],
+      },
+    ],
+  },
   '1.8.0': {
     summary: [
       'Universal host decoupling, three core extension slots, full-stack performance upgrades, and zero-clone remote distribution.',

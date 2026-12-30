@@ -1,6 +1,7 @@
 import { cpSync, existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
+  CYBERDOTS_LOCK_FILENAME,
   LOCK_FILENAME,
   UI_LOCK_FILENAME,
   EngineError,
@@ -28,6 +29,7 @@ export function addItems({
   force = false,
   dryRun = false,
   noLock = false,
+  defaultLockFilename = LOCK_FILENAME,
 }) {
   const targetRoot = realpathSync(targetDir);
   const registry = loadRegistry(repoRoot);
@@ -143,14 +145,17 @@ export function addItems({
   }
 
   let lockWritten = false;
+  let lockFilename = null;
   let uiLockRefreshed = false;
   if (!noLock) {
-    writeLinggoLock(repoRoot, registry, targetRoot, {
+    const writtenLock = writeLinggoLock(repoRoot, registry, targetRoot, {
       itemIds: resolvedIds,
       checkedFiles: files,
       prevState,
+      defaultLockFilename,
     });
     lockWritten = true;
+    lockFilename = writtenLock.lockFilename;
     if (
       existsSync(join(targetRoot, UI_LOCK_FILENAME)) &&
       (resolvedIds.includes('ui-base') || resolvedIds.includes('dot-wipe'))
@@ -167,6 +172,7 @@ export function addItems({
     plannedWrites,
     backupDir,
     lockWritten,
+    lockFilename,
     uiLockRefreshed,
     depCheck,
     docs,
@@ -182,6 +188,7 @@ export function syncItems({
   noLock = false,
   backupRootName = '.linggo-backup',
   lockMode = 'auto',
+  defaultLockFilename = LOCK_FILENAME,
 }) {
   const targetRoot = realpathSync(targetDir);
   const registry = loadRegistry(repoRoot);
@@ -192,7 +199,7 @@ export function syncItems({
   if (itemIds && itemIds.length > 0) {
     if (!prevState && !force && lockMode !== 'linggo-ui') {
       throw new EngineError(
-        '目标项目尚无锁文件（linggo.lock.json / linggo-ui.lock.json）。若要接管升级老项目，请同时传入 --items 与 --force。',
+        '目标项目尚无锁文件（cyberdots.lock.json / linggo.lock.json / linggo-ui.lock.json）。若要接管升级老项目，请同时传入 --items 与 --force。',
         1
       );
     }
@@ -200,7 +207,7 @@ export function syncItems({
   } else {
     if (!prevState) {
       throw new EngineError(
-        '缺少 linggo.lock.json（或 linggo-ui.lock.json），请先运行 add 或显式指定 --items <item...> --force',
+        '缺少 cyberdots.lock.json / linggo.lock.json（或 linggo-ui.lock.json），请先运行 add 或显式指定 --items <item...> --force',
         1
       );
     }
@@ -385,28 +392,36 @@ export function syncItems({
   }
 
   let lockWritten = false;
+  let lockFilename = null;
   let uiLockRefreshed = false;
   if (!noLock) {
     if (lockMode === 'linggo-ui') {
       writeUiLock(repoRoot, registry, targetRoot, prevState?.uiLock, prevState, managedFiles, removedSet);
       uiLockRefreshed = true;
-      if (existsSync(join(targetRoot, LOCK_FILENAME))) {
-        writeLinggoLock(repoRoot, registry, targetRoot, {
+      if (
+        existsSync(join(targetRoot, CYBERDOTS_LOCK_FILENAME)) ||
+        existsSync(join(targetRoot, LOCK_FILENAME))
+      ) {
+        const writtenLock = writeLinggoLock(repoRoot, registry, targetRoot, {
           itemIds: targetItemIds,
           checkedFiles: managedFiles,
           prevState: readCombinedLockState(targetRoot, { preferUiLock: false }),
           removedTargets: removedSet,
+          defaultLockFilename,
         });
         lockWritten = true;
+        lockFilename = writtenLock.lockFilename;
       }
     } else {
-      writeLinggoLock(repoRoot, registry, targetRoot, {
+      const writtenLock = writeLinggoLock(repoRoot, registry, targetRoot, {
         itemIds: targetItemIds,
         checkedFiles: managedFiles,
         prevState,
         removedTargets: removedSet,
+        defaultLockFilename,
       });
       lockWritten = true;
+      lockFilename = writtenLock.lockFilename;
       if (
         existsSync(join(targetRoot, UI_LOCK_FILENAME)) &&
         (targetItemIds.includes('dot-wipe') ||
@@ -430,6 +445,7 @@ export function syncItems({
     skippedOwned,
     backupDir,
     lockWritten,
+    lockFilename,
     uiLockRefreshed,
     depCheck,
   };

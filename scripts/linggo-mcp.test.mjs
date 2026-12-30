@@ -69,7 +69,7 @@ test('linggo-mcp 支持按跨框架/Mantine 过滤并读取源码详情', () => 
   const detail = JSON.parse(detailRes.result.content[0].text);
   assert.equal(detail.framework, 'agnostic');
   assert.equal(detail.sources.length, 1);
-  assert.ok(detail.sources[0].content.includes('--bbg-surface'));
+  assert.ok(detail.sources[0].content.includes('--cyberdots-surface'));
 });
 
 function call(handle, name, args = {}, expectedError = false) {
@@ -115,7 +115,7 @@ test('linggo-mcp stdio 六工具实跑：list/get/plan/add/sync/verify', () => w
   assert.equal(listed.total, listed.items.length);
   assert.deepEqual(detail.resolvedClosure, ['dot-wipe', 'ui-tokens']);
   assert.ok(detail.files.some((f) => f.source === 'ui/effects/LingGoDotWipeOverlay.tsx'));
-  assert.ok(detail.sources.some((f) => f.content?.includes('--bbg-surface')));
+  assert.ok(detail.sources.some((f) => f.content?.includes('--cyberdots-surface')));
   assert.equal(plan.dryRun, true);
   assert.deepEqual(plan.resolvedItems, detail.resolvedClosure);
   assert.equal(plan.fileCount, detail.files.length);

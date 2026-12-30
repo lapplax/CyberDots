@@ -155,11 +155,11 @@ export default function LingGoLocaleSwitcher({
                 borderRadius: 8,
                 border: '1px solid var(--linggo-dock-border, transparent)',
                 background: isActive
-                  ? 'var(--linggo-dock-bg, var(--bbg-surface-hover, rgba(23, 23, 22, 0.05)))'
+                  ? 'var(--linggo-dock-bg, var(--cyberdots-surface-hover, rgba(23, 23, 22, 0.05)))'
                   : 'var(--linggo-dock-bg, transparent)',
                 color: isActive
-                  ? 'var(--linggo-dock-fg, var(--bbg-text, #171716))'
-                  : 'var(--linggo-dock-fg, var(--bbg-text-muted, #575752))',
+                  ? 'var(--linggo-dock-fg, var(--cyberdots-text, #171716))'
+                  : 'var(--linggo-dock-fg, var(--cyberdots-text-muted, #575752))',
                 boxShadow: 'none',
                 fontSize: 12,
                 fontWeight: 600,
@@ -179,14 +179,14 @@ export default function LingGoLocaleSwitcher({
                 padding: compact ? '0 8px' : '0 10px',
                 borderRadius: 8,
                 border: isActive
-                  ? '1px solid var(--bbg-border-strong, rgba(23, 23, 22, 0.28))'
-                  : '1px solid var(--bbg-border, rgba(23, 23, 22, 0.14))',
+                  ? '1px solid var(--cyberdots-border-strong, rgba(23, 23, 22, 0.28))'
+                  : '1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.14))',
                 background: isActive
-                  ? 'var(--bbg-surface-hover, rgba(23, 23, 22, 0.06))'
-                  : 'var(--bbg-surface, transparent)',
+                  ? 'var(--cyberdots-surface-hover, rgba(23, 23, 22, 0.06))'
+                  : 'var(--cyberdots-surface, transparent)',
                 color: isActive
-                  ? 'var(--bbg-text, #171716)'
-                  : 'var(--bbg-text-muted, #575752)',
+                  ? 'var(--cyberdots-text, #171716)'
+                  : 'var(--cyberdots-text-muted, #575752)',
                 fontSize: 12,
                 fontWeight: 600,
                 lineHeight: 1,
@@ -224,8 +224,8 @@ export default function LingGoLocaleSwitcher({
             minWidth: 144,
             padding: 4,
             borderRadius: 10,
-            border: '1px solid var(--bbg-border, rgba(23, 23, 22, 0.12))',
-            background: 'var(--bbg-surface, #ffffff)',
+            border: '1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.12))',
+            background: 'var(--cyberdots-surface, #ffffff)',
             boxShadow: '0 12px 30px -10px rgba(0, 0, 0, 0.22)',
             zIndex: 200,
           }}
@@ -252,27 +252,27 @@ export default function LingGoLocaleSwitcher({
                   borderRadius: 7,
                   border: 0,
                   background: active
-                    ? 'var(--bbg-surface-subtle, rgba(23, 23, 22, 0.06))'
+                    ? 'var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.06))'
                     : 'transparent',
                   color: active
-                    ? 'var(--bbg-text, #171716)'
-                    : 'var(--bbg-text-muted, #575752)',
+                    ? 'var(--cyberdots-text, #171716)'
+                    : 'var(--cyberdots-text-muted, #575752)',
                   fontSize: 12.5,
                   fontWeight: active ? 600 : 500,
                   textAlign: 'left',
                   cursor: 'pointer',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'var(--bbg-surface-hover, rgba(23, 23, 22, 0.06))';
-                  e.currentTarget.style.color = 'var(--bbg-text, #171716)';
+                  e.currentTarget.style.background = 'var(--cyberdots-surface-hover, rgba(23, 23, 22, 0.06))';
+                  e.currentTarget.style.color = 'var(--cyberdots-text, #171716)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.background = active
-                    ? 'var(--bbg-surface-subtle, rgba(23, 23, 22, 0.06))'
+                    ? 'var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.06))'
                     : 'transparent';
                   e.currentTarget.style.color = active
-                    ? 'var(--bbg-text, #171716)'
-                    : 'var(--bbg-text-muted, #575752)';
+                    ? 'var(--cyberdots-text, #171716)'
+                    : 'var(--cyberdots-text-muted, #575752)';
                 }}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
@@ -282,8 +282,8 @@ export default function LingGoLocaleSwitcher({
                       width: 5,
                       height: 5,
                       borderRadius: '999px',
-                      background: active ? 'currentColor' : 'var(--bbg-border-strong, rgba(23, 23, 22, 0.24))',
-                      boxShadow: active ? '0 0 0 2px var(--bbg-border, rgba(23, 23, 22, 0.16))' : 'none',
+                      background: active ? 'currentColor' : 'var(--cyberdots-border-strong, rgba(23, 23, 22, 0.24))',
+                      boxShadow: active ? '0 0 0 2px var(--cyberdots-border, rgba(23, 23, 22, 0.16))' : 'none',
                       flexShrink: 0,
                     }}
                   />

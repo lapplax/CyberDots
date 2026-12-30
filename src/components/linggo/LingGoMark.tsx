@@ -32,12 +32,12 @@ export default function LingGoMark({
     ? '#f5f5f3'
     : useCurrent
       ? 'currentColor'
-      : 'var(--bbg-text, #171716)';
+      : 'var(--cyberdots-text, #171716)';
   const unlitFill = framed
     ? '#3a3a36'
     : useCurrent
       ? 'currentColor'
-      : 'var(--bbg-border-strong, #d4d4d1)';
+      : 'var(--cyberdots-border-strong, #d4d4d1)';
 
   return (
     <svg
@@ -85,7 +85,7 @@ export default function LingGoMark({
           cy={dot.cy}
           r={dot.r}
           fill={dot.isCore && !framed ? 'currentColor' : litFill}
-          className={`bbg-linggo-dot ${dot.isCore ? 'bbg-linggo-core' : ''}`}
+          className={`cyberdots-linggo-dot ${dot.isCore ? 'cyberdots-linggo-core' : ''}`}
           style={{ '--dot-i': idx } as React.CSSProperties}
         />
       ))}

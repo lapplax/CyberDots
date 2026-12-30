@@ -37,20 +37,20 @@ export default function AdminDotButton({
   ...rest
 }: AdminDotButtonProps) {
   const isDisabled = disabled || loading;
-  const dirClass = direction === 'left' ? 'bbg-dot-btn--left' : 'bbg-dot-btn--right';
+  const dirClass = direction === 'left' ? 'cyberdots-dot-btn--left' : 'cyberdots-dot-btn--right';
   const toneClass =
     tone === 'subtle'
-      ? 'bbg-dot-btn--subtle'
+      ? 'cyberdots-dot-btn--subtle'
       : tone === 'fresh'
-        ? 'bbg-dot-btn--fresh'
+        ? 'cyberdots-dot-btn--fresh'
         : tone === 'archived'
-          ? 'bbg-dot-btn--archived'
+          ? 'cyberdots-dot-btn--archived'
           : '';
-  const sizeClass = size === 'sm' ? 'bbg-dot-btn--sm' : '';
-  const widthClass = fullWidth ? 'bbg-dot-btn--full' : '';
+  const sizeClass = size === 'sm' ? 'cyberdots-dot-btn--sm' : '';
+  const widthClass = fullWidth ? 'cyberdots-dot-btn--full' : '';
 
   const mergedClass = [
-    'bbg-dot-btn',
+    'cyberdots-dot-btn',
     dirClass,
     toneClass,
     sizeClass,
@@ -69,7 +69,7 @@ export default function AdminDotButton({
       {...rest}
     >
       {direction === 'left' && <AdminDotArrowIcon direction="left" />}
-      <span className="bbg-dot-btn__label">{children}</span>
+      <span className="cyberdots-dot-btn__label">{children}</span>
       {direction === 'right' && <AdminDotArrowIcon direction="right" />}
     </button>
   );

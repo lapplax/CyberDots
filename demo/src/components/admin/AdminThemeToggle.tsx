@@ -143,7 +143,7 @@ export default function AdminThemeToggle({ fullWidth = false }: AdminThemeToggle
 
   useEffect(() => {
     if (!mounted) return;
-    document.documentElement.setAttribute('data-bbg-scheme', computedScheme);
+    document.documentElement.setAttribute('data-cyberdots-scheme', computedScheme);
   }, [computedScheme, mounted]);
 
   useEffect(() => {
@@ -175,28 +175,28 @@ export default function AdminThemeToggle({ fullWidth = false }: AdminThemeToggle
   if (fullWidth) {
     return (
       <div
-        className="bbg-theme-track relative grid w-full grid-cols-2 gap-1 rounded-[8px] p-1"
+        className="cyberdots-theme-track relative grid w-full grid-cols-2 gap-1 rounded-[8px] p-1"
         role="group"
         aria-label={t('theme.groupLabel', '主题模式切换')}
       >
-        <span ref={thumbRef} className="bbg-theme-thumb rounded-[6px]" aria-hidden="true" />
+        <span ref={thumbRef} className="cyberdots-theme-thumb rounded-[6px]" aria-hidden="true" />
         <button
           type="button"
           onClick={() => setColorScheme('light')}
           title={t('theme.light', '浅色模式')}
           aria-label={t('theme.light', '浅色模式')}
-          className="bbg-theme-btn bbg-theme-btn-light relative z-[2] flex cursor-pointer items-center justify-center rounded-[6px] p-1.5 transition-colors"
+          className="cyberdots-theme-btn cyberdots-theme-btn-light relative z-[2] flex cursor-pointer items-center justify-center rounded-[6px] p-1.5 transition-colors"
         >
-          <CyberDotSunIcon className="bbg-dot-icon h-[17px] w-[17px]" />
+          <CyberDotSunIcon className="cyberdots-dot-icon h-[17px] w-[17px]" />
         </button>
         <button
           type="button"
           onClick={() => setColorScheme('dark')}
           title={t('theme.dark', '深色模式')}
           aria-label={t('theme.dark', '深色模式')}
-          className="bbg-theme-btn bbg-theme-btn-dark relative z-[2] flex cursor-pointer items-center justify-center rounded-[6px] p-1.5 transition-colors"
+          className="cyberdots-theme-btn cyberdots-theme-btn-dark relative z-[2] flex cursor-pointer items-center justify-center rounded-[6px] p-1.5 transition-colors"
         >
-          <CyberDotMoonIcon className="bbg-dot-icon h-[17px] w-[17px]" />
+          <CyberDotMoonIcon className="cyberdots-dot-icon h-[17px] w-[17px]" />
         </button>
       </div>
     );
@@ -210,14 +210,14 @@ export default function AdminThemeToggle({ fullWidth = false }: AdminThemeToggle
       aria-label={isDark ? t('theme.switchToLight', '切换到浅色模式') : t('theme.switchToDark', '切换到深色模式')}
       title={isDark ? t('theme.titleLight', '当前深色模式，点击切换浅色') : t('theme.titleDark', '当前浅色模式，点击切换深色')}
       onClick={() => setColorScheme(computedScheme === 'dark' ? 'light' : 'dark')}
-      className="bbg-theme-switch relative inline-flex h-8 w-[64px] shrink-0 cursor-pointer items-center rounded-[8px] p-[1px] transition-colors"
+      className="cyberdots-theme-switch relative inline-flex h-8 w-[64px] shrink-0 cursor-pointer items-center rounded-[8px] p-[1px] transition-colors"
     >
-      <span ref={thumbRef} className="bbg-theme-switch-thumb" aria-hidden="true" />
-      <span className="bbg-theme-btn bbg-theme-btn-light relative z-[2] flex h-[28px] w-[28px] items-center justify-center pb-[3px]">
-        <CyberDotSunIcon className="bbg-dot-icon h-[17px] w-[17px]" />
+      <span ref={thumbRef} className="cyberdots-theme-switch-thumb" aria-hidden="true" />
+      <span className="cyberdots-theme-btn cyberdots-theme-btn-light relative z-[2] flex h-[28px] w-[28px] items-center justify-center pb-[3px]">
+        <CyberDotSunIcon className="cyberdots-dot-icon h-[17px] w-[17px]" />
       </span>
-      <span className="bbg-theme-btn bbg-theme-btn-dark relative z-[2] ml-auto flex h-[28px] w-[28px] items-center justify-center pb-[3px]">
-        <CyberDotMoonIcon className="bbg-dot-icon h-[17px] w-[17px]" />
+      <span className="cyberdots-theme-btn cyberdots-theme-btn-dark relative z-[2] ml-auto flex h-[28px] w-[28px] items-center justify-center pb-[3px]">
+        <CyberDotMoonIcon className="cyberdots-dot-icon h-[17px] w-[17px]" />
       </span>
     </button>
   );

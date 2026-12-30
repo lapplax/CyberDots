@@ -114,9 +114,16 @@ export function runHostInspect({ hostPath, action, relPath }) {
     return { status: 1, stdout: '', stderr: `Host directory not found: ${hostPath}` };
   }
   if (action === 'read_lock') {
-    const lockFile = path.join(hostPath, 'linggo-ui.lock.json');
-    if (!fs.existsSync(lockFile)) {
-      return { status: 1, stdout: '', stderr: 'linggo-ui.lock.json not found in host repo' };
+    const lockCandidates = ['cyberdots.lock.json', 'linggo.lock.json', 'linggo-ui.lock.json'];
+    const lockFile = lockCandidates
+      .map((name) => path.join(hostPath, name))
+      .find((candidate) => fs.existsSync(candidate));
+    if (!lockFile) {
+      return {
+        status: 1,
+        stdout: '',
+        stderr: 'cyberdots.lock.json / linggo.lock.json / linggo-ui.lock.json not found in host repo',
+      };
     }
     const text = fs.readFileSync(lockFile, 'utf8');
     return { status: 0, stdout: text.trim(), stderr: '' };
@@ -144,13 +151,8 @@ export function runHostInspect({ hostPath, action, relPath }) {
   return { status: 1, stdout: '', stderr: `Refused unsafe host_inspect action: "${action}"` };
 }
 
-export const DEFAULT_ALLOWED_HOSTS = {
-  'bbg-official-2026': '/Users/jaymini/Code/bbg/bbg-official-2026',
-  'web-gm-2027': '/Users/jaymini/Code/bbg/web-gm-2027',
-  'kaiwu': '/Users/jaymini/Code/bbg/kaiwu',
-  'game-test-sg': '/Users/jaymini/Code/game-test-sg',
-  'travel-bill': '/Users/jaymini/Code/lab/travel-bill',
-};
+// Local host aliases are loaded from gitignored `.runtime/hosts.json` or passed via `extraHosts`.
+export const DEFAULT_ALLOWED_HOSTS = {};
 
 export function loadAllowedHosts(repoRoot, extraHosts = null) {
   const merged = { ...DEFAULT_ALLOWED_HOSTS };
@@ -277,11 +279,11 @@ export function resolveAllowedCommands(
         [
           "const fs = require('node:fs');",
           "const { spawnSync } = require('node:child_process');",
-          "const composePath = '/Users/jaymini/Code/bbg/bbg-official-2026/docker-compose.yml';",
-          "if (fs.existsSync(composePath)) {",
+          "const composePath = process.env.CYBERDOTS_MYSQL_COMPOSE_PATH || '';",
+          "if (composePath && fs.existsSync(composePath)) {",
           "  const txt = fs.readFileSync(composePath, 'utf8');",
           "  const m = txt.match(/image:\\s*.*mysql.*/i);",
-          "  console.log('official_mysql_image:', m ? m[0].trim() : 'not_found');",
+          "  console.log('mysql_image:', m ? m[0].trim() : 'not_found');",
           "}",
           "const ps = spawnSync('docker', ['ps', '--format', '{{.Names}}\\t{{.Image}}\\t{{.Ports}}'], { encoding: 'utf8' });",
           "console.log('docker_ps_rc:', ps.status);",

@@ -121,10 +121,10 @@ test('静态 Registry 构建产物完整性校验（index / registry / llms.txt 
     const distRegistry = JSON.parse(readFileSync(join(distDir, 'registry.json'), 'utf8'));
     const llmsTxt = readFileSync(join(distDir, 'llms.txt'), 'utf8');
 
-    assert.equal(res.itemCount, 24);
-    assert.equal(Object.keys(distIndex.items).length, 24);
+    assert.equal(res.itemCount, 26);
+    assert.equal(Object.keys(distIndex.items).length, 26);
     assert.deepEqual(distRegistry, repoRegistry);
-    assert.match(llmsTxt, /LingGo Registry/);
+    assert.match(llmsTxt, /CyberDots Registry/);
 
     const uiTokens = JSON.parse(readFileSync(join(distDir, 'items/ui-tokens.json'), 'utf8'));
     const logoEntry = uiTokens.files.find((f) => f.source === 'ui/assets/logo-mark.png');
@@ -163,7 +163,7 @@ test('远程 HTTP Registry CLI 闭环：鉴权、init 自动记忆、add/diff/ve
     LINGGO_REGISTRY_TOKEN: token,
   });
   assert.equal(okList.status, 0, okList.stderr);
-  assert.match(okList.stdout, /共 24 项/);
+  assert.match(okList.stdout, /共 26 项/);
 
   const unauthList = await runCli(['list', '--registry', server.baseUrl], {
     LINGGO_REGISTRY_TOKEN: '',
@@ -305,7 +305,7 @@ test('MCP stdio 远程静态 Registry E2E（list / get_item / add_items 二进�
 
   const listPayload = JSON.parse(replies[1].result.content[0].text);
   assert.equal(replies[1].result.isError, false);
-  assert.equal(listPayload.total, 24);
+  assert.equal(listPayload.total, 26);
 
   const getMetaPayload = JSON.parse(replies[2].result.content[0].text);
   assert.equal(replies[2].result.isError, false, replies[2].result.content[0].text);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import { LingGoDotWipeOverlay } from '@/components/linggo/effects';
+import { DotWipeOverlay } from '@/components/common/DotWipeOverlay';
 
 /**
  * React Router（Vite / SPA）路由切换自动触发的六边形点阵扫光封装
@@ -23,5 +23,5 @@ export function RouteDotWipe() {
     }
   }, [pathname]);
 
-  return <LingGoDotWipeOverlay triggerKey={seq} />;
+  return <DotWipeOverlay triggerKey={seq} />;
 }

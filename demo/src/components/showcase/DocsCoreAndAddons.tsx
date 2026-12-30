@@ -105,8 +105,8 @@ export function DocsCoreAndAddons({
             p="md"
             style={{
               borderRadius: 10,
-              border: '1px solid var(--bbg-border)',
-              background: 'var(--bbg-surface)',
+              border: '1px solid var(--cyberdots-border)',
+              background: 'var(--cyberdots-surface)',
             }}
           >
             <Text fw={600} size="sm" mb="sm">
@@ -141,8 +141,8 @@ export function DocsCoreAndAddons({
             p="md"
             style={{
               borderRadius: 10,
-              border: '1px solid var(--bbg-border)',
-              background: 'var(--bbg-surface)',
+              border: '1px solid var(--cyberdots-border)',
+              background: 'var(--cyberdots-surface)',
             }}
           >
             <Text fw={600} size="sm" mb="sm">
@@ -160,7 +160,7 @@ export function DocsCoreAndAddons({
                     p="xs"
                     style={{
                       borderRadius: 6,
-                      background: 'var(--bbg-surface-subtle)',
+                      background: 'var(--cyberdots-surface-subtle)',
                     }}
                   >
                     <Text size="xs" fw={600}>{n.title}</Text>

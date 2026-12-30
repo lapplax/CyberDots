@@ -34,7 +34,7 @@
 
 ### Step 1：美术风格层独立（CSS 拆分 + 主题契约 + Registry 拆包）
 1. **拆分全局样式**：
-   - `ui/styles/tokens.css`（零框架）：所有 `--bbg-*` 视觉变量、亮/暗/极简蓝主题、`.bbg-dot-btn`、点阵扫光与骨架屏、应用中心卡片语义类；暗色选择器同时兼容 `[data-bbg-scheme="dark"]` 与 `[data-mantine-color-scheme="dark"]`。
+   - `ui/styles/tokens.css`（零框架）：所有 `--cyberdots-*` 视觉变量、亮/暗/极简蓝主题、`.cyberdots-dot-btn`、点阵扫光与骨架屏、应用中心卡片语义类；暗色选择器同时兼容 `[data-cyberdots-scheme="dark"]` 与 `[data-mantine-color-scheme="dark"]`。
    - `ui/styles/mantine-overrides.css`（Mantine 专属）：`.mantine-*` 暗色覆写与交互精调。
    - 保留 `ui/styles/globals-custom.css` 作为聚合入口（`@import "./tokens.css"; @import "./mantine-overrides.css";`），存量宿主零改动。
 2. **主题属性双向写入**：
@@ -46,7 +46,7 @@
 
 ### Step 2：Agent 套件（Core 抽屉 4 文件）彻底去 Mantine 化
 - 将 `src/components/linggo/` 中 4 个 UI 文件改写为**纯 React + 原生 HTML + `tokens.css` / `linggo.css`**（零 `@mantine/core` 依赖）：
-  - `LingGoDrawer.tsx`：原生固定侧边抽屉 + 遮罩 + 键盘 Esc 关闭 + 滚动区，样式完全吃 `--bbg-*` 变量。
+  - `LingGoDrawer.tsx`：原生固定侧边抽屉 + 遮罩 + 键盘 Esc 关闭 + 滚动区，样式完全吃 `--cyberdots-*` 变量。
   - `LingGoSettingsModal.tsx`：原生居中模态框 + 标准表单控件，零 Mantine 依赖。
   - `LingGoPendingActionCard.tsx`：原生卡片布局 + `AdminDotButton`。
   - `LingGoTimelineBlocks.tsx`：原生折叠块 + 语义徽章。
@@ -57,7 +57,7 @@
 - 完成后，**全部 8 个 Addons 实现 100% 零 UI 框架依赖**。
 
 ### Step 4：未来新框架按需补薄映射（不在 v1.6.0 空写）
-- 当第一个 shadcn/Tailwind（或 Ant Design）项目接入时，只需新增一份极薄的主题映射（如 `ui/adapters/shadcn/theme.css`，将 `--bbg-*` 映射到 shadcn 的 `--background / --foreground / --primary / --border / --radius`），即可实现全站美术风格统一 + 直接 `add ui-tokens core addon-*`。
+- 当第一个 shadcn/Tailwind（或 Ant Design）项目接入时，只需新增一份极薄的主题映射（如 `ui/adapters/shadcn/theme.css`，将 `--cyberdots-*` 映射到 shadcn 的 `--background / --foreground / --primary / --border / --radius`），即可实现全站美术风格统一 + 直接 `add ui-tokens core addon-*`。
 
 ---
 
@@ -68,5 +68,5 @@
    node scripts/linggo.mjs add ui-tokens core addon-live-viewport --target <dir>
    ```
    TypeScript 编译、构建、灵构抽屉交互、亮/暗/极简蓝主题切换全部正常，零 `@mantine/*` 依赖报错。
-2. **存量 4 个 Mantine 宿主零回归**：`demo`、`bbg-official-2026`、`web-gm-2026`、`game-test-sg` 执行 `verify` 与 `sync` 全部通过，业务代码零改动。
+2. **存量 4 个 Mantine 宿主零回归**：`demo`、`host-admin-app`、`web-gm-2026`、`game-test-sg` 执行 `verify` 与 `sync` 全部通过，业务代码零改动。
 3. **依赖边界干净**：除 `ui/adapters/mantine`（`AdminThemeProvider` / `AdminThemeToggle` / `mantine-overrides.css`）与 `ui/controls/` 外，仓库其余全部代码零 `@mantine/core` 引用。

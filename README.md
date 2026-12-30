@@ -1,30 +1,37 @@
-# LingGo Kit（灵构 Agent & UI 开箱即用套件）
+# CyberDots（原 LingGo Kit · 赛博点阵设计系统 & 灵构 AI 助手套件）
 
-一套面向 **Next.js App Router / React** 项目的源码复制分发套件，按 **UI（视觉底座与后台控件） / Core Runtime（零 UI 运行时内核） / Server（多租户生产服务端骨架） / Addons（11 个按需插件） / Templates（起步模板）** 模块化组织，由根目录 `registry.json` 统一声明依赖与受控边界，通过单一 CLI `scripts/linggo.mjs` 完成安装、同步、差异比对、回流与校验。
+> **v2.0.0 品牌升级说明**：仓库正式更名为 **CyberDots**（`https://github.com/lapplax/CyberDots`），定位为面向 **Next.js App Router / React** 的**赛博点阵设计系统 + 全栈模块化源码分发套件**。**灵构（LingGo）**保留作为内置 AI Agent 套件专有名称，原有 `src/lib/linggo-*`、`src/components/linggo/`、`src/app/api/linggo/`、`<LingGoDrawer />` 与 `<LingGoMark />` 路径与符号全部原样保持，4～5 个存量 1.x 宿主无需重写业务接入即可平滑升级。
+
+按 **UI（跨框架视觉令牌 `ui-tokens`、`CyberDotsMark`、Mantine 壳层 `ui-base` 与后台控件 `ui-controls`） / Core Runtime（零 UI 运行时内核） / Server（多租户生产服务端骨架） / Addons（11 个按需插件） / Presets（`starter-full` 与 `starter-lite`） / Templates（起步模板）** 模块化组织，由根目录 `registry.json`（共 26 个可分发模块）统一声明依赖与受控边界，通过主 CLI `scripts/cyberdots.mjs`（同时保留 1.x 兼容入口 `scripts/linggo.mjs`）完成安装、同步、差异比对、回流与校验。
 
 ---
 
-## 本地候选版与验证
+## 本地验证与两种使用方式（整套拿来用 / 自由按需选）
 
-使用 Node 22.19 以上版本。在本仓库运行 `node scripts/check-consumer.mjs`，会在临时目录独立安装、编译、构建并以本机模拟模型测试 HTTP 流程，结束后清理。设置 `LINGGO_CHROME` 为 Chrome 可执行文件的绝对路径可附加浏览器打开抽屉检查。模板为单人内存示例，没有生产鉴权，请只在回环地址试用。
+使用 Node 22.19 以上版本。在本仓库运行 `node scripts/check-consumer.mjs`，会在临时目录独立安装、编译、构建并以本机模拟模型测试 HTTP 流程，结束后清理。设置 `LINGGO_CHROME` 为 Chrome 可执行文件的绝对路径可附加浏览器打开抽屉检查。`core-starter` 模板为单人内存示例，没有生产鉴权，请只在回环地址试用。
 
-在已准备好依赖和路径别名的空白项目中，推荐使用统一 CLI：
+在已准备好依赖和路径别名的空白项目中，推荐使用统一 CLI `scripts/cyberdots.mjs`：
 
 ```bash
-node scripts/linggo.mjs list
-node scripts/linggo.mjs init --target /path/to/project          # 自动探测目录生成 linggo.config.json
-node scripts/linggo.mjs add production-starter --target /path/to/project
-# 或纯无头重宿主：
-node scripts/linggo.mjs add server --target /path/to/project
+node scripts/cyberdots.mjs list
+node scripts/cyberdots.mjs init --target /path/to/project          # 自动探测目录生成 cyberdots.config.json（兼容 linggo.config.json）
+
+# 整套开箱即用（完整设计系统 + 后台控件 + LingGo AI 助手生产全套）：
+node scripts/cyberdots.mjs add starter-full --target /path/to/project
+# 轻量设计系统（零 Mantine，仅视觉令牌 + CyberDotsMark + 加载/扫屏动效）：
+node scripts/cyberdots.mjs add starter-lite --target /path/to/project
+# 纯无头重宿主（只装零 UI 绑定服务端与运行时）：
+node scripts/cyberdots.mjs add server --target /path/to/project
 # 仅本地开发演示（零鉴权）：
-node scripts/linggo.mjs add core-starter --target /path/to/project
+node scripts/cyberdots.mjs add core-starter --target /path/to/project
 ```
 
-> **快速上手文档**：
+> **快速上手与升级文档**：
 > - 开发者接入、选型表与 `U1 / U2 / U3` 扩展槽最小代码模板：见 **[宿主接入与扩展指南](./docs/host-integration-guide.zh.md)**
-> - 在宿主项目里使用 AI 助手协作接入/升级：加载 **[`skills/linggo-host/SKILL.md`](./skills/linggo-host/SKILL.md)** 或连接 **`scripts/linggo-mcp.mjs`**
+> - 1.x（LingGo Kit）存量宿主升级 CyberDots 2.0 指南：见 **[v2.0 平滑迁移指南](./docs/migration-to-cyberdots.zh.md)**
+> - 在宿主项目里使用 AI 助手协作接入/升级：加载 **[`skills/linggo-host/SKILL.md`](./skills/linggo-host/SKILL.md)**、**[`skills/cyberdots-ui/SKILL.md`](./skills/cyberdots-ui/SKILL.md)** 或连接 **`scripts/cyberdots-mcp.mjs`**
 
-也可继续使用向后兼容的旧入口 `node scripts/install.mjs /path/to/project`（默认等价于 `add core-starter --no-lock`；`--core-only` 安装核心、抽屉与对应的公共 UI 依赖；`--upgrade-core` 升级受控核心并自动备份至 `.linggo-backup/`）。目标已存在时默认拒绝覆盖。
+也可继续使用向后兼容入口 `scripts/linggo.mjs`、`scripts/linggo-mcp.mjs` 与 `node scripts/install.mjs /path/to/project`（默认等价于 `add core-starter --no-lock`；`--core-only` 安装核心、抽屉与对应 UI 依赖；`--upgrade-core` 升级受控核心并备份至 `.linggo-backup/`）。目标已存在时默认拒绝覆盖。
 
 ---
 
@@ -34,22 +41,22 @@ node scripts/linggo.mjs add core-starter --target /path/to/project
 
 | 仓库目录 | 定位 | 下游默认落盘目录 | 归属策略 | 升级时行为 |
 | :--- | :--- | :--- | :--- | :--- |
-| `ui/` | 主题令牌、点阵按钮/箭头、全屏扫光唯一源 `dot-wipe`、后台表单控件 `ui-controls` | `src/app/globals-custom.css`、`src/components/admin/*`、`src/components/common/*`、`src/components/linggo/LingGoDotWipeOverlay.tsx`、`src/controls/*` | **`managed`** | SHA-256 护栏同步；本地改动默认拦停（`--force` 先备份再覆盖） |
-| `src/lib/linggo-core/` | 纯 Agent 运行时内核（`core-runtime`：流式增量、图片 LRU、$O(N)$ 裁剪、计费，零 UI 依赖） | `src/lib/linggo-core/` | **`managed`** | 整目录备份后重建（保留同目录其他受控项） |
-| `src/lib/linggo-server/` | 多租户生产服务端骨架（`server`：鉴权/租户隔离、抢占幂等、`use()` 中间件与 `guards` 原语，零 UI 依赖） | `src/lib/linggo-server/` | **`managed`** | 按清单受控同步；可独立于前端 UI 局部升级 |
-| `src/components/linggo/` | 悬浮按钮、侧边栏抽屉、确认卡片、设置弹窗、动态骨架屏 | `src/components/linggo/` | **`managed`** | 整目录备份后重建（与 `dot-wipe` 共存不冲突） |
+| `ui/` | 主题令牌（`--cyberdots-*`）、`CyberDotsMark`（Orbit C-Dot）、点阵按钮/箭头、全屏扫光唯一源 `DotWipeOverlay`（含 `LingGoDotWipeOverlay` 桥接）、后台控件 `ui-controls` | `src/app/tokens.css`、`src/app/globals-custom.css`、`src/components/admin/*`、`src/components/common/*`、`src/components/linggo/LingGoDotWipeOverlay.tsx`、`src/controls/*` | **`managed`** | SHA-256 护栏同步；本地改动默认拦停（`--force` 先备份再覆盖） |
+| `src/lib/linggo-core/` | 灵构纯 Agent 运行时内核（`core-runtime`：流式增量、图片 LRU、$O(N)$ 裁剪、计费，零 UI 依赖） | `src/lib/linggo-core/` | **`managed`** | 整目录备份后重建（保留同目录其他受控项） |
+| `src/lib/linggo-server/` | 灵构多租户生产服务端骨架（`server`：鉴权/租户隔离、抢占幂等、`use()` 中间件与 `guards` 原语，零 UI 依赖） | `src/lib/linggo-server/` | **`managed`** | 按清单受控同步；可独立于前端 UI 局部升级 |
+| `src/components/linggo/` | 灵构 AI 助手抽屉（`LingGoDrawer`、`LingGoMark`、确认卡片、设置弹窗、动态骨架屏） | `src/components/linggo/` | **`managed`** | 整目录备份后重建（与 `dot-wipe` 共存不冲突） |
 | `addons/` & `src/lib/linggo-server/addons/` | 11 个独立可选插件（9 个前端/工具包 + `addon-tool-loopback` / `addon-pi-runner`） | `src/lib/linggo-adapter/addons/*`、`src/lib/linggo-server/addons/*`、`src/lib/linggo-i18n/*`、`tools/linggo-addons/*` | **`managed`**（`doc-parser/route.ts` 覆写为 `owned`） | 按需单独安装与升级，互不冲突 |
 | `templates/` | 宿主接入起步模板（`core-starter` / `production-starter`、`LingGoMount`、`RouteDotWipe`、`prisma`） | `src/lib/linggo-adapter/`、`src/app/api/linggo/`、`prisma/` 等 | **`owned`** | 拷入后归宿主自由改造，`sync` 永远跳过不覆盖 |
 
-> **核心铁律**：永远不要把业务工具、数据库查询或权限校验写进 `src/lib/linggo-core/`、`src/lib/linggo-server/`、`src/components/linggo/` 或 `ui/`。所有业务代码都放在 `src/lib/linggo-adapter/`、`src/app/api/linggo/` 或你项目自己的业务目录里，并通过 `U1/U2/U3` 扩展槽接入，这样后续执行 `linggo.mjs sync` 升级时不会与业务冲突。
+> **核心铁律**：永远不要把业务工具、数据库查询或权限校验写进 `src/lib/linggo-core/`、`src/lib/linggo-server/`、`src/components/linggo/` 或 `ui/`。所有业务代码都放在 `src/lib/linggo-adapter/`、`src/app/api/linggo/` 或你项目自己的业务目录里，并通过 `U1/U2/U3` 扩展槽接入，这样后续执行 `cyberdots.mjs sync` 升级时不会与业务冲突。
 
-### 架构总览与核心请求流（v1.8）
+### 架构总览与核心请求流
 
-![LingGo v1.8 可插拔骨架总览](./docs/assets/linggo-v18-architecture.svg)
+![CyberDots / LingGo 可插拔骨架总览](./docs/assets/linggo-v18-architecture.svg)
 
-![LingGo v1.8 文件落盘目录树与归属边界](./docs/assets/linggo-v18-file-tree.svg)
+![CyberDots / LingGo 文件落盘目录树与归属边界](./docs/assets/linggo-v18-file-tree.svg)
 
-![LingGo v1.8 核心请求流时序](./docs/assets/linggo-v18-request-flow.svg)
+![LingGo Agent 核心请求流时序](./docs/assets/linggo-v18-request-flow.svg)
 
 ---
 
@@ -57,18 +64,18 @@ node scripts/linggo.mjs add core-starter --target /path/to/project
 
 ```text
 ./
-├── registry.json                    # 统一分发清单（24 个 Item、拓扑依赖、落盘路径、managed/owned 边界）
-├── package.deps.json                # 核心必填与可选依赖版本参考清单
+├── registry.json                    # 统一分发清单（26 个 Item、starter-full / starter-lite 预设、拓扑依赖、managed/owned 边界）
+├── package.deps.json                # 核心必填与可选依赖版本参考清单（cyberdots@2.0.0）
 ├── ui/                              # 【UI 层】视觉底座、点阵动效与通用后台表单控件（全仓唯一源）
 │   ├── styles/                      # tokens.css、mantine-overrides.css 与兼容入口 globals-custom.css
-│   ├── components/                  # AdminThemeProvider / AdminThemeToggle / AdminDotArrowIcon / AdminDotButton / BrandDotLogo
-│   ├── effects/                     # DotMatrixLoading / LingGoDotWipeOverlay（dot-wipe 唯一源）
-│   ├── controls/                    # 6 个通用后台表单控件（ui-controls，原 addons/admin-controls）
-│   └── assets/                      # logo-mark.png / brand-dot-logo.svg
-├── src/                             # 【Core & Server 层】零业务耦合内核、多租户服务端与可选抽屉 UI
+│   ├── components/                  # CyberDotsMark / AdminThemeProvider / AdminThemeToggle / AdminDotArrowIcon / AdminDotButton / BrandDotLogo
+│   ├── effects/                     # DotMatrixLoading / DotWipeOverlay（dot-wipe 主源）与 LingGoDotWipeOverlay（薄兼容桥接）
+│   ├── controls/                    # 6 个通用后台表单控件（ui-controls）
+│   └── assets/                      # logo-mark.png / brand-dot-logo.svg（中性示例点阵资产）
+├── src/                             # 【LingGo Agent Core & Server 层】零业务耦合内核、多租户服务端与可选抽屉 UI
 │   ├── lib/linggo-core/             # core-runtime：纯运行时、增量流、图片 LRU 与上下文裁剪
 │   ├── lib/linggo-server/           # server：鉴权、抢占幂等、use() 中间件、guards 与 addons/
-│   └── components/linggo/           # core 专属抽屉、消息流、确认卡片、设置弹窗、动态骨架屏
+│   └── components/linggo/           # core 专属抽屉、LingGoMark、确认卡片、设置弹窗、动态骨架屏
 ├── addons/                          # 【Addons 层】9 个前端/工具与 QA 插件（另含 2 个服务端插件，共 11 个，详见 addons/README.md）
 │   ├── image-tools/                 # 看图元数据 + 像素/百分比裁图（image_inspect / image_crop）
 │   ├── vision-locate/               # 1px 级子图模板匹配定位（image_match_slices）
@@ -84,25 +91,26 @@ node scripts/linggo.mjs add core-starter --target /path/to/project
 │   ├── adapter/                     # store.ts / config.ts / tools.ts
 │   ├── api/linggo/                  # 9 个 Next.js App Router 路由
 │   ├── app/LingGoMount.tsx          # 全局挂载组件示例
-│   ├── route-dot-wipe/              # Next.js / React Router 路由扫光封装模板
+│   ├── route-dot-wipe/              # Next.js / React Router 路由扫光封装模板（DotWipeOverlay）
 │   └── prisma/linggo.prisma         # 生产持久化 Prisma 表结构片段
 ├── scripts/
-│   ├── linggo.mjs                   # 统一 CLI（list / init / add / sync / diff / push-back / verify / build-registry，支持 --registry）
-│   ├── linggo-mcp.mjs               # stdio MCP 服务，共 6 个工具（支持本地源码与 --registry 远程源）
+│   ├── cyberdots.mjs                # 2.0 主 CLI（list / init / add / sync / diff / push-back / verify / migrate-v2 / build-registry）
+│   ├── cyberdots-mcp.mjs            # 2.0 stdio MCP 服务，共 6 个工具（支持本地源码与 --registry 远程源）
+│   ├── linggo.mjs / linggo-mcp.mjs  # 1.x 薄兼容桥接入口
 │   ├── build-registry-dist.mjs      # 生成静态可托管 Registry 产物（index.json / items/*.json / llms.txt + SHA-256）
 │   ├── lib/remote-registry.mjs      # 远程静态 Registry 拉取与 SHA-256 完整性校验
-│   ├── dot-logo-tool.py             # 点阵 Logo 制作 CLI（sample / eval / emit，对齐 LingGoMark 语言）
-│   ├── lib/registry-engine.mjs      # 统一分发引擎（依赖展开、双锁联动、整目录备份回退）
+│   ├── dot-logo-tool.py             # 点阵 Logo 制作 CLI（sample / eval / emit，对齐 CyberDotsMark / LingGoMark 语言）
+│   ├── lib/registry-engine.mjs      # 统一分发引擎（双轨配置/锁兼容、migrate-v2、依赖展开、整目录备份回退）
 │   ├── install.mjs                  # 旧版核心安装/升级入口（薄封装，100% 向后兼容）
 │   ├── sync-ui.mjs                  # 旧版 UI 同步/校验入口（薄封装，兼容 linggo-ui.lock.json）
 │   ├── sync-from-host.mjs           # 旧版组件回流入口（自动排除 dot-wipe 防重复文件复活）
 │   ├── check-consumer.mjs           # 独立消费者与插件类型检查
 │   └── check-upgrade.mjs            # 老项目升级与备份回退演练
 ├── skills/
-│   ├── linggo-host/SKILL.md         # 宿主项目接入、扩展槽集成与生产校验 AI 规范
-│   ├── linggo-ui/SKILL.md           # LingGo UI 起盘与多项目安全同步规范
+│   ├── cyberdots-ui/SKILL.md        # CyberDots UI 起盘与多项目安全同步规范
+│   ├── linggo-host/SKILL.md         # 宿主项目接入 LingGo Agent 套件、扩展槽集成与生产校验 AI 规范
 │   └── dot-matrix-logo/SKILL.md     # 品牌图标高保真点阵化与导出规范
-└── demo/                            # 交互式全能力展厅（左侧目录导航 + 右侧单主题画廊）
+└── demo/                            # CyberDots 2.0 交互式全能力展厅（左侧目录导航 + 右侧单主题画廊）
 ```
 
 ---
@@ -112,23 +120,27 @@ node scripts/linggo.mjs add core-starter --target /path/to/project
 ### 前置要求
 - Next.js `>= 15`（App Router）、React `>= 19`、Tailwind CSS `>= 4`
 - 目标项目已配置 `tsconfig.json` 路径别名 `@/*` 指向 `src/*`
-- 仅使用 `ui-base`、`ui-mantine` 或 `ui-controls` 时，安装对应的 Mantine 依赖，在根布局包裹 `<MantineProvider>`（或接入 `ui-base` 中的 `<AdminThemeProvider>`）并引入 `@mantine/core/styles.css`
+- 仅使用 `ui-base`、`ui-mantine`、`ui-controls` 或 `starter-full` 时，安装对应的 Mantine 依赖，在根布局包裹 `<MantineProvider>`（或接入 `ui-base` 中的 `<AdminThemeProvider>`）并引入 `@mantine/core/styles.css`
 
 ### 第 1 步：使用统一 CLI 安装模块
 
-在 LingGo 仓库根目录下执行（把 `<目标项目>` 换成你的实际路径）：
+在 CyberDots 仓库根目录下执行（把 `<目标项目>` 换成你的实际路径）：
 
 ```bash
-# 查看全部 24 个可分发模块
-node scripts/linggo.mjs list
+# 查看全部 26 个可分发模块（含 starter-full 与 starter-lite 预设）
+node scripts/cyberdots.mjs list
 
-# 一键安装 Agent 起步模板（自动拓扑展开 dot-wipe -> ui-tokens -> core -> core-starter）
-node scripts/linggo.mjs add core-starter --target <目标项目>
+# 方式一：整套安装（Mantine 壳层 + 后台控件 + LingGo AI 助手生产全套）
+node scripts/cyberdots.mjs add starter-full --target <目标项目>
 
-# 按需叠加 UI 底座、后台表单控件或可选插件
-node scripts/linggo.mjs add ui-base --target <目标项目>
-node scripts/linggo.mjs add ui-controls --target <目标项目>
-node scripts/linggo.mjs add addon-doc-parser addon-image-tools --target <目标项目>
+# 方式二：轻量设计系统（零 Mantine，仅视觉令牌 + CyberDotsMark + 扫屏动效）
+node scripts/cyberdots.mjs add starter-lite --target <目标项目>
+
+# 方式三：本地开发演示（一键展开 dot-wipe -> ui-tokens -> core -> core-starter）
+node scripts/cyberdots.mjs add core-starter --target <目标项目>
+
+# 按需自由叠加可选插件
+node scripts/cyberdots.mjs add addon-doc-parser addon-image-tools --target <目标项目>
 ```
 
 CLI 会在安装结束后自动检查目标项目 `package.json`，并打印缺失的 `npm install ...` 安装命令（不会静默修改目标 `package.json`）。核心必填依赖如下（对应 `package.deps.json`）：
@@ -280,7 +292,7 @@ if (!session) {
 
 ### 2. 切换为 Prisma 数据库持久化
 内存版 `store.ts` 在服务重启或 Serverless 冷启动时会清空历史会话。上线持久化只需两步：
-1. 把 `./templates/prisma/linggo.prisma`（或通过 `node scripts/linggo.mjs add prisma-schema --target <目标项目>` 安装）中的 4 张表（`LingGoConversation`、`LingGoMessage`、`LingGoPendingAction`、`LingGoKvSetting`）合并进你的 `prisma/schema.prisma`（SQLite 去掉 `@db.Text`），执行 `npx prisma migrate dev`。
+1. 把 `./templates/prisma/linggo.prisma`（或通过 `node scripts/cyberdots.mjs add prisma-schema --target <目标项目>` 安装）中的表结构合并进你的 `prisma/schema.prisma`（SQLite 去掉 `@db.Text`），执行 `npx prisma migrate dev`。
 2. 保持 `src/lib/linggo-adapter/store.ts` 的对外方法名不变，将内部 `Map` / 数组读写替换为 `prisma.lingGo*` 查询（并将方法改为 `async`，同步在 API 路由调用处加上 `await`）。
 
 ### 3. 定制悬浮抽屉外观与上下文
@@ -293,40 +305,43 @@ if (!session) {
 - `pageContext`：把当前页面路由、选中记录 ID 等实时状态传进去，模型就能自动感知“用户正在看哪一页”。
 
 ### 4. 可选附带工具包（Add-ons）
-套件的 `addons/` 目录额外附带了 **9 套完全可选**的前端/通用工具与 QA 插件（`image-tools`、`vision-locate`、`vision-diff`、`doc-parser`、`live-viewport`、`i18n`、`vision-hybrid`、`net-observer`、`game-qa-kit`），另含 2 个服务端插件（`addon-tool-loopback`、`addon-pi-runner`），共 11 个。不需要时可以完全忽略；需要哪一套就用 `node scripts/linggo.mjs add addon-<名称> --target <目标项目>` 单独接入。通用后台表单控件已归入 UI 层的 `ui/controls/`（Item ID：`ui-controls`）。完整安装命令、代码示例与自定义存储回调见 **[`addons/README.md`](./addons/README.md)**。
+套件的 `addons/` 目录额外附带了 **9 套完全可选**的前端/通用工具与 QA 插件（`image-tools`、`vision-locate`、`vision-diff`、`doc-parser`、`live-viewport`、`i18n`、`vision-hybrid`、`net-observer`、`game-qa-kit`），另含 2 个服务端插件（`addon-tool-loopback`、`addon-pi-runner`），共 11 个。不需要时可以完全忽略；需要哪一套就用 `node scripts/cyberdots.mjs add addon-<名称> --target <目标项目>` 单独接入。通用后台表单控件已归入 UI 层的 `ui/controls/`（Item ID：`ui-controls`）。完整安装命令、代码示例与自定义存储回调见 **[`addons/README.md`](./addons/README.md)**。
 
 ---
 
-## 六、同步、回流、校验与旧脚本向后兼容
+## 六、同步、回流、校验与 1.x 向后兼容
 
 使用统一 CLI 管理已接入项目的日常生命周期：
 
 ```bash
 # 只读对比宿主与上游差异（自动跳过 owned 文件）
-node scripts/linggo.mjs diff --target <目标项目>
+node scripts/cyberdots.mjs diff --target <目标项目>
 
-# 安全升级受控文件（遇到本地改动默认退出码 2 拦停；--force 先整目录备份至 .linggo-backup/ 再升级）
-node scripts/linggo.mjs sync --target <目标项目>
-node scripts/linggo.mjs sync --target <目标项目> --force
+# 安全升级受控文件（遇到本地改动默认退出码 2 拦停；--force 先整目录备份再升级）
+node scripts/cyberdots.mjs sync --target <目标项目>
+node scripts/cyberdots.mjs sync --target <目标项目> --force
+
+# 1.x 存量宿主迁移旧前缀、旧事件名或配置/锁文件至 2.0（默认仅预演，加 --apply 写入）
+node scripts/cyberdots.mjs migrate-v2 --target <目标项目> [--legacy-prefix <prefix>] --apply
 
 # 若宿主改了通用 UI/核心并希望回流至本仓库（默认预览，加 --apply 写入唯一源）
-node scripts/linggo.mjs push-back --target <目标项目>
-node scripts/linggo.mjs push-back --target <目标项目> --apply
+node scripts/cyberdots.mjs push-back --target <目标项目>
+node scripts/cyberdots.mjs push-back --target <目标项目> --apply
 
 # 确定性校验（锁文件哈希、CSS 引入、AdminThemeProvider、原版 LingGoDrawer、持久化规范）
-node scripts/linggo.mjs verify --target <目标项目>
+node scripts/cyberdots.mjs verify --target <目标项目>
 
-# 构建静态远程 Registry（供无本地 clone 宿主通过 --registry <url> 或 LINGGO_REGISTRY 拉取）
-node scripts/linggo.mjs build-registry --out dist/registry
+# 构建静态远程 Registry（供无本地 clone 宿主通过 --registry <url> 或 CYBERDOTS_REGISTRY 拉取）
+node scripts/cyberdots.mjs build-registry --out dist/registry
 ```
 
-> 若宿主机器未克隆本仓库，可先执行 `node linggo.mjs init --target <目标项目> --registry <静态源URL>`，之后 `add` / `sync` / `diff` / `verify` 会自动读取 `linggo.config.json` 中的远程地址（私有源配合 `LINGGO_REGISTRY_TOKEN`）并逐文件校验 SHA-256；详见 [宿主接入与扩展指南](docs/host-integration-guide.zh.md#五无本地-clone静态托管与---registry-远程拉取)。
+> 若宿主机器未克隆本仓库，可先执行 `node scripts/cyberdots.mjs init --target <目标项目> --registry <静态源URL>`，之后 `add` / `sync` / `diff` / `verify` 会自动读取 `cyberdots.config.json`（兼容 `linggo.config.json`）中的远程地址（私有源配合 `CYBERDOTS_REGISTRY_TOKEN` / `LINGGO_REGISTRY_TOKEN`）并逐文件校验 SHA-256；详见 [宿主接入与扩展指南](docs/host-integration-guide.zh.md#五无本地-clone静态托管与---registry-远程拉取)。
 
 ### 局部同步与历史项目回退
 
-追加安装和局部同步只刷新本次检查过的受控文件及其依赖的哈希。其他模块的本地修改仍会在下次同步时触发拦截。旧版本已经错误记录的本地修改无法自动识别，升级前请先检查 `git diff` 和 `linggo.mjs diff`，保存需要保留的改动。
+追加安装和局部同步只刷新本次检查过的受控文件及其依赖的哈希。其他模块的本地修改仍会在下次同步时触发拦截。旧版本已经错误记录的本地修改无法自动识别，升级前请先检查 `git diff` 和 `cyberdots.mjs diff`，保存需要保留的改动。
 
-对旧项目执行 `install.mjs <项目> --upgrade-core` 或 `linggo.mjs sync --items core --force --no-lock --target <项目>` 时，有变更才生成 `.linggo-backup/<时间戳>/core-upgrade.json`。使用同一版套件，传入输出中的备份目录名即可回退。
+对旧项目执行 `install.mjs <项目> --upgrade-core` 或 `cyberdots.mjs sync --items core --force --no-lock --target <项目>` 时，有变更才生成 `.linggo-backup/<时间戳>/core-upgrade.json`。使用同一版套件，传入输出中的备份目录名即可回退。
 
 ```bash
 node scripts/install.mjs /path/to/project --rollback-core <备份时间戳>
@@ -336,14 +351,14 @@ node scripts/install.mjs /path/to/project --rollback-core <备份时间戳>
 
 ### 通过 MCP 接入
 
-在客户端配置 stdio 服务，命令为 `node`，参数为本机 `scripts/linggo-mcp.mjs` 的绝对路径（无本地仓库的宿主可加传 `"--registry", "https://..."` 或设置环境变量 `LINGGO_REGISTRY` / `LINGGO_REGISTRY_TOKEN`）。先用 `linggo_list_items` 选模块，再用 `linggo_get_item` 查看依赖、文件映射和源码（含 `docs` 接入提示）。需要目标项目的工具请传 `targetDir` 绝对目录，`force` 等开关使用布尔值。
+在客户端配置 stdio 服务，命令为 `node`，参数为本机 `scripts/cyberdots-mcp.mjs`（1.x 兼容 `scripts/linggo-mcp.mjs`）的绝对路径（无本地仓库的宿主可加传 `"--registry", "https://..."` 或设置环境变量 `CYBERDOTS_REGISTRY` / `CYBERDOTS_REGISTRY_TOKEN`，兼容 `LINGGO_REGISTRY*`）。先用 `linggo_list_items` 选模块，再用 `linggo_get_item` 查看依赖、文件映射和源码（含 `docs` 接入提示）。需要目标项目的工具请传 `targetDir` 绝对目录，`force` 等开关使用布尔值。
 
 - `linggo_plan_install` 只读预演。`files` 对应安装时的 `plannedWrites`，已安装且未变的传递依赖会跳过。若存在文件冲突，工具返回 `isError`。`depCheck` 分别列出缺少的必填依赖、可选依赖和系统要求。`hasPackageJson` 为 `false` 时未检查 npm 依赖。
 - `linggo_add_items` 的 `written` 列出实际写入的相对路径，预演时为空。`linggo_sync` 升级已安装模块。两个工具都支持 `dryRun`。`linggo_verify_and_diff` 返回校验结果与差异列表，检查本地改动时请同时查看 `diff.dirty`。
 
 ### 配套点阵 Logo 制作工具（`scripts/dot-logo-tool.py` + `skills/dot-matrix-logo`）
 
-需要将新品牌图标还原为对齐 `LingGoMark`（`#141413` 深炭底、`#f5f5f3` 亮白点、`#30302d` 底纹点、零 Mantine 依赖）的 N×N 点阵 SVG 与 React 组件时，配合 `skills/dot-matrix-logo/SKILL.md` 执行以下 3 条命令（依赖本机 Python 3 + `Pillow` + `numpy`）：
+需要将新品牌图标还原为对齐 `CyberDotsMark` / `LingGoMark`（`#141413` 深炭底、`#f5f5f3` 亮白点、`#30302d` 底纹点、零 Mantine 依赖）的 N×N 点阵 SVG 与 React 组件时，配合 `skills/dot-matrix-logo/SKILL.md` 执行以下 3 条命令（依赖本机 Python 3 + `Pillow` + `numpy`）：
 
 ```bash
 # 1. 多阶 7×7 面积采样 + 窄缝侦测 + 多尺寸双底预览图
@@ -353,14 +368,14 @@ python3 scripts/dot-logo-tool.py sample ui/assets/logo-mark.png --grids 15,19,21
 python3 scripts/dot-logo-tool.py eval ui/assets/logo-mark.png /tmp/dot-work/grid_23.txt --out /tmp/dot-work/eval.png
 
 # 3. 确定性导出独立 SVG 与零 Mantine 依赖 React TSX 组件
-python3 scripts/dot-logo-tool.py emit /tmp/dot-work/grid_23.txt --svg ui/assets/brand-dot-logo.svg --tsx ui/components/BrandDotLogo.tsx --name BrandDotLogo --label "BBGame Logo"
+python3 scripts/dot-logo-tool.py emit /tmp/dot-work/grid_23.txt --svg ui/assets/brand-dot-logo.svg --tsx ui/components/BrandDotLogo.tsx --name BrandDotLogo --label "CyberDots Logo"
 ```
 
 ### 兼容与验证
 
-- 原 `scripts/install.mjs`、`scripts/sync-ui.mjs` 与 `scripts/sync-from-host.mjs` 共用同一引擎，保留原有参数、退出码和 `linggo-ui.lock.json` 格式。
-- `linggo.lock.json` 与 `linggo-ui.lock.json` 共存时自动继承 `pathMap`、`verifyPaths`、`mode` 并联动刷新哈希；无锁老项目可通过 `linggo.mjs sync --target <项目> --items core --force --no-lock`（或 `install.mjs <项目> --upgrade-core`）无痛接管升级。
-- 维护者在发版前运行 `make test`、`node scripts/check-consumer.mjs` 与 `node scripts/check-upgrade.mjs`。本地已有版本标签时执行 `bash scripts/verify-release.sh v1.8.0`，从标签归档运行全套检查。升级演练需要本地 `v1.1.0-rc.1` 历史标签。大/次版本发版（如 `1.8 → 1.9`）须同步更新 `demo/src/lib/landing-copy.ts` 首页文案与 `reviewedForMinor`（`make test` 自动校验）。候选版本见 [CHANGELOG](CHANGELOG.md)。
+- `scripts/cyberdots.mjs` / `scripts/cyberdots-mcp.mjs` 与 1.x `scripts/linggo.mjs`、`scripts/linggo-mcp.mjs`、`scripts/install.mjs`、`scripts/sync-ui.mjs`、`scripts/sync-from-host.mjs` 共用同一引擎，100% 保留原有参数、退出码与 `linggo.lock.json` / `linggo-ui.lock.json` 格式。
+- `cyberdots.lock.json` 与 `linggo.lock.json` / `linggo-ui.lock.json` 采用双轨优先级解析并在原有锁文件上原位更新，不制造重复锁冲突；无锁老项目可通过 `cyberdots.mjs sync --target <项目> --items core --force --no-lock`（或 `install.mjs <项目> --upgrade-core`）无痛接管升级。
+- 维护者在发版前运行 `make test`、`make check` 与 `node scripts/check-upgrade.mjs`。大/次版本发版（如 `1.8 → 2.0`）须同步更新 `demo/src/lib/landing-copy.ts` 首页文案与 `reviewedForMinor`（`make test` 自动校验）。版本历史见 [CHANGELOG](CHANGELOG.md)。
 
 ---
 

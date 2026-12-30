@@ -122,8 +122,8 @@ export function DocsGettingStartedAndMcp({
             p="md"
             style={{
               borderRadius: 10,
-              border: '1px solid var(--bbg-border)',
-              background: 'var(--bbg-surface)',
+              border: '1px solid var(--cyberdots-border)',
+              background: 'var(--cyberdots-surface)',
             }}
           >
             <Group justify="space-between" align="center" wrap="wrap" gap="xs" mb={8}>

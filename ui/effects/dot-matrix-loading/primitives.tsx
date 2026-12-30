@@ -9,7 +9,7 @@ import React, {
   type RefObject,
 } from 'react';
 import { usePathname } from 'next/navigation';
-import { DotWipeOverlay, triggerDotWipe } from '@/components/linggo/LingGoDotWipeOverlay';
+import { DotWipeOverlay, triggerDotWipe } from '../DotWipeOverlay';
 import { useUiT } from './i18n-bridge';
 
 const DotTransitionContext = createContext<boolean>(false);
@@ -123,7 +123,7 @@ export function DotSkeletonBox({
     <div
       aria-hidden="true"
       style={style}
-      className={`bbg-dot-slot bbg-skeleton-shimmer rounded-md bg-neutral-200/45 dark:bg-white/[0.05] ${className}`}
+      className={`cyberdots-dot-slot cyberdots-skeleton-shimmer rounded-md bg-neutral-200/45 dark:bg-white/[0.05] ${className}`}
     />
   );
 }
@@ -205,7 +205,7 @@ export function FloatingDotSyncPill({ label }: { label?: string }) {
     <div className="pointer-events-none fixed bottom-4 right-4 z-[450] w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-neutral-200/90 bg-white/92 px-3.5 py-2.5 text-neutral-900 shadow-lg backdrop-blur-md dark:border-[#2e2e2b] dark:bg-[#1a1a19]/92 dark:text-neutral-100">
       <div className="flex items-center justify-between gap-2 text-xs">
         <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden="true" className="bbg-dot-led text-neutral-900 dark:text-[#f5f5f3]" />
+          <span aria-hidden="true" className="cyberdots-dot-led text-neutral-900 dark:text-[#f5f5f3]" />
           <span className="truncate font-mono text-[11px] tracking-wide">{resolvedLabel}</span>
         </div>
         <span className="shrink-0 font-mono text-[10px] tabular-nums text-neutral-400 dark:text-neutral-500">
@@ -214,7 +214,7 @@ export function FloatingDotSyncPill({ label }: { label?: string }) {
       </div>
       <div className="mt-2 flex items-center gap-2">
         <span
-          className="bbg-dot-bar flex-1 text-neutral-900 dark:text-[#f5f5f3]"
+          className="cyberdots-dot-bar flex-1 text-neutral-900 dark:text-[#f5f5f3]"
           aria-hidden="true"
         >
           {Array.from({ length: CELLS }).map((_, idx) => (
@@ -258,11 +258,11 @@ export function DotMatrixInlineLoader({
       aria-live="polite"
       className={`inline-flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 ${className}`}
     >
-      <span aria-hidden="true" className="bbg-dot-led text-[var(--bbg-skel-accent)]" />
+      <span aria-hidden="true" className="cyberdots-dot-led text-[var(--cyberdots-skel-accent)]" />
       {resolvedLabel && <span className="font-mono text-[11px]">{resolvedLabel}</span>}
       <span
         aria-hidden="true"
-        className="bbg-dot-bar bbg-dot-bar--sm w-20 text-[var(--bbg-skel-accent)]"
+        className="cyberdots-dot-bar cyberdots-dot-bar--sm w-20 text-[var(--cyberdots-skel-accent)]"
       >
         {Array.from({ length: CELLS }).map((_, idx) => (
           <i key={idx} className={idx < step ? 'is-on' : undefined} />

@@ -87,7 +87,7 @@ export function DrawerSidebar({
         )}
       </div>
 
-      <div className="bbg-thin-scroll flex-1 space-y-0.5 overflow-y-auto px-2 pb-2">
+      <div className="cyberdots-thin-scroll flex-1 space-y-0.5 overflow-y-auto px-2 pb-2">
         {showConvListSkeleton ? (
           renderConvListSkeleton ? (
             renderConvListSkeleton()
@@ -125,23 +125,23 @@ export function DrawerSidebar({
                 <LingGoDotPerimeterOverlay radius={8} hoverOnly />
                 {isConvRunning ? (
                   <span
-                    className="bbg-tj-led is-on is-blink"
+                    className="cyberdots-tj-led is-on is-blink"
                     title={t('drawer.bgRunning', '后台运行中')}
                   />
                 ) : c.hasPendingAction ? (
                   <span
-                    className="bbg-tj-led is-off"
+                    className="cyberdots-tj-led is-off"
                     title={t('drawer.pendingBadge', '待确认操作')}
                   />
                 ) : isActive ? (
                   <span
                     aria-hidden="true"
-                    className="bbg-tj-led is-on"
+                    className="cyberdots-tj-led is-on"
                   />
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="bbg-tj-led opacity-45"
+                    className="cyberdots-tj-led opacity-45"
                   />
                 )}
                 <span className="min-w-0 flex-1 truncate text-[12px] leading-snug">

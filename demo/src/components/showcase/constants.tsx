@@ -27,7 +27,7 @@ export interface DemoStatusResponse {
 }
 
 export const OPEN_LINGGO_EVENT = 'linggo-showcase:open';
-export const GITHUB_REPO_URL = 'https://github.com/lapplax/LingGo';
+export const GITHUB_REPO_URL = 'https://github.com/lapplax/CyberDots';
 
 export function CyberDotGitHubIcon() {
   return (
@@ -72,20 +72,21 @@ export const CODE_SNIPPETS = {
 import '@/app/tokens.css';
 
 // 切换亮 / 暗模式
-document.documentElement.setAttribute('data-bbg-scheme', 'dark');
+document.documentElement.setAttribute('data-cyberdots-scheme', 'dark');
 
 // 切换黑灰 / 极简蓝主题
-document.documentElement.setAttribute('data-bbg-theme', 'blue');`,
+document.documentElement.setAttribute('data-cyberdots-theme', 'blue');`,
 
-  brandDotLogo: `import BrandDotLogo from '@/components/common/BrandDotLogo';
+  brandDotLogo: `import CyberDotsMark from '@/components/common/CyberDotsMark';
+import BrandDotLogo from '@/components/common/BrandDotLogo';
 
 export function BrandHeader() {
   return (
     <div className="flex items-center gap-4">
+      <CyberDotsMark className="h-9 w-9" />
       <BrandDotLogo className="h-10 w-10" />
       <BrandDotLogo className="h-10 w-10" accent="gold" />
       <BrandDotLogo className="h-10 w-10" framed={false} />
-      <BrandDotLogo className="h-10 w-10" framed={false} accent="gold" />
     </div>
   );
 }`,
@@ -105,7 +106,7 @@ export function Example() {
 
   statusCards: `<div className="grid gap-4 md:grid-cols-3">
   {/* 标准运行态 + 斜向玻璃扫光 */}
-  <Card withBorder radius="md" p="lg" className="demo-hub-card bbg-card-sheen">
+  <Card withBorder radius="md" p="lg" className="demo-hub-card cyberdots-card-sheen">
     <Group justify="space-between" mb={6}>
       <Text fw={600}>已初始化应用</Text>
       <Badge color="teal" variant="light">运行中</Badge>
@@ -114,7 +115,7 @@ export function Example() {
   </Card>
 
   {/* 待初始化琥珀高亮态 + 暖琥珀斜向扫光 */}
-  <Card withBorder radius="md" p="lg" className="demo-hub-card bbg-hub-card-fresh bbg-card-sheen">
+  <Card withBorder radius="md" p="lg" className="demo-hub-card cyberdots-hub-card-fresh cyberdots-card-sheen">
     <Group justify="space-between" mb={6}>
       <Text fw={600}>待初始化应用</Text>
       <Badge color="yellow" variant="light">待初始化</Badge>
@@ -123,7 +124,7 @@ export function Example() {
   </Card>
 
   {/* 已归档只读态：全虚线 + 下沉斜纹 + 锁徽章 */}
-  <Card withBorder radius="md" p="lg" className="demo-hub-card bbg-hub-card-archived bbg-card-sheen">
+  <Card withBorder radius="md" p="lg" className="demo-hub-card cyberdots-hub-card-archived cyberdots-card-sheen">
     <Group justify="space-between" mb={6}>
       <Text fw={600} c="dimmed">已归档应用</Text>
       <Badge color="gray" variant="outline" leftSection={<Lock size={11} />}>只读</Badge>
@@ -148,7 +149,7 @@ export function Example() {
   <AdminDotButton direction="right">进入管理</AdminDotButton>
 </Card>`,
 
-  dotWipe: `import { triggerDotWipe } from '@/components/linggo/effects';
+  dotWipe: `import { triggerDotWipe } from '@/components/common/DotWipeOverlay';
 
 // 在路由跳转或主题切换时触发全屏六边形点阵扫屏
 triggerDotWipe();`,

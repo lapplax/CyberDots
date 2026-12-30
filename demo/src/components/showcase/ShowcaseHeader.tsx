@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Tooltip } from '@mantine/core';
 import AdminThemeToggle from '@/components/admin/AdminThemeToggle';
+import CyberDotsMark from '@/components/common/CyberDotsMark';
 import { LingGoMark } from '@/components/linggo/effects';
 import { LingGoLocaleSwitcher } from '@/lib/linggo-i18n';
 import type { DocId, ViewMode } from '@/lib/showcase-copy';
@@ -35,7 +36,7 @@ export function ShowcaseHeader({
 }) {
   const brandInner = (
     <>
-      <LingGoMark />
+      <CyberDotsMark className="h-[22px] w-[22px]" />
       <span className="docs-brand-name">{brandName}</span>
       <span className="docs-version-pill">v{version}</span>
     </>

@@ -1,6 +1,6 @@
 /* LingGo UI 独立样式包（官网宿主与 LingGo 独立项目 1:1 共用此文件） */
 
-@keyframes bbg-linggo-flow {
+@keyframes cyberdots-linggo-flow {
   0%, 100% {
     opacity: 0.25;
   }
@@ -15,117 +15,117 @@
   }
 }
 
-.bbg-linggo-breathe .bbg-linggo-dot {
-  animation: bbg-linggo-flow 1.65s linear infinite;
+.cyberdots-linggo-breathe .cyberdots-linggo-dot {
+  animation: cyberdots-linggo-flow 1.65s linear infinite;
   animation-delay: calc(var(--dot-i, 0) * 0.095s);
 }
 
 /* 灵构抽屉、设置弹窗与代码块：极细低存在感滚动条 */
 @supports not selector(::-webkit-scrollbar) {
-  .bbg-thin-scroll {
+  .cyberdots-thin-scroll {
     scrollbar-width: thin;
     scrollbar-color: rgba(23, 23, 22, 0.18) transparent;
   }
-  [data-mantine-color-scheme='dark'] .bbg-thin-scroll {
+  [data-mantine-color-scheme='dark'] .cyberdots-thin-scroll {
     scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
   }
 }
-.bbg-thin-scroll::-webkit-scrollbar {
+.cyberdots-thin-scroll::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
-.bbg-thin-scroll::-webkit-scrollbar-track {
+.cyberdots-thin-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
-.bbg-thin-scroll::-webkit-scrollbar-thumb {
+.cyberdots-thin-scroll::-webkit-scrollbar-thumb {
   border-radius: 9999px;
   background-color: rgba(23, 23, 22, 0.16);
 }
-.bbg-thin-scroll::-webkit-scrollbar-thumb:hover {
+.cyberdots-thin-scroll::-webkit-scrollbar-thumb:hover {
   background-color: rgba(23, 23, 22, 0.34);
 }
-[data-mantine-color-scheme='dark'] .bbg-thin-scroll::-webkit-scrollbar-thumb {
+[data-mantine-color-scheme='dark'] .cyberdots-thin-scroll::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.14);
 }
-[data-mantine-color-scheme='dark'] .bbg-thin-scroll::-webkit-scrollbar-thumb:hover {
+[data-mantine-color-scheme='dark'] .cyberdots-thin-scroll::-webkit-scrollbar-thumb:hover {
   background-color: rgba(255, 255, 255, 0.3);
 }
 
 /* 灵构抽屉：TRUE-JPEG 风格精密控件（3×3 点阵 LED、游标刻度尺、点状引导线、点阵扫光按钮、空槽视窗） */
-.bbg-tj-ruler {
+.cyberdots-tj-ruler {
   height: 8px;
   background:
     linear-gradient(rgba(23, 23, 22, 0.14), rgba(23, 23, 22, 0.14)) 0 0 / 100% 1px no-repeat,
     repeating-linear-gradient(90deg, rgba(23, 23, 22, 0.36) 0 1px, transparent 1px 40px) 0 1px / 100% 6px no-repeat,
     repeating-linear-gradient(90deg, rgba(23, 23, 22, 0.14) 0 1px, transparent 1px 8px) 0 1px / 100% 3px no-repeat;
 }
-:root[data-mantine-color-scheme='dark'] .bbg-tj-ruler {
+:root[data-mantine-color-scheme='dark'] .cyberdots-tj-ruler {
   background:
     linear-gradient(#2a2a28, #2a2a28) 0 0 / 100% 1px no-repeat,
     repeating-linear-gradient(90deg, #636360 0 1px, transparent 1px 40px) 0 1px / 100% 6px no-repeat,
     repeating-linear-gradient(90deg, #2a2a28 0 1px, transparent 1px 8px) 0 1px / 100% 3px no-repeat;
 }
 
-.bbg-tj-led {
+.cyberdots-tj-led {
   display: inline-block;
   flex: none;
   width: 9px;
   height: 9px;
   background: radial-gradient(circle, rgba(23, 23, 22, 0.28) 1px, transparent 1.3px) 0 0 / 3px 3px;
 }
-:root[data-mantine-color-scheme='dark'] .bbg-tj-led {
+:root[data-mantine-color-scheme='dark'] .cyberdots-tj-led {
   background: radial-gradient(circle, #636360 1px, transparent 1.3px) 0 0 / 3px 3px;
 }
-.bbg-tj-led.is-on {
+.cyberdots-tj-led.is-on {
   background: radial-gradient(circle, #3ca857 1px, transparent 1.3px) 0 0 / 3px 3px;
 }
-:root[data-mantine-color-scheme='dark'] .bbg-tj-led.is-on {
+:root[data-mantine-color-scheme='dark'] .cyberdots-tj-led.is-on {
   background: radial-gradient(circle, #4fbf6a 1px, transparent 1.3px) 0 0 / 3px 3px;
 }
-.bbg-tj-led.is-off {
+.cyberdots-tj-led.is-off {
   background: radial-gradient(circle, #d63e32 1px, transparent 1.3px) 0 0 / 3px 3px;
 }
-:root[data-mantine-color-scheme='dark'] .bbg-tj-led.is-off {
+:root[data-mantine-color-scheme='dark'] .cyberdots-tj-led.is-off {
   background: radial-gradient(circle, #e0483c 1px, transparent 1.3px) 0 0 / 3px 3px;
 }
-.bbg-tj-led.is-blink {
-  animation: bbg-tj-led-step 0.9s steps(1) infinite;
+.cyberdots-tj-led.is-blink {
+  animation: cyberdots-tj-led-step 0.9s steps(1) infinite;
 }
-@keyframes bbg-tj-led-step {
+@keyframes cyberdots-tj-led-step {
   50% {
     opacity: 0.25;
   }
 }
 
-.bbg-tj-leader {
+.cyberdots-tj-leader {
   flex: 1 1 12px;
   align-self: center;
   height: 3px;
   background: radial-gradient(circle, rgba(23, 23, 22, 0.28) 0.8px, transparent 1px) 0 50% / 5px 3px repeat-x;
 }
-:root[data-mantine-color-scheme='dark'] .bbg-tj-leader {
+:root[data-mantine-color-scheme='dark'] .cyberdots-tj-leader {
   background: radial-gradient(circle, #636360 0.8px, transparent 1px) 0 50% / 5px 3px repeat-x;
 }
 
-.bbg-tj-empty-slot {
+.cyberdots-tj-empty-slot {
   background-color: #f6f5f0;
   background-image: radial-gradient(circle, rgba(23, 23, 22, 0.14) 1px, transparent 1.4px);
   background-size: 7px 7px;
   box-shadow: inset 0 0 0 1px rgba(23, 23, 22, 0.1);
 }
-:root[data-mantine-color-scheme='dark'] .bbg-tj-empty-slot {
+:root[data-mantine-color-scheme='dark'] .cyberdots-tj-empty-slot {
   background-color: #161615;
   background-image: radial-gradient(circle, #2e2e2c 1px, transparent 1.4px);
   box-shadow: inset 0 0 0 1px #2a2a28;
 }
 
-.bbg-tj-scan-btn {
+.cyberdots-tj-scan-btn {
   position: relative;
   overflow: hidden;
   isolation: isolate;
 }
-.bbg-tj-scan-btn::before,
-.bbg-tj-scan-btn::after {
+.cyberdots-tj-scan-btn::before,
+.cyberdots-tj-scan-btn::after {
   content: '';
   position: absolute;
   top: 0;
@@ -134,7 +134,7 @@
   z-index: -1;
   pointer-events: none;
 }
-.bbg-tj-scan-btn::before {
+.cyberdots-tj-scan-btn::before {
   width: 55%;
   background: radial-gradient(circle, rgba(23, 23, 22, 0.18) 0.9px, transparent 1.2px) right 0 top 0 / 5px 5px;
   -webkit-mask: linear-gradient(90deg, transparent, #000);
@@ -142,34 +142,34 @@
   opacity: 0.65;
   transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
 }
-:root[data-mantine-color-scheme='dark'] .bbg-tj-scan-btn::before {
+:root[data-mantine-color-scheme='dark'] .cyberdots-tj-scan-btn::before {
   background: radial-gradient(circle, rgba(236, 236, 234, 0.28) 0.9px, transparent 1.2px) right 0 top 0 / 5px 5px;
   opacity: 0.5;
 }
-.bbg-tj-scan-btn::after {
+.cyberdots-tj-scan-btn::after {
   left: 0;
   opacity: 0;
   background: radial-gradient(circle, rgba(23, 23, 22, 0.45) 1.2px, transparent 1.5px) right 0 top 0 / 5px 5px;
   -webkit-mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) -100% 0 / 38% 100% no-repeat;
   mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) -100% 0 / 38% 100% no-repeat;
 }
-:root[data-mantine-color-scheme='dark'] .bbg-tj-scan-btn::after {
+:root[data-mantine-color-scheme='dark'] .cyberdots-tj-scan-btn::after {
   background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 1.25px, transparent 1.55px) right 0 top 0 / 5px 5px;
 }
-.bbg-tj-scan-btn:hover::before,
-.bbg-tj-scan-btn:focus-visible::before,
-.group:hover .bbg-tj-scan-btn::before,
-.group:focus-visible .bbg-tj-scan-btn::before {
+.cyberdots-tj-scan-btn:hover::before,
+.cyberdots-tj-scan-btn:focus-visible::before,
+.group:hover .cyberdots-tj-scan-btn::before,
+.group:focus-visible .cyberdots-tj-scan-btn::before {
   width: 100%;
   opacity: 0.85;
 }
-.bbg-tj-scan-btn:hover::after,
-.bbg-tj-scan-btn:focus-visible::after,
-.group:hover .bbg-tj-scan-btn::after,
-.group:focus-visible .bbg-tj-scan-btn::after {
-  animation: bbg-tj-scan 0.9s cubic-bezier(0.55, 0, 0.25, 1) forwards;
+.cyberdots-tj-scan-btn:hover::after,
+.cyberdots-tj-scan-btn:focus-visible::after,
+.group:hover .cyberdots-tj-scan-btn::after,
+.group:focus-visible .cyberdots-tj-scan-btn::after {
+  animation: cyberdots-tj-scan 0.9s cubic-bezier(0.55, 0, 0.25, 1) forwards;
 }
-@keyframes bbg-tj-scan {
+@keyframes cyberdots-tj-scan {
   0% {
     opacity: 1;
     -webkit-mask-position: -100% 0;
@@ -183,7 +183,7 @@
 }
 
 /* 灵构执行中：输入框 TRUE-JPEG 精密点阵柔和扫光（对齐点阵按钮与点阵外框美学） */
-@keyframes bbg-linggo-dot-scan {
+@keyframes cyberdots-linggo-dot-scan {
   0% {
     -webkit-mask-position: -90% 0;
     mask-position: -90% 0;
@@ -194,13 +194,13 @@
   }
 }
 
-.bbg-linggo-input-scan {
+.cyberdots-linggo-input-scan {
   position: relative;
   overflow: hidden;
 }
 
-.bbg-linggo-input-scan::before,
-.bbg-linggo-input-scan::after {
+.cyberdots-linggo-input-scan::before,
+.cyberdots-linggo-input-scan::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -208,12 +208,12 @@
   border-radius: inherit;
 }
 
-.bbg-linggo-input-scan::before {
+.cyberdots-linggo-input-scan::before {
   z-index: 1;
   background: radial-gradient(circle, rgba(23, 23, 22, 0.08) 0.9px, transparent 1.3px) 0 0 / 6px 6px;
 }
 
-.bbg-linggo-input-scan::after {
+.cyberdots-linggo-input-scan::after {
   z-index: 2;
   background: radial-gradient(circle, rgba(23, 23, 22, 0.26) 1px, transparent 1.4px) 0 0 / 6px 6px;
   -webkit-mask: linear-gradient(
@@ -234,14 +234,14 @@
       transparent 100%
     )
     -90% 0 / 48% 100% no-repeat;
-  animation: bbg-linggo-dot-scan 2.6s ease-in-out infinite;
+  animation: cyberdots-linggo-dot-scan 2.6s ease-in-out infinite;
 }
 
-:root[data-mantine-color-scheme='dark'] .bbg-linggo-input-scan::before {
+:root[data-mantine-color-scheme='dark'] .cyberdots-linggo-input-scan::before {
   background: radial-gradient(circle, rgba(236, 236, 234, 0.075) 0.9px, transparent 1.3px) 0 0 / 6px 6px;
 }
 
-:root[data-mantine-color-scheme='dark'] .bbg-linggo-input-scan::after {
+:root[data-mantine-color-scheme='dark'] .cyberdots-linggo-input-scan::after {
   background: radial-gradient(circle, rgba(245, 245, 243, 0.36) 1px, transparent 1.4px) 0 0 / 6px 6px;
 }
 
@@ -255,11 +255,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bbg-linggo-breathe .bbg-linggo-dot,
-  .bbg-tj-led.is-blink,
-  .bbg-tj-scan-btn:hover::after,
-  .bbg-tj-scan-btn:focus-visible::after,
-  .bbg-linggo-input-scan::after,
+  .cyberdots-linggo-breathe .cyberdots-linggo-dot,
+  .cyberdots-tj-led.is-blink,
+  .cyberdots-tj-scan-btn:hover::after,
+  .cyberdots-tj-scan-btn:focus-visible::after,
+  .cyberdots-linggo-input-scan::after,
   .linggo-skeleton-shimmer::after,
   .linggo-dot-led,
   .linggo-content-enter,
@@ -411,54 +411,54 @@
 }
 
 /* 灵构全局字体大小缩放（仅作用于 LingGo 抽屉与设置弹窗，不影响后台其他模块；同时覆盖 Mantine 未分层的 button/input/select { font: inherit } 重置） */
-.bbg-linggo-font-scope {
-  --bbg-linggo-fs-scale: 1;
-  --mantine-font-size-xs: calc(0.75rem * var(--bbg-linggo-fs-scale));
-  --mantine-font-size-sm: calc(0.875rem * var(--bbg-linggo-fs-scale));
-  --mantine-font-size-md: calc(1rem * var(--bbg-linggo-fs-scale));
-  --mantine-font-size-lg: calc(1.125rem * var(--bbg-linggo-fs-scale));
-  --mantine-font-size-xl: calc(1.25rem * var(--bbg-linggo-fs-scale));
+.cyberdots-linggo-font-scope {
+  --cyberdots-linggo-fs-scale: 1;
+  --mantine-font-size-xs: calc(0.75rem * var(--cyberdots-linggo-fs-scale));
+  --mantine-font-size-sm: calc(0.875rem * var(--cyberdots-linggo-fs-scale));
+  --mantine-font-size-md: calc(1rem * var(--cyberdots-linggo-fs-scale));
+  --mantine-font-size-lg: calc(1.125rem * var(--cyberdots-linggo-fs-scale));
+  --mantine-font-size-xl: calc(1.25rem * var(--cyberdots-linggo-fs-scale));
 }
-.bbg-linggo-font-scope.bbg-linggo-font-sm {
-  --bbg-linggo-fs-scale: 0.92;
+.cyberdots-linggo-font-scope.cyberdots-linggo-font-sm {
+  --cyberdots-linggo-fs-scale: 0.92;
 }
-.bbg-linggo-font-scope.bbg-linggo-font-lg {
-  --bbg-linggo-fs-scale: 1.12;
+.cyberdots-linggo-font-scope.cyberdots-linggo-font-lg {
+  --cyberdots-linggo-fs-scale: 1.12;
 }
-.bbg-linggo-font-scope.bbg-linggo-font-xl {
-  --bbg-linggo-fs-scale: 1.24;
+.cyberdots-linggo-font-scope.cyberdots-linggo-font-xl {
+  --cyberdots-linggo-fs-scale: 1.24;
 }
 
-.bbg-linggo-font-scope .text-\[10px\] {
-  font-size: calc(10px * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-\[10px\] {
+  font-size: calc(10px * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-\[10\.5px\] {
-  font-size: calc(10.5px * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-\[10\.5px\] {
+  font-size: calc(10.5px * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-\[11px\] {
-  font-size: calc(11px * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-\[11px\] {
+  font-size: calc(11px * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-\[11\.5px\] {
-  font-size: calc(11.5px * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-\[11\.5px\] {
+  font-size: calc(11.5px * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-\[12px\] {
-  font-size: calc(12px * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-\[12px\] {
+  font-size: calc(12px * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-\[13px\] {
-  font-size: calc(13px * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-\[13px\] {
+  font-size: calc(13px * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-\[15px\] {
-  font-size: calc(15px * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-\[15px\] {
+  font-size: calc(15px * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-xs {
-  font-size: calc(0.75rem * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-xs {
+  font-size: calc(0.75rem * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-sm {
-  font-size: calc(0.875rem * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-sm {
+  font-size: calc(0.875rem * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-base {
-  font-size: calc(1rem * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-base {
+  font-size: calc(1rem * var(--cyberdots-linggo-fs-scale)) !important;
 }
-.bbg-linggo-font-scope .text-lg {
-  font-size: calc(1.125rem * var(--bbg-linggo-fs-scale)) !important;
+.cyberdots-linggo-font-scope .text-lg {
+  font-size: calc(1.125rem * var(--cyberdots-linggo-fs-scale)) !important;
 }

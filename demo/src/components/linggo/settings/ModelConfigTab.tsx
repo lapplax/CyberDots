@@ -49,7 +49,7 @@ export function ModelConfigTab({
     <div className="flex flex-col gap-3">
       {configLoading ? (
         <div className="flex items-center justify-center gap-2 py-16 text-xs text-neutral-500 dark:text-neutral-400">
-          <Sparkles className="h-4 w-4 animate-pulse text-[var(--bbg-skel-accent)]" />
+          <Sparkles className="h-4 w-4 animate-pulse text-[var(--cyberdots-skel-accent)]" />
           <span>{t('settings.loadingConfig', '正在读取当前配置…')}</span>
         </div>
       ) : (
@@ -82,10 +82,10 @@ export function ModelConfigTab({
           {approvedConnections ? (
             <>
               <div className="space-y-1">
-                <div className="text-xs font-medium text-[var(--bbg-text,#171716)]">
+                <div className="text-xs font-medium text-[var(--cyberdots-text,#171716)]">
                   {t('settings.gatewayConnLabel', '已批准网关连接')} <span className="text-red-500">*</span>
                 </div>
-                <div className="text-[11px] text-[var(--bbg-text-muted,#73736e)]">
+                <div className="text-[11px] text-[var(--cyberdots-text-muted,#73736e)]">
                   {t('settings.gatewayConnDesc', '生产模式仅允许选择当前工作区已授权的连接，密钥由服务端托管')}
                 </div>
                 <Select
@@ -106,10 +106,10 @@ export function ModelConfigTab({
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs font-medium text-[var(--bbg-text,#171716)]">
+                <div className="text-xs font-medium text-[var(--cyberdots-text,#171716)]">
                   {t('settings.managedModelLabel', '默认模型名称')} <span className="text-red-500">*</span>
                 </div>
-                <div className="text-[11px] text-[var(--bbg-text-muted,#73736e)]">
+                <div className="text-[11px] text-[var(--cyberdots-text-muted,#73736e)]">
                   {t('settings.managedModelDesc', '仅可从该连接授权的模型白名单中选择')}
                 </div>
                 <Select
@@ -189,7 +189,7 @@ export function ModelConfigTab({
             </>
           )}
 
-          <div className="relative rounded-xl border border-[var(--bbg-skel-card-border)] bg-[var(--bbg-skel-sub-bg)] p-3">
+          <div className="relative rounded-xl border border-[var(--cyberdots-skel-card-border)] bg-[var(--cyberdots-skel-sub-bg)] p-3">
             <LingGoDotPerimeterOverlay radius={12} hoverOnly />
             <Switch
               label={t('settings.visionLabel', '启用多模态识图')}

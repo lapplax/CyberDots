@@ -86,7 +86,7 @@ export function StatusCardsGrid({
 }) {
   const isSheen = variant === 'sheen';
   const isPerimeter = variant === 'perimeter';
-  const sheenCls = isSheen ? ' bbg-card-sheen' : '';
+  const sheenCls = isSheen ? ' cyberdots-card-sheen' : '';
   const cardBaseStyle: CSSProperties = {
     display: 'flex',
     flexDirection: 'column',
@@ -133,7 +133,7 @@ export function StatusCardsGrid({
           withBorder
           radius="md"
           p="lg"
-          className={`demo-hub-card bbg-hub-card-fresh${sheenCls}`}
+          className={`demo-hub-card cyberdots-hub-card-fresh${sheenCls}`}
           style={cardBaseStyle}
         >
           {isPerimeter && <LingGoDotPerimeterOverlay radius={8} hoverOnly tone="amber" />}
@@ -159,7 +159,7 @@ export function StatusCardsGrid({
           withBorder
           radius="md"
           p="lg"
-          className={`demo-hub-card bbg-hub-card-archived${sheenCls}`}
+          className={`demo-hub-card cyberdots-hub-card-archived${sheenCls}`}
           style={cardBaseStyle}
         >
           {isPerimeter && <LingGoDotPerimeterOverlay radius={8} hoverOnly />}

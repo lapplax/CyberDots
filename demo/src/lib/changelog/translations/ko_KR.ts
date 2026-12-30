@@ -1,6 +1,33 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_KO_KR: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.0.0': {
+    summary: [
+      'CyberDots 2.0으로 업그레이드하며 LingGo를 내장 AI 어시스턴트 스위트로 특화하고 이중 트랙 무중단 호환을 지원합니다.',
+    ],
+    sections: [
+      {
+        bullets: [
+          {
+            lead: '브랜드 계층화와 Orbit C-Dot 로고',
+            text: 'Polar Blue 포인트의 7×7 Orbit C-Dot 심볼을 갖춘 CyberDots 2.0을 도입하고, AI 스위트는 LingGo 명칭을 유지했습니다.',
+          },
+          {
+            lead: '중립 샘플 자산 및 토큰 통합',
+            text: '기존 샘플 아이콘을 기하학 실드 심볼로 교체하고 CSS 변수, 저장 키, 전환 이벤트를 CyberDots 네임스페이스로 통합했습니다.',
+          },
+          {
+            lead: '전환 효과 분리 및 스타터 프리셋',
+            text: '공용 전체 화면 도트 전환을 분리하고 풀스택·라이트 스타터 프리셋을 추가하면서도 모듈별 개별 선택을 유지했습니다.',
+          },
+          {
+            lead: '이중 CLI 및 마이그레이션 도우미',
+            text: 'CyberDots CLI 및 MCP 진입점을 추가하고 1.x 설정과 락 파일을 제자리에서 호환하며 마이그레이션 명령과 가이드를 제공합니다.',
+          },
+        ],
+      },
+    ],
+  },
   '1.8.0': {
     summary: [
       '범용 호스트 기반 분리, 3대 확장 슬롯, 풀스택 성능 최적화 및 무복제(Zero-Clone) 원격 배포 지원.',

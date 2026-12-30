@@ -26,11 +26,11 @@ export const MAX_DOC_BYTES = 10 * 1024 * 1024;
 export const BASE_FILE_ACCEPT =
   'image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif,video/mp4,video/webm,video/quicktime,.xlsx,.xls,.docx,.doc,.pdf,.csv,.tsv,.md,.markdown,.txt,.json';
 
-export const AGENT_THEME_STORAGE_KEY = 'bbg_admin_agent_theme_v2';
-export const AGENT_FONT_SIZE_STORAGE_KEY = 'bbg_admin_agent_font_size_v1';
-export const AGENT_DRAWER_WIDTH_STORAGE_KEY = 'bbg_admin_agent_drawer_width_v1';
-export const AGENT_SIDEBAR_OPEN_STORAGE_KEY = 'bbg_admin_agent_sidebar_open_v1';
-export const AGENT_DRAWER_OPEN_SESSION_KEY = 'bbg_admin_agent_drawer_opened_v1';
+export const AGENT_THEME_STORAGE_KEY = 'cyberdots_admin_agent_theme_v2';
+export const AGENT_FONT_SIZE_STORAGE_KEY = 'cyberdots_admin_agent_font_size_v1';
+export const AGENT_DRAWER_WIDTH_STORAGE_KEY = 'cyberdots_admin_agent_drawer_width_v1';
+export const AGENT_SIDEBAR_OPEN_STORAGE_KEY = 'cyberdots_admin_agent_sidebar_open_v1';
+export const AGENT_DRAWER_OPEN_SESSION_KEY = 'cyberdots_admin_agent_drawer_opened_v1';
 export const DEFAULT_DRAWER_MIN_WIDTH = 760;
 export const DRAG_DRAWER_MIN_WIDTH = 420;
 

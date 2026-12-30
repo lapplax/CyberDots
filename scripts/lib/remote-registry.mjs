@@ -35,25 +35,28 @@ export function normalizeRemoteBaseUrl(registryUrl) {
 
 export function readTargetRegistryUrl(targetDir) {
   if (!targetDir) return null;
-  const cfgPath = join(targetDir, 'linggo.config.json');
-  if (!existsSync(cfgPath)) return null;
-  try {
-    const parsed = JSON.parse(readFileSync(cfgPath, 'utf8'));
-    if (typeof parsed?.registry === 'string' && parsed.registry.trim()) {
-      return parsed.registry.trim();
+  for (const cfgName of ['cyberdots.config.json', 'linggo.config.json']) {
+    const cfgPath = join(targetDir, cfgName);
+    if (!existsSync(cfgPath)) continue;
+    try {
+      const parsed = JSON.parse(readFileSync(cfgPath, 'utf8'));
+      if (typeof parsed?.registry === 'string' && parsed.registry.trim()) {
+        return parsed.registry.trim();
+      }
+    } catch {
+      continue;
     }
-  } catch {
-    return null;
   }
   return null;
 }
 
 export function readTargetInstalledItemIds(targetDir) {
   if (!targetDir) return null;
-  const linggoLockPath = join(targetDir, 'linggo.lock.json');
-  if (existsSync(linggoLockPath)) {
+  for (const lockName of ['cyberdots.lock.json', 'linggo.lock.json']) {
+    const lockPath = join(targetDir, lockName);
+    if (!existsSync(lockPath)) continue;
     try {
-      const lock = JSON.parse(readFileSync(linggoLockPath, 'utf8'));
+      const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
       if (Array.isArray(lock?.items) && lock.items.length > 0) {
         return lock.items;
       }
@@ -123,8 +126,8 @@ function buildRegistryFromIndex(index) {
     };
   }
   return {
-    name: index.name || 'linggo',
-    version: index.version || '1.8.0',
+    name: index.name || 'cyberdots',
+    version: index.version || '2.0.0',
     items,
   };
 }
@@ -137,7 +140,7 @@ export async function resolveRegistrySource({
   registryUrl,
   requestedItems = null,
   metadataOnly = false,
-  token = process.env.LINGGO_REGISTRY_TOKEN,
+  token = process.env.CYBERDOTS_REGISTRY_TOKEN || process.env.LINGGO_REGISTRY_TOKEN,
 }) {
   const baseUrl = normalizeRemoteBaseUrl(registryUrl);
   const index = await fetchJson(`${baseUrl}/index.json`, token);

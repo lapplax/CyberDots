@@ -111,8 +111,8 @@ export default function CliCopyBar({
         gap: compact ? 6 : 8,
         padding: compact ? '10px 12px' : '12px 16px',
         borderRadius: 10,
-        border: '1px solid var(--bbg-border, rgba(23, 23, 22, 0.12))',
-        background: 'var(--bbg-surface-subtle, rgba(23, 23, 22, 0.03))',
+        border: '1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.12))',
+        background: 'var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.03))',
         minWidth: 0,
         maxWidth: '100%',
       }}
@@ -123,7 +123,7 @@ export default function CliCopyBar({
             size={compact ? 13 : 14}
             style={{
               flexShrink: 0,
-              color: 'var(--bbg-mtai-primary-bg, #2563eb)',
+              color: 'var(--cyberdots-mtai-primary-bg, #2563eb)',
             }}
           />
           {resolvedLabel && (
@@ -152,7 +152,7 @@ export default function CliCopyBar({
         style={{
           fontSize: compact ? 12.5 : 14,
           lineHeight: 1.6,
-          color: 'var(--bbg-text, #171716)',
+          color: 'var(--cyberdots-text, #171716)',
           textWrap: 'pretty',
           overflowWrap: 'break-word',
           minWidth: 0,

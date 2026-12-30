@@ -190,7 +190,7 @@ export default function LingGoPendingActionCard({
           <div className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
             {t('action.toolName', '工具：{name}', { name: action.toolName })}
           </div>
-          <pre className="bbg-thin-scroll max-h-36 overflow-auto rounded-lg border border-amber-200/80 bg-white/90 p-2 font-mono text-[11px] text-neutral-800 dark:border-[#4b3818] dark:bg-[#191714] dark:text-neutral-200">
+          <pre className="cyberdots-thin-scroll max-h-36 overflow-auto rounded-lg border border-amber-200/80 bg-white/90 p-2 font-mono text-[11px] text-neutral-800 dark:border-[#4b3818] dark:bg-[#191714] dark:text-neutral-200">
             {JSON.stringify(action.args, null, 2)}
           </pre>
         </div>

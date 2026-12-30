@@ -101,7 +101,7 @@ export function MediaPreviewModals({
         }
       >
         {previewDoc && (
-          <pre className="bbg-thin-scroll max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#ece6d8] bg-[#fcfbf7] p-3 font-mono text-xs leading-relaxed text-neutral-800 dark:border-[#2e323d] dark:bg-[#141519] dark:text-neutral-200">
+          <pre className="cyberdots-thin-scroll max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#ece6d8] bg-[#fcfbf7] p-3 font-mono text-xs leading-relaxed text-neutral-800 dark:border-[#2e323d] dark:bg-[#141519] dark:text-neutral-200">
             {previewDoc.extractedText || t('drawer.noExtractedText', '（无提取文本）')}
           </pre>
         )}
