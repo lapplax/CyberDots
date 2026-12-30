@@ -161,33 +161,26 @@ test('Wave 2: splitMarkdownBlocks keeps fences, tables, lists, blockquotes, and 
 });
 
 test('Wave 2: LingGoStreamingStore batches rAF deltas, flushes synchronously on tool/done events, and isolates reset', async () => {
-  const modUrl = pathToFileURL(
-    path.join(REPO_ROOT, 'src/components/linggo/streaming-store.ts')
-  ).href;
-  const { LingGoStreamingStore } = await import(modUrl);
+  const tmpStoreDir = fs.mkdtempSync(path.join(os.tmpdir(), 'linggo-w2-store-'));
+  for (const file of ['markdown-blocks.ts', 'quick-actions.ts', 'incremental-markdown.ts', 'streaming-store.ts']) {
+    const code = fs.readFileSync(path.join(REPO_ROOT, 'src/components/linggo', file), 'utf8');
+    fs.writeFileSync(path.join(tmpStoreDir, file), code.replace(/(from\s+['"])(\.\.?\/[^'".]+)(['"])/g, '$1$2.ts$3'), 'utf8');
+  }
+  const { LingGoStreamingStore } = await import(pathToFileURL(path.join(tmpStoreDir, 'streaming-store.ts')).href);
 
   const origWindow = globalThis.window;
   let nextRafId = 1;
   const rafQueue = new Map();
   let cancelCount = 0;
-
   globalThis.window = {
-    requestAnimationFrame(cb) {
-      const id = nextRafId++;
-      rafQueue.set(id, cb);
-      return id;
-    },
-    cancelAnimationFrame(id) {
-      if (rafQueue.delete(id)) cancelCount++;
-    },
+    requestAnimationFrame(cb) { const id = nextRafId++; rafQueue.set(id, cb); return id; },
+    cancelAnimationFrame(id) { if (rafQueue.delete(id)) cancelCount++; },
   };
 
   try {
     const store = new LingGoStreamingStore();
     let notifications = 0;
-    const unsub = store.subscribe(() => {
-      notifications++;
-    });
+    const unsub = store.subscribe(() => { notifications++; });
 
     // 多段 text_delta 与 thinking_delta 应在同一个 rAF 帧内合批提交，仅触发 1 次订阅通知
     store.appendThinkingDelta('step 1 ');
@@ -213,37 +206,18 @@ test('Wave 2: LingGoStreamingStore batches rAF deltas, flushes synchronously on 
     // 工具事件到来前若有挂起的 delta，必须立即取消 rAF 并同步提交
     store.appendTextDelta('!');
     assert.equal(rafQueue.size, 1);
-    store.pushToolStart({
-      callId: 'c1',
-      name: 'lookup_item',
-      title: 'Lookup Item',
-      status: 'running',
-    });
+    store.pushToolStart({ callId: 'c1', name: 'lookup_item', title: 'Lookup Item', status: 'running' });
     assert.equal(rafQueue.size, 0);
     assert.ok(cancelCount >= 1);
     assert.equal(store.getSnapshot().text, 'Hello World!');
     assert.equal(store.getSnapshot().timeline.length, 2);
     assert.equal(store.getSnapshot().timeline[1].kind, 'tools');
 
-    store.updateToolResult({
-      callId: 'c1',
-      name: 'lookup_item',
-      title: 'Lookup Item',
-      status: 'done',
-      ok: true,
-      summary: 'ok',
-    });
+    store.updateToolResult({ callId: 'c1', name: 'lookup_item', title: 'Lookup Item', status: 'done', ok: true, summary: 'ok' });
     assert.equal(store.getCurrentTools().length, 1);
     assert.equal(store.getCurrentTools()[0].status, 'done');
 
-    store.pushPendingAction({
-      id: 'pa1',
-      toolName: 'danger_op',
-      title: 'Confirm',
-      args: {},
-      risk: 'confirm',
-      reason: 'Need confirmation',
-    });
+    store.pushPendingAction({ id: 'pa1', toolName: 'danger_op', title: 'Confirm', args: {}, risk: 'confirm', reason: 'Need confirmation' });
     assert.equal(store.getSnapshot().pending.length, 1);
 
     store.reset(0);
@@ -259,11 +233,9 @@ test('Wave 2: LingGoStreamingStore batches rAF deltas, flushes synchronously on 
 
     unsub();
   } finally {
-    if (origWindow === undefined) {
-      delete globalThis.window;
-    } else {
-      globalThis.window = origWindow;
-    }
+    fs.rmSync(tmpStoreDir, { recursive: true, force: true });
+    if (origWindow === undefined) delete globalThis.window;
+    else globalThis.window = origWindow;
   }
 });
 

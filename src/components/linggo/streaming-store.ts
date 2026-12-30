@@ -5,9 +5,11 @@ import type {
   AgentToolEvent,
 } from './types';
 import type { TimelineEntry } from './LingGoTimelineBlocks';
+import { IncrementalStreamingMarkdown } from './incremental-markdown';
 
 export interface StreamingStoreSnapshot {
   text: string;
+  displayBlocks: ReadonlyArray<string>;
   timeline: TimelineEntry[];
   pending: AgentPendingActionView[];
   elapsedSec: number;
@@ -15,6 +17,7 @@ export interface StreamingStoreSnapshot {
 
 const EMPTY_SNAPSHOT: StreamingStoreSnapshot = {
   text: '',
+  displayBlocks: [],
   timeline: [],
   pending: [],
   elapsedSec: 0,
@@ -38,6 +41,8 @@ export class LingGoStreamingStore {
   private dirty = false;
   private rafId: number | null = null;
   private listeners = new Set<() => void>();
+  private elapsedListeners = new Set<() => void>();
+  private markdownParser = new IncrementalStreamingMarkdown();
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -45,6 +50,15 @@ export class LingGoStreamingStore {
       this.listeners.delete(listener);
     };
   };
+
+  subscribeElapsed = (listener: () => void): (() => void) => {
+    this.elapsedListeners.add(listener);
+    return () => {
+      this.elapsedListeners.delete(listener);
+    };
+  };
+
+  getElapsedSec = (): number => this.elapsedSec;
 
   getSnapshot = (): StreamingStoreSnapshot => this.snapshot;
 
@@ -90,8 +104,10 @@ export class LingGoStreamingStore {
   private applyPendingDeltas(): boolean {
     let changed = false;
     if (this.pendingTextDelta) {
-      this.text += this.pendingTextDelta;
+      const delta = this.pendingTextDelta;
+      this.text += delta;
       this.pendingTextDelta = '';
+      this.markdownParser.append(delta);
       changed = true;
     }
     if (this.pendingThinkingDelta) {
@@ -118,11 +134,18 @@ export class LingGoStreamingStore {
   private emit(): void {
     this.snapshot = {
       text: this.text,
+      displayBlocks: this.markdownParser.getBlocks(),
       timeline: this.timeline,
       pending: this.pending,
       elapsedSec: this.elapsedSec,
     };
     for (const listener of this.listeners) {
+      listener();
+    }
+  }
+
+  private emitElapsed(): void {
+    for (const listener of this.elapsedListeners) {
       listener();
     }
   }
@@ -149,16 +172,22 @@ export class LingGoStreamingStore {
 
   reset(elapsedSec = 0): void {
     this.cancelScheduledFlush();
+    const prevElapsed = this.elapsedSec;
     this.pendingTextDelta = '';
     this.pendingThinkingDelta = '';
     this.text = '';
+    this.markdownParser.reset();
     this.timeline = [];
     this.tools = [];
     this.pending = [];
     this.elapsedSec = elapsedSec;
     this.dirty = false;
+    if (prevElapsed !== elapsedSec) {
+      this.emitElapsed();
+    }
     if (
       this.snapshot.text === '' &&
+      this.snapshot.displayBlocks.length === 0 &&
       this.snapshot.timeline.length === 0 &&
       this.snapshot.pending.length === 0 &&
       this.snapshot.elapsedSec === elapsedSec
@@ -171,8 +200,7 @@ export class LingGoStreamingStore {
   setElapsedSec(sec: number): void {
     if (sec === this.elapsedSec) return;
     this.elapsedSec = sec;
-    this.dirty = true;
-    this.flushNow();
+    this.emitElapsed();
   }
 
   appendTextDelta(delta: string): void {

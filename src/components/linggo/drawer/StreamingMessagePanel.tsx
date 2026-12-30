@@ -3,17 +3,43 @@
 import React, { useLayoutEffect, useSyncExternalStore } from 'react';
 import LingGoMarkdown from '../LingGoMarkdown';
 import LingGoPendingActionCard from '../LingGoPendingActionCard';
-import { extractQuickActions } from '../quick-actions';
 import {
   AgentThinkingIndicator,
   InterleavedTimelineBlock,
 } from '../LingGoTimelineBlocks';
 import type { LingGoStreamingStore } from '../streaming-store';
+import type { TimelineEntry } from '../LingGoTimelineBlocks';
 import type {
   AgentPendingActionView,
   LingGoPendingActionDescription,
 } from '../types';
 import type { LingGoThemeConfig } from './utils';
+
+const StreamingThinkingIndicator = React.memo(function StreamingThinkingIndicator({
+  store,
+  model,
+  timeline,
+  accentClass,
+}: {
+  store: LingGoStreamingStore;
+  model?: string | null;
+  timeline: TimelineEntry[];
+  accentClass?: string;
+}) {
+  const elapsedSec = useSyncExternalStore(
+    store.subscribeElapsed,
+    store.getElapsedSec,
+    store.getElapsedSec
+  );
+  return (
+    <AgentThinkingIndicator
+      model={model}
+      elapsedSec={elapsedSec}
+      timeline={timeline}
+      accentClass={accentClass}
+    />
+  );
+});
 
 export const StreamingMessagePanel = React.memo(function StreamingMessagePanel({
   store,
@@ -44,9 +70,9 @@ export const StreamingMessagePanel = React.memo(function StreamingMessagePanel({
     <div className="flex flex-col items-start">
       <div className="w-full px-0.5 py-0.5 text-neutral-900 dark:text-neutral-100">
         {!snap.text && (
-          <AgentThinkingIndicator
+          <StreamingThinkingIndicator
+            store={store}
             model={model}
-            elapsedSec={snap.elapsedSec}
             timeline={snap.timeline}
             accentClass={theme.iconClass}
           />
@@ -57,11 +83,9 @@ export const StreamingMessagePanel = React.memo(function StreamingMessagePanel({
           isStreaming={true}
           theme={theme}
         />
-        {snap.text && (
+        {snap.displayBlocks.length > 0 && (
           <div className="mt-2">
-            <LingGoMarkdown
-              content={extractQuickActions(snap.text).displayContent}
-            />
+            <LingGoMarkdown content="" precomputedBlocks={snap.displayBlocks} />
           </div>
         )}
         {snap.pending.map((action) => (

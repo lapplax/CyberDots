@@ -13,10 +13,11 @@ export async function readNdjsonStream(
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
 
+    let pos = 0;
     let nlIdx: number;
-    while ((nlIdx = buffer.indexOf('\n')) !== -1) {
-      const line = buffer.slice(0, nlIdx).trim();
-      buffer = buffer.slice(nlIdx + 1);
+    while ((nlIdx = buffer.indexOf('\n', pos)) !== -1) {
+      const line = buffer.slice(pos, nlIdx).trim();
+      pos = nlIdx + 1;
       if (!line) continue;
       try {
         const parsedEvt = JSON.parse(line) as AgentStreamEvent;
@@ -24,6 +25,9 @@ export async function readNdjsonStream(
       } catch {
         // ignore malformed NDJSON chunk
       }
+    }
+    if (pos > 0) {
+      buffer = buffer.slice(pos);
     }
   }
 

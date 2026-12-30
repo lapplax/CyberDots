@@ -20,14 +20,26 @@ export function isTableSeparatorLine(line: string): boolean {
 export const HEADING_REGEX = /^(#{1,6})\s+(.*)$/;
 export const HR_REGEX = /^(-{3,}|\*{3,}|_{3,})\s*$/;
 
+export interface MarkdownBlockSpan {
+  text: string;
+  startOffset: number;
+  endOffset: number;
+}
+
 /**
- * 将规范化后的 Markdown 文本切分为顶层独立语法块，保证围栏代码块、表格、引用与连续列表不被拆断。
- * 流式输出时可对前置已稳定块按字符串复用缓存，每帧仅重解析最后一个活跃块。
+ * 将规范化后的 Markdown 文本切分为顶层独立语法块，并记录每个块在原文中的字符起始偏移。
  */
-export function splitMarkdownBlocks(normalized: string): string[] {
+export function splitMarkdownBlocksWithSpans(normalized: string): MarkdownBlockSpan[] {
   if (!normalized) return [];
   const lines = normalized.split('\n');
-  const blocks: string[] = [];
+  const lineStarts: number[] = new Array(lines.length);
+  let offset = 0;
+  for (let idx = 0; idx < lines.length; idx++) {
+    lineStarts[idx] = offset;
+    offset += lines[idx].length + 1;
+  }
+
+  const spans: MarkdownBlockSpan[] = [];
   let i = 0;
 
   while (i < lines.length) {
@@ -46,12 +58,21 @@ export function splitMarkdownBlocks(normalized: string): string[] {
         i++;
       }
       if (i < lines.length) i++;
-      blocks.push(lines.slice(start, i).join('\n'));
+      const text = lines.slice(start, i).join('\n');
+      spans.push({
+        text,
+        startOffset: lineStarts[start],
+        endOffset: lineStarts[start] + text.length,
+      });
       continue;
     }
 
     if (HR_REGEX.test(line.trim())) {
-      blocks.push(line);
+      spans.push({
+        text: line,
+        startOffset: lineStarts[i],
+        endOffset: lineStarts[i] + line.length,
+      });
       i++;
       continue;
     }
@@ -66,12 +87,21 @@ export function splitMarkdownBlocks(normalized: string): string[] {
       while (i < lines.length && lines[i].trim() && isTableRowLine(lines[i])) {
         i++;
       }
-      blocks.push(lines.slice(start, i).join('\n'));
+      const text = lines.slice(start, i).join('\n');
+      spans.push({
+        text,
+        startOffset: lineStarts[start],
+        endOffset: lineStarts[start] + text.length,
+      });
       continue;
     }
 
     if (HEADING_REGEX.test(line)) {
-      blocks.push(line);
+      spans.push({
+        text: line,
+        startOffset: lineStarts[i],
+        endOffset: lineStarts[i] + line.length,
+      });
       i++;
       continue;
     }
@@ -81,7 +111,12 @@ export function splitMarkdownBlocks(normalized: string): string[] {
       while (i < lines.length && lines[i].trimStart().startsWith('> ')) {
         i++;
       }
-      blocks.push(lines.slice(start, i).join('\n'));
+      const text = lines.slice(start, i).join('\n');
+      spans.push({
+        text,
+        startOffset: lineStarts[start],
+        endOffset: lineStarts[start] + text.length,
+      });
       continue;
     }
 
@@ -90,7 +125,12 @@ export function splitMarkdownBlocks(normalized: string): string[] {
       while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
         i++;
       }
-      blocks.push(lines.slice(start, i).join('\n'));
+      const text = lines.slice(start, i).join('\n');
+      spans.push({
+        text,
+        startOffset: lineStarts[start],
+        endOffset: lineStarts[start] + text.length,
+      });
       continue;
     }
 
@@ -99,7 +139,12 @@ export function splitMarkdownBlocks(normalized: string): string[] {
       while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
         i++;
       }
-      blocks.push(lines.slice(start, i).join('\n'));
+      const text = lines.slice(start, i).join('\n');
+      spans.push({
+        text,
+        startOffset: lineStarts[start],
+        endOffset: lineStarts[start] + text.length,
+      });
       continue;
     }
 
@@ -123,12 +168,29 @@ export function splitMarkdownBlocks(normalized: string): string[] {
     }
 
     if (i > start) {
-      blocks.push(lines.slice(start, i).join('\n'));
+      const text = lines.slice(start, i).join('\n');
+      spans.push({
+        text,
+        startOffset: lineStarts[start],
+        endOffset: lineStarts[start] + text.length,
+      });
     } else if (i === prevI) {
-      blocks.push(lines[i]);
+      spans.push({
+        text: lines[i],
+        startOffset: lineStarts[i],
+        endOffset: lineStarts[i] + lines[i].length,
+      });
       i++;
     }
   }
 
-  return blocks;
+  return spans;
+}
+
+/**
+ * 将规范化后的 Markdown 文本切分为顶层独立语法块，保证围栏代码块、表格、引用与连续列表不被拆断。
+ * 流式输出时可对前置已稳定块按字符串复用缓存，每帧仅重解析最后一个活跃块。
+ */
+export function splitMarkdownBlocks(normalized: string): string[] {
+  return splitMarkdownBlocksWithSpans(normalized).map((span) => span.text);
 }

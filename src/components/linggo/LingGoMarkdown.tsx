@@ -15,6 +15,7 @@ export { splitMarkdownBlocks };
 
 interface SafeMarkdownProps {
   content: string;
+  precomputedBlocks?: ReadonlyArray<string>;
 }
 
 function sanitizeHref(raw: string): { href: string; external: boolean } | null {
@@ -291,9 +292,12 @@ function renderStableCachedBlock(blockText: string, index: number): React.ReactN
 
 const LingGoMarkdown = React.memo(function LingGoMarkdown({
   content,
+  precomputedBlocks,
 }: SafeMarkdownProps) {
-  const normalized = content.replace(/\r\n/g, '\n');
-  const rawBlocks = splitMarkdownBlocks(normalized);
+  const rawBlocks =
+    precomputedBlocks !== undefined
+      ? precomputedBlocks
+      : splitMarkdownBlocks(content.replace(/\r\n/g, '\n'));
   if (rawBlocks.length === 0) {
     return <div className="space-y-0.5 text-[13px] leading-relaxed" />;
   }
