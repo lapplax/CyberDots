@@ -10,7 +10,7 @@ import {
   type UserMessage,
 } from '@earendil-works/pi-ai';
 import { streamSimple as piStreamSimpleOpenAIResponses } from '@earendil-works/pi-ai/api/openai-responses';
-import { prunePiAgentMessages } from './context-pruner';
+import { estimatePiMessageChars, prunePiAgentMessages } from './context-pruner';
 
 const DEFAULT_CONTEXT_WINDOW = 128_000;
 const COMPACT_USAGE_RATIO = 0.72;
@@ -18,76 +18,72 @@ const COMPACT_ESTIMATE_RATIO = 0.7;
 const BASE_PROMPT_AND_TOOLS_OVERHEAD_TOKENS = 12_000;
 const DEFAULT_MAX_RETAINED_IMAGES = 4;
 const COMPACTION_TIMEOUT_MS = 90_000;
+const MAX_COMPACTION_SUMMARY_TOKENS = 4096;
+
+export type CompactionSummarizeFn = (params: {
+  olderMessages: ReadonlyArray<AgentMessage>;
+  model: Model<'openai-responses'>;
+  apiKey: string;
+  signal?: AbortSignal;
+}) => Promise<string | null>;
 
 export function estimatePiMessagesTokens(messages: ReadonlyArray<AgentMessage>): number {
   let chars = 0;
   for (const msg of messages) {
-    if (msg.role === 'system') {
-      chars +=
-        typeof msg.content === 'string'
-          ? msg.content.length + 32
-          : msg.content.reduce((s, p) => s + p.text.length, 32);
-    } else if (msg.role === 'user') {
-      chars +=
-        typeof msg.content === 'string'
-          ? msg.content.length + 24
-          : msg.content.reduce((s, p) => s + (p.type === 'text' ? p.text.length : 4500), 24);
-    } else if (msg.role === 'assistant') {
-      chars += 24;
-      for (const block of msg.content) {
-        if (block.type === 'text') chars += block.text.length;
-        else if (block.type === 'thinking') chars += block.thinking.length;
-        else if (block.type === 'toolCall') {
-          chars += block.name.length + JSON.stringify(block.arguments ?? {}).length + 32;
-        }
-      }
-    } else if (msg.role === 'toolResult') {
-      chars += msg.content.reduce(
-        (s, p) => s + (p.type === 'text' ? p.text.length : 4500),
-        32
-      );
-    }
+    chars += estimatePiMessageChars(msg);
   }
   return Math.ceil(chars / 3.2);
 }
 
 function stripOldImagesOnly(
   messages: ReadonlyArray<AgentMessage>,
-  maxImages = DEFAULT_MAX_RETAINED_IMAGES
+  maxImages = DEFAULT_MAX_RETAINED_IMAGES,
+  preserveFirstUserImage = false
 ): { messages: AgentMessage[]; strippedImages: number } {
-  const imageLocs: Array<{ msgIdx: number; partIdx: number }> = [];
+  const pinFirst = preserveFirstUserImage && maxImages >= 2;
+  let totalImages = 0;
+  let firstUserImageOrd = -1;
+  let foundFirstUser = false;
+
   for (let i = 0; i < messages.length; i++) {
     const msg = messages[i];
     if ((msg.role === 'user' || msg.role === 'toolResult') && Array.isArray(msg.content)) {
+      const checkFirst = pinFirst && !foundFirstUser && msg.role === 'user';
+      if (checkFirst) foundFirstUser = true;
       for (let p = 0; p < msg.content.length; p++) {
         if (msg.content[p].type === 'image') {
-          imageLocs.push({ msgIdx: i, partIdx: p });
+          if (checkFirst && firstUserImageOrd === -1) firstUserImageOrd = totalImages;
+          totalImages += 1;
         }
       }
     }
   }
-  if (imageLocs.length <= maxImages) {
+
+  if (totalImages <= maxImages) {
     return { messages: [...messages], strippedImages: 0 };
   }
 
-  const keepImageSet = new Set(
-    imageLocs
-      .slice(Math.max(0, imageLocs.length - maxImages))
-      .map((loc) => `${loc.msgIdx}:${loc.partIdx}`)
-  );
-
+  const tailKeepCount = firstUserImageOrd >= 0 ? maxImages - 1 : maxImages;
+  const minKeepImageOrd = Math.max(0, totalImages - tailKeepCount);
+  let seenImages = 0;
   let strippedImages = 0;
-  const nextMessages = messages.map((msg, idx) => {
+
+  const nextMessages = messages.map((msg) => {
     if ((msg.role === 'user' || msg.role === 'toolResult') && Array.isArray(msg.content)) {
       let changed = false;
-      const nextParts: (TextContent | ImageContent)[] = msg.content.map((part, pIdx) => {
-        if (part.type === 'image' && !keepImageSet.has(`${idx}:${pIdx}`)) {
-          changed = true;
-          strippedImages += 1;
-          return {
-            type: 'text',
-            text: '[已阅历史图片占位；如需重新查看请再次调用对应看图工具]',
-          };
+      const nextParts: (TextContent | ImageContent)[] = msg.content.map((part) => {
+        if (part.type === 'image') {
+          const isPinnedFirst = firstUserImageOrd >= 0 && seenImages === firstUserImageOrd;
+          const shouldStrip = !isPinnedFirst && seenImages < minKeepImageOrd;
+          seenImages += 1;
+          if (shouldStrip) {
+            changed = true;
+            strippedImages += 1;
+            return {
+              type: 'text',
+              text: '[已阅历史图片占位；如需重新查看请再次调用对应看图工具]',
+            };
+          }
         }
         return part;
       });
@@ -203,7 +199,7 @@ async function generateCompactionSummaryWithPi(params: {
         apiKey: params.apiKey,
         identity: { attribution: PI_ATTRIBUTION },
         headers: { originator: 'pi', 'X-Title': 'pi' },
-        maxTokens: params.model.maxTokens || 16_384,
+        maxTokens: Math.min(params.model.maxTokens || MAX_COMPACTION_SUMMARY_TOKENS, MAX_COMPACTION_SUMMARY_TOKENS),
         maxRetries: 1,
         timeoutMs: COMPACTION_TIMEOUT_MS,
         signal: controller.signal,
@@ -236,6 +232,12 @@ export async function managePiAgentContext(params: {
   messages: ReadonlyArray<AgentMessage>;
   model: Model<'openai-responses'>;
   apiKey: string;
+  summaryModel?: Model<'openai-responses'>;
+  summaryApiKey?: string;
+  maxRetainedImages?: number;
+  preserveFirstUserImage?: boolean;
+  pruneOptions?: Parameters<typeof prunePiAgentMessages>[1];
+  summarizeFn?: CompactionSummarizeFn;
   lastInputTokens?: number;
   forceCompact?: boolean;
   signal?: AbortSignal;
@@ -243,7 +245,8 @@ export async function managePiAgentContext(params: {
   const contextWindow = params.model.contextWindow || DEFAULT_CONTEXT_WINDOW;
   const { messages: hygieneMessages, strippedImages } = stripOldImagesOnly(
     params.messages,
-    DEFAULT_MAX_RETAINED_IMAGES
+    params.maxRetainedImages ?? DEFAULT_MAX_RETAINED_IMAGES,
+    Boolean(params.preserveFirstUserImage)
   );
 
   const estimatedTokens =
@@ -274,7 +277,7 @@ export async function managePiAgentContext(params: {
   const splitIdx = findSafeCompactionSplitIndex(body, params.forceCompact ? 2 : 3);
 
   if (splitIdx <= 0) {
-    const pruned = prunePiAgentMessages(hygieneMessages);
+    const pruned = prunePiAgentMessages(hygieneMessages, params.pruneOptions);
     return {
       messages: pruned.messages,
       compacted: false,
@@ -285,11 +288,12 @@ export async function managePiAgentContext(params: {
 
   const olderMessages = body.slice(0, splitIdx);
   const recentMessages = body.slice(splitIdx);
+  const summarize = params.summarizeFn ?? generateCompactionSummaryWithPi;
 
-  const summary = await generateCompactionSummaryWithPi({
+  const summary = await summarize({
     olderMessages,
-    model: params.model,
-    apiKey: params.apiKey,
+    model: params.summaryModel ?? params.model,
+    apiKey: params.summaryApiKey ?? params.apiKey,
     signal: params.signal,
   });
 
@@ -309,7 +313,7 @@ export async function managePiAgentContext(params: {
     };
   }
 
-  const pruned = prunePiAgentMessages(hygieneMessages);
+  const pruned = prunePiAgentMessages(hygieneMessages, params.pruneOptions);
   return {
     messages: pruned.messages,
     compacted: false,

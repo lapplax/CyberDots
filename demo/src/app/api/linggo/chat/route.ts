@@ -12,6 +12,7 @@ import {
   createLingGoResponsesStreamFn,
   finishRun,
   getActiveRun,
+  managePiAgentContext,
   prunePiAgentMessages,
   emitRunEvent,
   createActiveRun,
@@ -144,7 +145,6 @@ export async function POST(req: Request) {
         const priorPiMessages = convertStoredRowsToPiMessages(historyRows, model, {
           visionEnabled: runtimeConfig.visionEnabled,
         });
-        const prunedHistory = prunePiAgentMessages(priorPiMessages).messages;
 
         const piTools = buildLingGoPiTools<LingGoToolExecutionResult>({
           visionEnabled: runtimeConfig.visionEnabled,
@@ -183,15 +183,29 @@ export async function POST(req: Request) {
           sessionId: `linggo_conv_${convId}`,
         });
 
+        let lastStepInputTokens = 0;
         const agent = new Agent({
           initialState: {
             systemPrompt,
             model,
             tools: piTools,
-            messages: prunedHistory,
+            messages: priorPiMessages,
           },
           streamFn,
           getApiKey: () => runtimeConfig.apiKey,
+          transformContext: async (messages, transformSignal) => {
+            if (!runtimeConfig.apiKey) {
+              return prunePiAgentMessages(messages).messages;
+            }
+            const res = await managePiAgentContext({
+              messages,
+              model,
+              apiKey: runtimeConfig.apiKey,
+              lastInputTokens: lastStepInputTokens > 0 ? lastStepInputTokens : undefined,
+              signal: transformSignal ?? run.abortController.signal,
+            });
+            return res.messages;
+          },
         });
 
         const onAbort = () => agent.abort();
@@ -213,6 +227,7 @@ export async function POST(req: Request) {
             }
             const u = evt.message.usage;
             if (u) {
+              if (u.input) lastStepInputTokens = u.input;
               inputTokens += u.input || 0;
               outputTokens += u.output || 0;
             }

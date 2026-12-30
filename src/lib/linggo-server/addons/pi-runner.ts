@@ -3,6 +3,11 @@ import { Agent } from '@earendil-works/pi-agent-core';
 import type { AssistantMessage } from '@earendil-works/pi-ai';
 import { prunePiAgentMessages } from '../../linggo-core/context-pruner';
 import {
+  managePiAgentContext,
+  type CompactionSummarizeFn,
+  type ManagePiContextResult,
+} from '../../linggo-core/compaction';
+import {
   buildLingGoPiTools,
   buildPiModel,
   buildPiUserMessage,
@@ -64,6 +69,14 @@ export interface PiAgentRunnerConfig<TExtras = Record<string, unknown>> {
   ) => void;
   maxTurns?: number;
   pendingActionTtlMs?: number;
+  compaction?: {
+    enabled?: boolean;
+    summaryModel?: string;
+    preserveFirstUserImage?: boolean;
+    pruneOptions?: Parameters<typeof prunePiAgentMessages>[1];
+    summarizeFn?: CompactionSummarizeFn;
+    onCompaction?: (result: ManagePiContextResult, ctx: LingGoRequestContext<TExtras>) => void;
+  };
 }
 
 function isToolAdapter<TExtras>(
@@ -310,6 +323,12 @@ export function createPiAgentChatRunner<TExtras = Record<string, unknown>>(
         : undefined,
     });
 
+    const summaryModelName = config.compaction?.summaryModel?.trim();
+    const summaryModel = summaryModelName
+      ? buildPiModel({ ...runtimeConfig, model: summaryModelName })
+      : undefined;
+    let lastStepInputTokens = 0;
+
     const agent = new Agent({
       initialState: {
         systemPrompt: instructions,
@@ -318,7 +337,27 @@ export function createPiAgentChatRunner<TExtras = Record<string, unknown>>(
         messages: historyMessages,
       },
       streamFn,
-      transformContext: async (messages) => prunePiAgentMessages(messages).messages,
+      transformContext: async (messages, transformSignal) => {
+        const compactionCfg = config.compaction;
+        if (compactionCfg?.enabled === false || !runtimeConfig.apiKey) {
+          return prunePiAgentMessages(messages, compactionCfg?.pruneOptions).messages;
+        }
+        const res = await managePiAgentContext({
+          messages,
+          model,
+          summaryModel,
+          apiKey: runtimeConfig.apiKey,
+          lastInputTokens: lastStepInputTokens > 0 ? lastStepInputTokens : undefined,
+          preserveFirstUserImage: compactionCfg?.preserveFirstUserImage,
+          pruneOptions: compactionCfg?.pruneOptions,
+          summarizeFn: compactionCfg?.summarizeFn,
+          signal: transformSignal ?? input.signal,
+        });
+        if (res.compacted || res.usedFallbackPruner) {
+          compactionCfg?.onCompaction?.(res, input.ctx);
+        }
+        return res.messages;
+      },
     });
 
     const onAbort = () => agent.abort();
@@ -345,6 +384,7 @@ export function createPiAgentChatRunner<TExtras = Record<string, unknown>>(
         steps += 1;
         const msg = event.message as AssistantMessage;
         if (msg.usage) {
+          if (msg.usage.input) lastStepInputTokens = msg.usage.input;
           inputTokens += msg.usage.input ?? 0;
           outputTokens += msg.usage.output ?? 0;
           totalTokens +=
