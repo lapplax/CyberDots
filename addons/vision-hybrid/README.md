@@ -8,8 +8,10 @@
 - `pixel_match.py`：混合像素 + 模板匹配工具：
   - `find_red_dots()`：通知红点连通域检测与中心坐标输出
   - `region_color_ratio()`：矩形区域 RGB 阈值占比（判断按钮置灰/激活/品质框）
-  - `match_template()`：粗到精 `1px` 小图模板定位（无字图标、关闭叉号等）
+  - `match_template()` / `match_templates_batch()`：同屏复用的 5-smooth `float32` FFT 粗搜 + 向量化分支定界 `1px` 精搜
   - `hybrid_locate()`：优先 OCR 文字定位，未命中自动回退模板匹配
+  - `--server`：常驻 stdin/stdout JSON-lines 模式（支持 `match`、`match-batch`、`red-dots`、`color-ratio`），消除冷启动开销
+- `pixel_match_engine.py`：`pixel_match.py` 的 NumPy FFT 索引缓存与向量化精搜内部引擎
 
 ## 快速使用
 
@@ -18,4 +20,5 @@ swiftc -O vision_ocr.swift -o vision_ocr
 ./vision_ocr --json screenshot.png
 python3 pixel_match.py red-dots --image screenshot.png
 python3 pixel_match.py match --image screenshot.png --template icon.png
+python3 pixel_match.py --server
 ```

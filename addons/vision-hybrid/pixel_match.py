@@ -2,11 +2,12 @@
 """
 混合像素 + 模板匹配视觉感知模块 (M2)
 - 补齐纯 Vision OCR 无法识别无字图标、红点、关闭叉号、品质框与高亮按钮的短板
-- 支持四种确定性检测（优先使用 NumPy FFT 互相关 + 积分图，缺少 NumPy 时自动回退纯 Pillow）：
-  1. match_template(): 在 1920x1080 截图中粗到精定位小图标模板
+- 支持四种确定性检测（优先使用 NumPy 5-smooth float32 FFT + 积分图 + 屏幕索引缓存，缺 NumPy 自动回退纯 Pillow）：
+  1. match_template() / match_templates_batch(): 粗到精定位小图标模板（同屏多模板零重复解码/FFT）
   2. find_red_dots(): 在指定区域内检测小红点通知角标并返回像素中心坐标
   3. region_color_ratio(): 计算矩形区域内指定 RGB 颜色阈值命中率（用于判按钮置灰/激活/品质框）
   4. hybrid_locate(): 优先 OCR 文字匹配；未命中时回退到模板匹配
+- 支持 `--server` 常驻 JSON-lines 模式，消除进程冷启动开销
 """
 
 from __future__ import annotations
@@ -24,9 +25,48 @@ try:
 except ImportError:  # pragma: no cover - optional runtime speedup
     np = None  # type: ignore[assignment]
 
+if np is not None:
+    try:
+        from .pixel_match_engine import (
+            ScreenMatchIndex,
+            _image_to_array_and_key,
+            clear_caches,
+            fft_ssd_map as _fft_ssd_map,
+            get_cache_stats,
+            load_rgb_array,
+            load_rgb_pil,
+            load_template_arrays,
+            match_template_numpy,
+            match_templates_batch_numpy,
+        )
+    except ImportError:
+        from pixel_match_engine import (
+            ScreenMatchIndex,
+            _image_to_array_and_key,
+            clear_caches,
+            fft_ssd_map as _fft_ssd_map,
+            get_cache_stats,
+            load_rgb_array,
+            load_rgb_pil,
+            load_template_arrays,
+            match_template_numpy,
+            match_templates_batch_numpy,
+        )
+else:  # pragma: no cover - pure Pillow fallback
+    ScreenMatchIndex = None  # type: ignore[assignment,misc]
+
+    def clear_caches() -> None:
+        return None
+
+    def get_cache_stats() -> dict[str, int]:
+        return {"images": 0, "pilImages": 0, "templates": 0, "screenIndexes": 0}
+
 
 def _load_rgb(path: Path) -> Image.Image:
-    return Image.open(path).convert("RGB")
+    if np is not None:
+        return load_rgb_pil(path)
+    with Image.open(path) as opened:
+        return opened.convert("RGB")
 
 
 def region_color_ratio(
@@ -37,9 +77,13 @@ def region_color_ratio(
     rgb_max: tuple[int, int, int] = (255, 255, 255),
 ) -> float:
     """计算区域 (x1, y1, x2, y2) 内像素落在 [rgb_min, rgb_max] 区间的比例。"""
-    cropped = _load_rgb(image_path).crop(box)
+    x0, y0, x1, y1 = box
     if np is not None:
-        arr = np.asarray(cropped, dtype=np.uint8)
+        arr_full, _ = load_rgb_array(image_path)
+        h, w, _ = arr_full.shape
+        cx0, cy0 = max(0, x0), max(0, y0)
+        cx1, cy1 = min(w, x1), min(h, y1)
+        arr = arr_full[cy0:cy1, cx0:cx1]
         if arr.size == 0:
             return 0.0
         r0, g0, b0 = rgb_min
@@ -54,6 +98,7 @@ def region_color_ratio(
         )
         return float(mask.mean())
 
+    cropped = _load_rgb(image_path).crop(box)
     pixels = list(cropped.getdata())
     if not pixels:
         return 0.0
@@ -74,18 +119,16 @@ def find_red_dots(
     轻量连通域红点检测（常见高饱和通知红点 R>=200, G<=75, B<=75）。
     返回按面积倒序排列的红点中心坐标与外接框。
     """
-    img = _load_rgb(image_path)
-    w, h = img.size
-    x0, y0, x1, y1 = roi if roi else (0, 0, w, h)
-    x0, y0 = max(0, x0), max(0, y0)
-    x1, y1 = min(w, x1), min(h, y1)
-    if x1 <= x0 or y1 <= y0:
-        return []
-
     hit_points: set[tuple[int, int]] = set()
     if np is not None:
-        arr = np.asarray(img, dtype=np.int16)
-        sub = arr[y0:y1:step, x0:x1:step]
+        arr, _ = load_rgb_array(image_path)
+        h, w, _ = arr.shape
+        x0, y0, x1, y1 = roi if roi else (0, 0, w, h)
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(w, x1), min(h, y1)
+        if x1 <= x0 or y1 <= y0:
+            return []
+        sub = arr[y0:y1:step, x0:x1:step].astype(np.int16)
         r = sub[..., 0]
         g = sub[..., 1]
         b = sub[..., 2]
@@ -94,6 +137,13 @@ def find_red_dots(
         for gy, gx in zip(ys.tolist(), xs.tolist()):
             hit_points.add((x0 + gx * step, y0 + gy * step))
     else:
+        img = _load_rgb(image_path)
+        w, h = img.size
+        x0, y0, x1, y1 = roi if roi else (0, 0, w, h)
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(w, x1), min(h, y1)
+        if x1 <= x0 or y1 <= y0:
+            return []
         px = img.load()
         for y in range(y0, y1, step):
             for x in range(x0, x1, step):
@@ -146,134 +196,6 @@ def _mean_abs_diff(a: list[tuple[int, int, int]], b: list[tuple[int, int, int]])
     return total / (len(a) * 3.0) if a else 255.0
 
 
-def _fft_ssd_map(search_rgb: Any, tmpl_rgb: Any) -> Any:
-    """使用 2D FFT 互相关 + 2D 积分图一次计算所有位置的 RGB SSD，时间复杂度 O(WH log(WH))。"""
-    sh, sw, _ = search_rgb.shape
-    th, tw, _ = tmpl_rgb.shape
-    out_h = sh - th + 1
-    out_w = sw - tw + 1
-
-    # 将灰度偏置零中心化，显著压低 FFT 浮点舍入误差
-    s = search_rgb.astype(np.float64)
-    t = tmpl_rgb.astype(np.float64)
-
-    fft_h = 1 << (sh - 1).bit_length()
-    fft_w = 1 << (sw - 1).bit_length()
-
-    # cross = sum_{c, dy, dx} S[y+dy, x+dx, c] * T[dy, dx, c]
-    cross_freq = np.zeros((fft_h, fft_w // 2 + 1), dtype=np.complex128)
-    for c in range(3):
-        s_freq = np.fft.rfft2(s[:, :, c], s=(fft_h, fft_w))
-        t_freq = np.fft.rfft2(t[::-1, ::-1, c], s=(fft_h, fft_w))
-        cross_freq += s_freq * t_freq
-    corr_full = np.fft.irfft2(cross_freq, s=(fft_h, fft_w))
-    cross = corr_full[th - 1 : th - 1 + out_h, tw - 1 : tw - 1 + out_w]
-
-    # patch_sq_sum[y, x] = sum_{dy, dx, c} S[y+dy, x+dx, c]^2 via 2D integral image
-    sq = np.sum(s * s, axis=2)
-    padded = np.zeros((sh + 1, sw + 1), dtype=np.float64)
-    padded[1:, 1:] = np.cumsum(np.cumsum(sq, axis=0), axis=1)
-    s2 = (
-        padded[th : th + out_h, tw : tw + out_w]
-        - padded[0:out_h, tw : tw + out_w]
-        - padded[th : th + out_h, 0:out_w]
-        + padded[0:out_h, 0:out_w]
-    )
-    t2 = float(np.sum(t * t))
-    return np.maximum(0.0, s2 + t2 - 2.0 * cross)
-
-
-def _match_template_numpy(
-    screen: Image.Image,
-    tmpl: Image.Image,
-    rx0: int,
-    ry0: int,
-    rx1: int,
-    ry1: int,
-    max_diff: float,
-    coarse_stride: int,
-) -> dict[str, Any]:
-    sw_roi, sh_roi = rx1 - rx0, ry1 - ry0
-    tw, th = tmpl.size
-    screen_roi = screen.crop((rx0, ry0, rx1, ry1))
-
-    ds = 2 if (tw >= 16 and th >= 16) else 1
-    if ds > 1:
-        sr_small = screen_roi.resize(
-            (max(1, sw_roi // ds), max(1, sh_roi // ds)),
-            resample=Image.Resampling.BILINEAR,
-        )
-        tmpl_small = tmpl.resize(
-            (max(1, tw // ds), max(1, th // ds)),
-            resample=Image.Resampling.BILINEAR,
-        )
-    else:
-        sr_small = screen_roi
-        tmpl_small = tmpl
-
-    s_small_arr = np.asarray(sr_small, dtype=np.uint8)
-    t_small_arr = np.asarray(tmpl_small, dtype=np.uint8)
-    ssd_map = _fft_ssd_map(s_small_arr, t_small_arr)
-
-    stride = max(1, coarse_stride // ds)
-    if stride > 1 and ssd_map.shape[0] > stride and ssd_map.shape[1] > stride:
-        sampled_ssd = ssd_map[::stride, ::stride]
-        step_mult = stride
-    else:
-        sampled_ssd = ssd_map
-        step_mult = 1
-
-    # 取 Top-K 局部极小候选点，避免 L2 粗搜与 L1 精搜细微排序差异漏掉全局最优点
-    flat = sampled_ssd.ravel()
-    top_k = min(5, flat.size)
-    if top_k == flat.size:
-        cand_flat_idx = np.argsort(flat)
-    else:
-        part_idx = np.argpartition(flat, top_k - 1)[:top_k]
-        cand_flat_idx = part_idx[np.argsort(flat[part_idx])]
-
-    cols = sampled_ssd.shape[1]
-    screen_arr = np.asarray(screen_roi, dtype=np.int16)
-    tmpl_arr = np.asarray(tmpl, dtype=np.int16)
-    denom = float(tw * th * 3)
-    pad = max(4, coarse_stride * 2)
-
-    fine_best = 255.0
-    fine_xy = (rx0, ry0)
-    tested_origins: set[tuple[int, int]] = set()
-
-    for idx_val in cand_flat_idx.tolist():
-        sy = (idx_val // cols) * step_mult * ds
-        sx = (idx_val % cols) * step_mult * ds
-        fx0 = max(0, sx - pad)
-        fy0 = max(0, sy - pad)
-        fx1 = min(sw_roi - tw, sx + pad)
-        fy1 = min(sh_roi - th, sy + pad)
-
-        for y in range(fy0, fy1 + 1):
-            for x in range(fx0, fx1 + 1):
-                if (x, y) in tested_origins:
-                    continue
-                tested_origins.add((x, y))
-                patch = screen_arr[y : y + th, x : x + tw]
-                score = float(np.abs(patch - tmpl_arr).sum()) / denom
-                if score < fine_best:
-                    fine_best = score
-                    fine_xy = (rx0 + x, ry0 + y)
-
-    matched = fine_best <= max_diff
-    confidence = round(max(0.0, 1.0 - fine_best / 255.0), 4)
-    return {
-        "ok": True,
-        "matched": matched,
-        "score_diff": round(fine_best, 2),
-        "confidence": confidence,
-        "x": fine_xy[0] + tw // 2,
-        "y": fine_xy[1] + th // 2,
-        "rect": {"x": fine_xy[0], "y": fine_xy[1], "w": tw, "h": th},
-    }
-
-
 def match_template(
     screen_path: Path,
     template_path: Path,
@@ -282,12 +204,40 @@ def match_template(
     max_diff: float = 24.0,
     coarse_stride: int = 4,
     screen_image: Image.Image | None = None,
+    screen_index: Any = None,
 ) -> dict[str, Any]:
     """
     粗到精模板匹配（无 OpenCV 依赖）：
-    - 粗搜阶段采用 NumPy 2D FFT + 积分图全区域快速定位候选（缺 NumPy 时回退纯 Pillow）
-    - 精搜阶段在候选邻域 1px 步长计算平均通道绝对误差（0~255，越小越像）
+    - 粗搜阶段复用 ScreenMatchIndex 5-smooth float32 2D FFT + 积分图（缺 NumPy 时回退纯 Pillow）
+    - 精搜阶段在候选邻域 1px 步长向量化分支定界计算平均通道绝对误差（0~255，越小越像）
     """
+    if np is not None:
+        if screen_image is not None:
+            screen_arr_u8, source_key = _image_to_array_and_key(screen_image)
+        else:
+            screen_arr_u8, source_key = load_rgb_array(screen_path)
+        tmpl_u8, tmpl_i16 = load_template_arrays(template_path)
+        sh, sw, _ = screen_arr_u8.shape
+        th, tw, _ = tmpl_u8.shape
+
+        rx0, ry0, rx1, ry1 = roi if roi else (0, 0, sw, sh)
+        rx0, ry0 = max(0, rx0), max(0, ry0)
+        rx1, ry1 = min(sw, rx1), min(sh, ry1)
+        if rx1 - rx0 < tw or ry1 - ry0 < th:
+            return {"ok": False, "matched": False, "error": "模板尺寸大于搜索区域"}
+
+        return match_template_numpy(
+            screen_arr_u8,
+            source_key,
+            tmpl_u8,
+            tmpl_i16,
+            (rx0, ry0, rx1, ry1),
+            max_diff,
+            coarse_stride,
+            screen_index=screen_index,
+        )
+
+    # 纯 Pillow 回退路径
     screen = screen_image if screen_image is not None else _load_rgb(screen_path)
     tmpl = _load_rgb(template_path)
     sw, sh = screen.size
@@ -299,19 +249,6 @@ def match_template(
     if rx1 - rx0 < tw or ry1 - ry0 < th:
         return {"ok": False, "matched": False, "error": "模板尺寸大于搜索区域"}
 
-    if np is not None:
-        return _match_template_numpy(
-            screen,
-            tmpl,
-            rx0,
-            ry0,
-            rx1,
-            ry1,
-            max_diff,
-            coarse_stride,
-        )
-
-    # 纯 Pillow 回退路径
     ds = 2 if (tw >= 16 and th >= 16) else 1
     tmpl_small = tmpl.resize((max(1, tw // ds), max(1, th // ds)))
     tsw, tsh = tmpl_small.size
@@ -362,6 +299,43 @@ def match_template(
     }
 
 
+def match_templates_batch(
+    screen_path: Path,
+    template_paths: Iterable[Path | str],
+    *,
+    roi: tuple[int, int, int, int] | None = None,
+    max_diff: float = 24.0,
+    coarse_stride: int = 4,
+    screen_image: Image.Image | None = None,
+) -> list[dict[str, Any]]:
+    """在同一张屏幕上批量匹配多个模板，复用屏幕解码与 FFT 索引。"""
+    paths = [Path(p) for p in template_paths]
+    if np is not None:
+        return match_templates_batch_numpy(
+            screen_path,
+            paths,
+            roi=roi,
+            max_diff=max_diff,
+            coarse_stride=coarse_stride,
+            screen_image=screen_image,
+        )
+
+    screen = screen_image if screen_image is not None else _load_rgb(screen_path)
+    results: list[dict[str, Any]] = []
+    for tpath in paths:
+        res = match_template(
+            screen_path,
+            tpath,
+            roi=roi,
+            max_diff=max_diff,
+            coarse_stride=coarse_stride,
+            screen_image=screen,
+        )
+        res["template"] = str(tpath)
+        results.append(res)
+    return results
+
+
 def hybrid_locate(
     screen_path: Path,
     ocr_items: Iterable[dict[str, Any]],
@@ -393,7 +367,106 @@ def hybrid_locate(
     return {"ok": False, "method": "ocr", "error": f"OCR 未命中关键词: {keywords}"}
 
 
+def _parse_roi(raw: Any) -> tuple[int, int, int, int] | None:
+    if raw is None:
+        return None
+    if isinstance(raw, (list, tuple)) and len(raw) == 4:
+        return (int(raw[0]), int(raw[1]), int(raw[2]), int(raw[3]))
+    raise ValueError("roi 必须为 [x0, y0, x1, y1] 四元素数组")
+
+
+def _handle_server_request(req: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    cmd = str(req.get("cmd") or req.get("action") or "").strip().lower()
+    if cmd == "ping":
+        return {"ok": True, "pong": True, "has_numpy": np is not None, "caches": get_cache_stats()}, False
+    if cmd in ("quit", "exit"):
+        return {"ok": True, "bye": True}, True
+    if cmd == "clear-cache":
+        clear_caches()
+        return {"ok": True, "cleared": True}, False
+    if cmd == "match":
+        image = req.get("image")
+        template = req.get("template")
+        if not image or not template:
+            return {"ok": False, "error": "缺少 image 或 template 参数"}, False
+        res = match_template(
+            Path(str(image)),
+            Path(str(template)),
+            roi=_parse_roi(req.get("roi")),
+            max_diff=float(req.get("maxDiff", req.get("max_diff", 24.0))),
+            coarse_stride=int(req.get("coarseStride", req.get("coarse_stride", 4))),
+        )
+        return res, False
+    if cmd == "match-batch":
+        image = req.get("image")
+        templates = req.get("templates")
+        if not image or not isinstance(templates, list):
+            return {"ok": False, "error": "缺少 image 或 templates 数组参数"}, False
+        results = match_templates_batch(
+            Path(str(image)),
+            [str(t) for t in templates],
+            roi=_parse_roi(req.get("roi")),
+            max_diff=float(req.get("maxDiff", req.get("max_diff", 24.0))),
+            coarse_stride=int(req.get("coarseStride", req.get("coarse_stride", 4))),
+        )
+        return {"ok": True, "count": len(results), "results": results}, False
+    if cmd == "red-dots":
+        image = req.get("image")
+        if not image:
+            return {"ok": False, "error": "缺少 image 参数"}, False
+        dots = find_red_dots(
+            Path(str(image)),
+            roi=_parse_roi(req.get("roi")),
+            min_pixels=int(req.get("minPixels", req.get("min_pixels", 18))),
+            step=int(req.get("step", 2)),
+        )
+        return {"ok": True, "count": len(dots), "dots": dots}, False
+    if cmd == "color-ratio":
+        image = req.get("image")
+        box = _parse_roi(req.get("box"))
+        if not image or box is None:
+            return {"ok": False, "error": "缺少 image 或 box 参数"}, False
+        rmin = req.get("rgbMin", req.get("rgb_min", [0, 0, 0]))
+        rmax = req.get("rgbMax", req.get("rgb_max", [255, 255, 255]))
+        ratio = region_color_ratio(
+            Path(str(image)),
+            box,
+            rgb_min=(int(rmin[0]), int(rmin[1]), int(rmin[2])),
+            rgb_max=(int(rmax[0]), int(rmax[1]), int(rmax[2])),
+        )
+        return {"ok": True, "ratio": round(ratio, 6)}, False
+    return {"ok": False, "error": f"未知命令: {cmd or '<empty>'}"}, False
+
+
+def run_server() -> int:
+    """常驻 JSON-lines stdin/stdout 服务模式，避免 Python + NumPy 冷启动开销。"""
+    for raw_line in sys.stdin:
+        line = raw_line.strip()
+        if not line:
+            continue
+        req_id: Any = None
+        should_exit = False
+        try:
+            payload = json.loads(line)
+            if not isinstance(payload, dict):
+                raise ValueError("请求必须为 JSON 对象")
+            req_id = payload.get("id")
+            resp, should_exit = _handle_server_request(payload)
+        except Exception as exc:
+            resp = {"ok": False, "error": str(exc)}
+        if req_id is not None and "id" not in resp:
+            resp["id"] = req_id
+        sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+        if should_exit:
+            break
+    return 0
+
+
 def main() -> int:
+    if "--server" in sys.argv[1:]:
+        return run_server()
+
     parser = argparse.ArgumentParser(description="混合像素 + 模板匹配工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -406,7 +479,11 @@ def main() -> int:
     p_tpl.add_argument("--template", required=True)
     p_tpl.add_argument("--max-diff", type=float, default=24.0)
 
+    sub.add_parser("server", help="启动常驻 JSON-lines 服务模式")
+
     args = parser.parse_args()
+    if args.cmd == "server":
+        return run_server()
     if args.cmd == "red-dots":
         dots = find_red_dots(Path(args.image), min_pixels=args.min_pixels)
         print(json.dumps({"ok": True, "count": len(dots), "dots": dots}, ensure_ascii=False, indent=2))
