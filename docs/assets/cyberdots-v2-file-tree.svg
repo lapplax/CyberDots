@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 630" width="960" height="630" role="img" aria-label="CyberDots v2.0 文件落盘目录树与受控边界">
+  <defs>
+    <style>
+      .t-title { font: 700 18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #141413; }
+      .t-sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #57534e; }
+      .t-h2 { font: 700 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #141413; }
+      .t-path { font: 600 12px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #141413; }
+      .t-desc { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #57534e; }
+      .t-badge { font: 700 10.5px ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .t-cmd { font: 600 11.5px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #1d4ed8; }
+      .t-foot { font: 500 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #57534e; }
+    </style>
+  </defs>
+
+  <rect width="960" height="630" rx="14" fill="#ffffff" stroke="#e5e5e2" stroke-width="1"/>
+
+  <text x="28" y="36" class="t-title">CyberDots v2.0 文件落盘目录树与受控边界（managed / owned）</text>
+  <text x="28" y="56" class="t-sub">严格遵循 registry.json：managed 由 cyberdots sync 校验升级，owned 归宿主自由定制且永不覆盖</text>
+
+  <!-- Left Column: Standard Host -->
+  <rect x="28" y="74" width="444" height="500" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="44" y="98" class="t-h2">标准全栈宿主（或轻量视觉 starter-lite）</text>
+  <text x="44" y="116" class="t-cmd">cyberdots add starter-full / starter-lite</text>
+
+  <!-- Left Rows (8 rows * 48px = 384 + 14) -->
+  <rect x="44" y="130" width="412" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="54" y="147" class="t-path">src/app/tokens.css + components/*</text>
+  <rect x="378" y="136" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="412" y="149" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="54" y="164" class="t-desc">ui-tokens / ui-base：三套主题、点阵按钮与 CyberDotsMark</text>
+
+  <rect x="44" y="178" width="412" height="42" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-dasharray="5 3"/>
+  <text x="54" y="195" class="t-path">src/controls/*</text>
+  <rect x="326" y="184" width="46" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="349" y="197" text-anchor="middle" class="t-badge" fill="#475569">可选</text>
+  <rect x="378" y="184" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="412" y="197" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="54" y="212" class="t-desc">ui-controls：6 个 Mantine 表单控件（starter-lite 不落盘）</text>
+
+  <rect x="44" y="226" width="412" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="54" y="243" class="t-path">src/components/linggo/</text>
+  <rect x="378" y="232" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="412" y="245" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="54" y="260" class="t-desc">core + dot-wipe：零 Mantine 抽屉 UI、设置弹窗与扫光动效</text>
+
+  <rect x="44" y="274" width="412" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="54" y="291" class="t-path">src/lib/linggo-core/</text>
+  <rect x="378" y="280" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="412" y="293" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="54" y="308" class="t-desc">core-runtime：pi-runtime / context-pruner / run-manager</text>
+
+  <rect x="44" y="322" width="412" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="54" y="339" class="t-path">src/lib/linggo-server/</text>
+  <rect x="378" y="328" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="412" y="341" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="54" y="356" class="t-desc">server：多租户鉴权、并发锁、use() 中间件与 guards</text>
+
+  <rect x="44" y="370" width="412" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="54" y="387" class="t-path">src/lib/linggo-adapter/</text>
+  <rect x="386" y="376" width="60" height="18" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="416" y="389" text-anchor="middle" class="t-badge" fill="#047857">owned</text>
+  <text x="54" y="404" class="t-desc">宿主鉴权上下文、store（内存/Prisma）与业务工具注册表</text>
+
+  <rect x="44" y="418" width="412" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="54" y="435" class="t-path">src/app/api/linggo/ &amp; prisma/</text>
+  <rect x="386" y="424" width="60" height="18" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="416" y="437" text-anchor="middle" class="t-badge" fill="#047857">owned</text>
+  <text x="54" y="452" class="t-desc">9 组 Next.js App Router API 路由 + Prisma 迁移片段</text>
+
+  <rect x="44" y="466" width="412" height="44" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-dasharray="5 3"/>
+  <text x="54" y="483" class="t-path">src/lib/.../addons/ &amp; linggo-i18n/</text>
+  <rect x="326" y="472" width="46" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="349" y="485" text-anchor="middle" class="t-badge" fill="#475569">可选</text>
+  <rect x="378" y="472" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="412" y="485" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="54" y="502" class="t-desc">11 个按需插件（doc-parser/route.ts 覆写为 owned）</text>
+
+  <rect x="44" y="518" width="412" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="54" y="535" class="t-path">cyberdots.lock.json</text>
+  <rect x="378" y="524" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="412" y="537" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="54" y="552" class="t-desc">受控文件 SHA-256 校验锁（兼容原地刷新 linggo.lock.json）</text>
+
+  <!-- Right Column: Heavy Host -->
+  <rect x="488" y="74" width="444" height="500" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="504" y="98" class="t-h2">无头重宿主（最小无 UI 底座 + 按需插件）</text>
+  <text x="504" y="116" class="t-cmd">cyberdots add server  (后续按需加装 addon-*)</text>
+
+  <!-- Right Rows -->
+  <rect x="504" y="130" width="412" height="52" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="514" y="149" class="t-path">src/lib/linggo-core/</text>
+  <rect x="838" y="137" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="872" y="150" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="514" y="169" class="t-desc">core-runtime：随 server 自动拉取，零 UI / 零 Mantine 依赖</text>
+
+  <rect x="504" y="188" width="412" height="52" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="514" y="207" class="t-path">src/lib/linggo-server/</text>
+  <rect x="838" y="195" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="872" y="208" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="514" y="227" class="t-desc">多租户生产服务端骨架；不落盘 components/linggo 抽屉与 ui/*</text>
+
+  <rect x="504" y="246" width="412" height="54" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-dasharray="5 3"/>
+  <text x="514" y="265" class="t-path">src/lib/linggo-server/addons/</text>
+  <rect x="786" y="253" width="46" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="809" y="266" text-anchor="middle" class="t-badge" fill="#475569">可选</text>
+  <rect x="838" y="253" width="68" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="872" y="266" text-anchor="middle" class="t-badge" fill="#1d4ed8">managed</text>
+  <text x="514" y="286" class="t-desc">tool-loopback.ts / pi-runner.ts；不装也不影响 server 编译</text>
+
+  <rect x="504" y="306" width="412" height="54" rx="6" fill="#ffffff" stroke="#6ee7b7" stroke-dasharray="5 3"/>
+  <text x="514" y="325" class="t-path">cyberdots.config.json</text>
+  <rect x="794" y="313" width="46" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="817" y="326" text-anchor="middle" class="t-badge" fill="#475569">可选</text>
+  <rect x="846" y="313" width="60" height="18" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="876" y="326" text-anchor="middle" class="t-badge" fill="#047857">owned</text>
+  <text x="514" y="346" class="t-desc">声明 routeDirs / adapterDir / 远程 registry（兼容 linggo.config.json）</text>
+
+  <rect x="504" y="366" width="412" height="54" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="514" y="385" class="t-path">src/&lt;宿主自定义路径&gt;/</text>
+  <rect x="846" y="373" width="60" height="18" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="876" y="386" text-anchor="middle" class="t-badge" fill="#047857">owned</text>
+  <text x="514" y="406" class="t-desc">宿主自有界面、自定义 API 路由、鉴权与数据库适配器</text>
+
+  <text x="504" y="552" class="t-desc">注：两侧按需加装的 addons/* 均独立落盘，与 server / ui 零路径冲突</text>
+
+  <!-- Footer Legend -->
+  <rect x="28" y="584" width="904" height="32" rx="7" fill="#f5f5f4" stroke="#e7e5e4"/>
+  <text x="44" y="604" class="t-foot">局部升级提示：执行  node scripts/cyberdots.mjs sync --items server --target &lt;宿主目录&gt;  可只升级后端骨架，不触碰前端 UI 改动</text>
+</svg>

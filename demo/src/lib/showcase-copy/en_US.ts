@@ -17,8 +17,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
     secondaryCta: 'Browse Components',
     aiCta: 'Try AI Assistant',
     cliLabel: 'Send to AI',
-    cliPrompt:
-      'Please read https://cyberdots.lapplax.com/llms.txt first, then evaluate and integrate the right CyberDots modules (or starter-full preset) for this project.',
+    cliPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate the right CyberDots modules, then verify.',
   },
   canvas: {
     sectionAria: 'Live interactive preview',
@@ -124,8 +123,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       lead: 'Send the short prompt below to your AI Agent. It detects your framework and handles module setup and verification without manual CLI paths.',
       framework: 'agnostic',
       moduleTag: 'Quick Setup',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate the appropriate LingGo modules into this project and verify them.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate the right CyberDots modules, then verify.',
       toc: [
         { id: 'architecture', label: 'Architecture & Boundaries' },
         { id: 'install', label: 'Prompts by Stack' },
@@ -138,12 +136,11 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       groupLabel: 'Getting Started',
       title: 'MCP Integration (AI Agent)',
       navLabel: 'MCP Setup',
-      lead: 'Paste the prompt above into Cursor, Claude Code, or Codex to configure and verify the LingGo MCP server automatically for browsing, reading source, installing, and verifying modules.',
+      lead: 'Paste the prompt above into Cursor, Claude Code, or Codex to configure and verify the CyberDots MCP server automatically for browsing, reading source, installing, and verifying modules.',
       badge: '6 Tools',
       framework: 'agnostic',
       moduleTag: 'MCP',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then configure and verify the LingGo MCP server for my client.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and set up & verify the CyberDots MCP server.',
       toc: [
         { id: 'mcp-config', label: 'Auto-Configure via AI' },
         { id: 'mcp-tools', label: '6 Built-in Tool Capabilities' },
@@ -159,8 +156,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       lead: 'Zero-framework semantic tokens (ui-tokens) supporting seamless Light, Dark, and Minimal Blue theme switching.',
       framework: 'agnostic',
       moduleTag: 'ui-tokens',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo colors and three-theme tokens into this project.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate CyberDots colors and three-theme tokens.',
       toc: [
         { id: 'theme-switch', label: 'Live Theme Switching' },
         { id: 'semantic-tokens', label: 'Core Semantic Tokens' },
@@ -176,8 +172,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       lead: 'Primary CyberDotsMark (7×7 Orbit C-Dot, Polar Blue core dot) alongside the 23×23 neutral geometric BrandDotLogo sample, with zero Mantine or Tailwind dependencies.',
       framework: 'agnostic',
       moduleTag: 'Brand Logo',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate BrandDotLogo or convert my logo into a dot-matrix component.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate CyberDots dot logo or convert my logo into dots.',
       toc: [
         { id: 'brand-dot-logo-workbench', label: 'Dot-Matrix Workbench' },
         { id: 'brand-dot-logo-variants', label: 'Four-Variant Matrix' },
@@ -194,8 +189,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       lead: 'Framework-agnostic dot-direction semantic buttons, micro-motion arrows, and base interactive overlays.',
       framework: 'agnostic',
       moduleTag: 'Buttons',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo dot semantic button components into this project.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate CyberDots dot button components.',
       toc: [
         { id: 'dot-button', label: 'AdminDotButton Matrix' },
         { id: 'dot-arrow', label: 'Dot Direction Arrow' },
@@ -211,8 +205,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       lead: 'Standard three-state business card spec (Running / Pending / Archived) adapting automatically to all themes.',
       framework: 'agnostic',
       moduleTag: 'Status Cards',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo three-state status cards with sheen and perimeter styles.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate CyberDots three-state status cards.',
       toc: [
         { id: 'status-cards-sheen', label: 'Diagonal Glass Sheen Cards' },
         { id: 'status-cards-perimeter', label: 'Dotted Perimeter Glow Cards' },
@@ -227,8 +220,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       lead: 'Signature full-screen hexagonal breathing dot wipe, local transition shell, perimeter glow, and inline dot loader.',
       framework: 'agnostic',
       moduleTag: 'dot-wipe',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo dot-wipe and loading effects into this project.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate CyberDots dot-wipe and loading effects.',
       toc: [
         { id: 'dot-wipe', label: 'Full-Screen Dot Wipe' },
         { id: 'transition-shell', label: 'Transition Shell & Skeleton' },
@@ -245,8 +237,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       badge: '6',
       framework: 'mantine',
       moduleTag: 'ui-controls',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo’s 6 Mantine admin form controls into this project.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate CyberDots 6 Mantine form controls.',
       toc: [{ id: 'controls-playground', label: 'Interactive Playground' }],
     },
     {
@@ -258,8 +249,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       lead: '100% zero-Mantine AI side drawer, settings modal, destructive-action confirmation loop, and persistence support.',
       framework: 'agnostic',
       moduleTag: 'core',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate the LingGo AI drawer and backend conversation flow.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate the LingGo AI drawer and backend flow.',
       toc: [
         { id: 'live-runtime', label: 'Persistence & Native Drawer' },
         { id: 'registered-tools', label: 'Tools & Demo Notes' },
@@ -276,15 +266,14 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       badge: '9',
       framework: 'agnostic',
       moduleTag: 'addon-*',
-      agentPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then help select and integrate the right LingGo addons for my workflow.',
+      agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and help select & integrate CyberDots addons.',
       toc: [{ id: 'addons-workbench', label: '9-Addon Workbench' }],
     },
   ],
   docs: {
     gettingStarted: {
       archTitle: 'Three-Layer Architecture & Boundaries',
-      archDesc: 'LingGo separates source responsibilities into three layers so visuals and Agent capabilities remain decoupled from your UI framework.',
+      archDesc: 'CyberDots separates source responsibilities into three layers so visuals, controls, and LingGo Agent capabilities stay decoupled from your UI framework.',
       archHeaders: ['Layer', 'Items', 'Dependency', 'Capabilities'],
       archRows: [
         {
@@ -323,18 +312,18 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       installTrackMantine: 'Full Mantine Admin',
       installLabelAgnostic: 'AI · Agnostic',
       installPromptAgnostic:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo’s framework-agnostic visuals and AI assistant and verify.',
+        'Read https://cyberdots.lapplax.com/llms.txt and integrate CyberDots framework-agnostic visuals + LingGo AI drawer, then verify.',
       installLabelMantine: 'AI · Mantine',
       installPromptMantine:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate the full LingGo Mantine visuals, controls, and AI assistant and verify.',
+        'Read https://cyberdots.lapplax.com/llms.txt and install starter-full for this Mantine admin, then verify.',
       workflowTitle: 'Upgrades & Maintenance (via AI)',
       workflowDesc: 'Sync updates or inspect local managed-file drift with a single prompt.',
       upgradeLabel: 'Sync Upgrade',
       upgradePrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then upgrade this project to the latest LingGo while preserving local business edits and verify.',
+        'Read https://cyberdots.lapplax.com/llms.txt and upgrade to the latest CyberDots while preserving local edits, then verify.',
       diffLabel: 'Drift Check',
       diffPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then inspect whether any managed LingGo files in this project have drifted or missed updates.',
+        'Read https://cyberdots.lapplax.com/llms.txt and inspect any managed CyberDots files for drift or missing updates.',
     },
     mcp: {
       configTitle: 'Auto-Configure via AI',
@@ -366,9 +355,9 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       promptsDesc: 'After setup, copy any line below and send it to your AI Agent.',
       promptsCliLabel: 'Send to AI',
       prompts: [
-        'Using https://cyberdots.lapplax.com/llms.txt, list all zero-framework modules compatible with shadcn and recommend a minimal setup.',
-        'Dry-run installing LingGo visuals, AI assistant, and slice-matching addon into this project and list missing dependencies.',
-        'Confirm installing the selected LingGo modules and run verification until everything passes.',
+        'Read https://cyberdots.lapplax.com/llms.txt, list shadcn-compatible zero-framework modules and recommend a minimal setup.',
+        'Dry-run installing CyberDots visuals, LingGo AI drawer, and addon-vision-locate; list missing deps.',
+        'Install the selected CyberDots modules and run verification until all checks pass.',
       ],
     },
     tokens: {
@@ -405,7 +394,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       workflowDesc: 'For high-precision restoration, gap checks, or batch export, send your logo image with the prompt below to your AI Agent.',
       workflowCliLabel: 'Send to AI',
       workflowCliPrompt:
-        'Please read https://cyberdots.lapplax.com/llms.txt first, then convert <image-path> into a precision LingGo dot-matrix logo (SVG + TSX) with gap and multi-size checks.',
+        'Read https://cyberdots.lapplax.com/llms.txt and convert <image-path> to a CyberDots dot-matrix logo (SVG + TSX), then verify.',
       gridHeaders: ['Grid N', 'Default Pad', 'Highlight / Base Ratio', 'Best For'],
       gridRows: [
         { n: '≤ 13', pad: '12.5', ratio: '0.425 / 0.175', use: 'Chunky dot symbols, minimalist geometric badges' },

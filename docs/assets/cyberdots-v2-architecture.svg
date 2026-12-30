@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" width="960" height="610" role="img" aria-label="CyberDots v2.0 模块化架构总览">
+  <defs>
+    <style>
+      .t-title { font: 700 18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #141413; }
+      .t-sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #57534e; }
+      .t-sec { font: 700 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #292524; }
+      .t-card { font: 700 13.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #141413; }
+      .t-body { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #44403c; }
+      .t-code { font: 600 11.5px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #1d4ed8; }
+      .t-pill { font: 600 10.5px ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .t-foot { font: 500 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #57534e; }
+    </style>
+  </defs>
+
+  <rect width="960" height="610" rx="14" fill="#ffffff" stroke="#e5e5e2" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="28" y="36" class="t-title">CyberDots v2.0 模块化架构总览（设计系统 + 内置 LingGo Agent 套件）</text>
+  <text x="28" y="56" class="t-sub">26 个可分发模块统一由 registry.json 管理 · 支持全栈开箱、轻量视觉与纯无头服务端三种宿主形态</text>
+
+  <!-- Layer 1: Three Entry Modes -->
+  <text x="28" y="88" class="t-sec">① 三种宿主接入形态（按需装配，共享同一受控引擎与锁机制）</text>
+  <text x="932" y="88" text-anchor="end" class="t-sub">全部支持 本地源码 / 远程静态 Registry (llms.txt + SHA-256)</text>
+
+  <rect x="28" y="100" width="290" height="92" rx="10" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="42" y="124" class="t-card">完整全栈 · starter-full</text>
+  <rect x="206" y="109" width="100" height="20" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="256" y="123" text-anchor="middle" class="t-pill" fill="#1d4ed8">开箱推荐</text>
+  <text x="42" y="144" class="t-code">cyberdots add starter-full</text>
+  <text x="42" y="164" class="t-body">UI 令牌 + Mantine 后台控件</text>
+  <text x="42" y="180" class="t-body">+ LingGo 抽屉 UI + 多租户服务端骨架</text>
+
+  <rect x="335" y="100" width="290" height="92" rx="10" fill="#f8fafc" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="349" y="124" class="t-card">轻量视觉 · starter-lite</text>
+  <rect x="513" y="109" width="100" height="20" rx="5" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="563" y="123" text-anchor="middle" class="t-pill" fill="#0f766e">零 Mantine</text>
+  <text x="349" y="144" class="t-code">cyberdots add starter-lite</text>
+  <text x="349" y="164" class="t-body">仅视觉令牌 ui-tokens + CyberDotsMark</text>
+  <text x="349" y="180" class="t-body">+ DotWipe 全屏扫光动效（兼容 shadcn）</text>
+
+  <rect x="642" y="100" width="290" height="92" rx="10" fill="#f8fafc" stroke="#141413" stroke-width="1.5"/>
+  <text x="656" y="124" class="t-card">纯无头底座 · server</text>
+  <rect x="820" y="109" width="100" height="20" rx="5" fill="#f5f5f4" stroke="#d6d3d1"/>
+  <text x="870" y="123" text-anchor="middle" class="t-pill" fill="#292524">零 UI 绑定</text>
+  <text x="656" y="144" class="t-code">cyberdots add server</text>
+  <text x="656" y="164" class="t-body">只落盘服务端骨架与核心运行时</text>
+  <text x="656" y="180" class="t-body">完全保留宿主自有界面与自定义路由</text>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="173" y1="192" x2="173" y2="220" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="480" y1="192" x2="480" y2="220" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="787" y1="192" x2="787" y2="220" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+  <!-- Layer 2: UI Layer + U1/U2/U3 Extension Slots -->
+  <text x="28" y="216" class="t-sec">② 设计系统层 &amp; 3 条通用扩展槽（全部按需选配，互不侵入）</text>
+
+  <rect x="28" y="226" width="214" height="86" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="40" y="248" class="t-card">UI 视觉与控件 (ui/*)</text>
+  <text x="40" y="268" class="t-code">tokens / dot-wipe / controls</text>
+  <text x="40" y="286" class="t-body">三套主题、点阵按钮与箭头</text>
+  <text x="40" y="302" class="t-body">BrandDotLogo &amp; 6 表单控件</text>
+
+  <rect x="256" y="226" width="214" height="86" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="268" y="248" class="t-card">U1 上下文透传槽</text>
+  <rect x="412" y="233" width="46" height="19" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="435" y="246" text-anchor="middle" class="t-pill" fill="#1d4ed8">可选</text>
+  <text x="268" y="268" class="t-code">&lt;TExtras&gt; + meta 透传</text>
+  <text x="268" y="286" class="t-body">注入租户、设备与业务上下文</text>
+  <text x="268" y="302" class="t-body">贯穿会话、工具与审计回调</text>
+
+  <rect x="484" y="226" width="214" height="86" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="496" y="248" class="t-card">U2 中间件与原子原语</text>
+  <rect x="640" y="233" width="46" height="19" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="663" y="246" text-anchor="middle" class="t-pill" fill="#1d4ed8">可选</text>
+  <text x="496" y="268" class="t-code">use() + guards 原子组合</text>
+  <text x="496" y="286" class="t-body">在抢占 DB 锁前执行风控拦截</text>
+  <text x="496" y="302" class="t-body">支持拦截不锁死与自定义编排</text>
+
+  <rect x="712" y="226" width="220" height="86" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="724" y="248" class="t-card">U3 11 个独立插件</text>
+  <rect x="874" y="233" width="46" height="19" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="897" y="246" text-anchor="middle" class="t-pill" fill="#1d4ed8">可选</text>
+  <text x="724" y="268" class="t-code">9 前端/工具 + 2 服务端</text>
+  <text x="724" y="286" class="t-body">i18n / 视觉匹配 / 文档解析 / QA</text>
+  <text x="724" y="302" class="t-body">tool-loopback / pi-runner</text>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="480" y1="312" x2="480" y2="334" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Layer 3: LingGo Server Skeleton -->
+  <rect x="28" y="334" width="904" height="90" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+  <text x="44" y="358" class="t-card">③ LingGo 多租户服务端骨架  <tspan class="t-code">src/lib/linggo-server/</tspan></text>
+  <text x="916" y="358" text-anchor="end" class="t-sub">零 UI / 零 Mantine 依赖 · 仅依赖 core-runtime + zod</text>
+
+  <rect x="44" y="374" width="206" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="147" y="395" text-anchor="middle" class="t-body">鉴权与多租户 scope 隔离</text>
+
+  <rect x="264" y="374" width="206" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="367" y="395" text-anchor="middle" class="t-body">并发抢占锁与请求幂等</text>
+
+  <rect x="484" y="374" width="214" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="591" y="395" text-anchor="middle" class="t-body">高危确认防重与崩溃恢复</text>
+
+  <rect x="712" y="374" width="204" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="814" y="395" text-anchor="middle" class="t-body">受控配置乐观锁与用量脱敏</text>
+
+  <!-- Connector 3 -> 4 -->
+  <line x1="340" y1="424" x2="340" y2="446" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="776" y1="424" x2="776" y2="446" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Layer 4: Core Runtime + MySQL Storage -->
+  <rect x="28" y="446" width="600" height="90" rx="10" fill="#f8fafc" stroke="#059669" stroke-width="1.5"/>
+  <text x="44" y="470" class="t-card">④ 纯运行时内核  <tspan class="t-code">core-runtime (src/lib/linggo-core/)</tspan></text>
+  <text x="612" y="470" text-anchor="end" class="t-sub">流式增量与内存性能底座</text>
+
+  <rect x="44" y="486" width="176" height="34" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="132" y="507" text-anchor="middle" class="t-body">C1 图片 LRU + 去重</text>
+
+  <rect x="234" y="486" width="184" height="34" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="326" y="507" text-anchor="middle" class="t-body">C2 O(N) 上下文裁剪</text>
+
+  <rect x="432" y="486" width="180" height="34" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="522" y="507" text-anchor="middle" class="t-body">C3 seq / 0-SQL 重连流</text>
+
+  <rect x="644" y="446" width="288" height="90" rx="10" fill="#f8fafc" stroke="#059669" stroke-width="1.5"/>
+  <text x="660" y="470" class="t-card">④ MySQL / Prisma 存储层</text>
+  <text x="916" y="470" text-anchor="end" class="t-sub">owned</text>
+  <rect x="660" y="486" width="256" height="34" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="788" y="507" text-anchor="middle" class="t-body">C4 标量聚合索引 + 批量/孤儿清理</text>
+
+  <!-- Footer -->
+  <rect x="28" y="554" width="904" height="38" rx="8" fill="#f5f5f4" stroke="#e7e5e4"/>
+  <text x="44" y="577" class="t-foot">统一分发与验收：scripts/cyberdots.mjs · cyberdots-mcp.mjs (6 工具) · verify 确定性校验 · 100% 兼容 1.x linggo.lock.json</text>
+</svg>

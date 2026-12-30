@@ -1,8 +1,10 @@
 # CyberDots（原 LingGo Kit · 赛博点阵设计系统 & 灵构 AI 助手套件）
 
-> **v2.0.0 品牌升级说明**：仓库正式更名为 **CyberDots**（`https://github.com/lapplax/CyberDots`），定位为面向 **Next.js App Router / React** 的**赛博点阵设计系统 + 全栈模块化源码分发套件**。**灵构（LingGo）**保留作为内置 AI Agent 套件专有名称，原有 `src/lib/linggo-*`、`src/components/linggo/`、`src/app/api/linggo/`、`<LingGoDrawer />` 与 `<LingGoMark />` 路径与符号全部原样保持，4～5 个存量 1.x 宿主无需重写业务接入即可平滑升级。
+> **v2.0.0 品牌与官网**：仓库正式更名为 **CyberDots**（[`lapplax/CyberDots`](https://github.com/lapplax/CyberDots) · [在线文档与交互展厅](https://cyberdots.lapplax.com) · [AI 索引 `llms.txt`](https://cyberdots.lapplax.com/llms.txt)），定位为面向 **Next.js App Router / React** 的**赛博点阵设计系统 + 全栈模块化源码分发套件**。**灵构（LingGo）**保留作为内置 AI Agent 套件专有名称，原有 `src/lib/linggo-*`、`src/components/linggo/`、`src/app/api/linggo/`、`<LingGoDrawer />` 与 `<LingGoMark />` 路径与符号全部原样保持，存量 1.x 宿主无需重写业务接入即可平滑升级。
 
-按 **UI（跨框架视觉令牌 `ui-tokens`、`CyberDotsMark`、Mantine 壳层 `ui-base` 与后台控件 `ui-controls`） / Core Runtime（零 UI 运行时内核） / Server（多租户生产服务端骨架） / Addons（11 个按需插件） / Presets（`starter-full` 与 `starter-lite`） / Templates（起步模板）** 模块化组织，由根目录 `registry.json`（共 26 个可分发模块）统一声明依赖与受控边界，通过主 CLI `scripts/cyberdots.mjs`（同时保留 1.x 兼容入口 `scripts/linggo.mjs`）完成安装、同步、差异比对、回流与校验。
+按 **UI（跨框架视觉令牌 `ui-tokens`、`CyberDotsMark`、`BrandDotLogo`、Mantine 壳层 `ui-base` 与后台控件 `ui-controls`） / Core Runtime（零 UI 运行时内核） / Server（多租户生产服务端骨架） / Addons（11 个按需插件） / Presets（`starter-full` 与 `starter-lite`） / Templates（起步模板）** 模块化组织，由根目录 `registry.json`（共 26 个可分发模块）统一声明依赖与受控边界，通过主 CLI `scripts/cyberdots.mjs`（兼容 1.x 入口 `scripts/linggo.mjs`）或一句话交由 AI Agent 完成安装、同步、差异比对、回流与校验。
+
+> **AI 一句话接入**：`读 https://cyberdots.lapplax.com/llms.txt，为当前项目接入合适的 CyberDots 模块并校验。`
 
 ---
 
@@ -52,11 +54,17 @@ node scripts/cyberdots.mjs add core-starter --target /path/to/project
 
 ### 架构总览与核心请求流
 
-![CyberDots / LingGo 可插拔骨架总览](./docs/assets/linggo-v18-architecture.svg)
+![CyberDots v2.0 模块化架构总览](./docs/assets/cyberdots-v2-architecture.svg)
 
-![CyberDots / LingGo 文件落盘目录树与归属边界](./docs/assets/linggo-v18-file-tree.svg)
+![CyberDots v2.0 文件落盘目录树与受控边界](./docs/assets/cyberdots-v2-file-tree.svg)
 
-![LingGo Agent 核心请求流时序](./docs/assets/linggo-v18-request-flow.svg)
+![LingGo Agent 核心请求流时序与安全护栏](./docs/assets/cyberdots-v2-request-flow.svg)
+
+**三种宿主装配路线与三条请求防线**：
+- **装配路线**：`starter-full`（全栈开箱：UI + Mantine 控件 + LingGo 抽屉与服务端）、`starter-lite`（零 Mantine 轻量设计系统：`ui-tokens` + `CyberDotsMark` + `DotWipe`，兼容 shadcn/Tailwind）、`server`（纯无头重宿主：只拉服务端与运行时，UI/路由全归宿主）。
+- **`POST /chat` 并发与幂等防线**：先鉴权并透传 `U1 <TExtras>`，通过 `activeRunId` 原子锁保证同会话仅 1 个活跃 run、`clientRequestId` 幂等复用，写工具经 `U2 use()` 审计后执行。
+- **`GET /stream?afterSeq=N` 零查库重连**：内存 Ring Buffer 命中活跃 run 且校验 `ownerSub / scopeId` 通过后，走 **0-SQL 快路径**增量回放 `seq > afterSeq` 的预编码帧并无缝续传。
+- **`POST /confirm` 预抢占防锁死**：`use(middleware)` 先于 `claimPendingAction()` 执行；业务风控或归档锁拦截时卡片保持 `pending` 不锁死，`activeBizOpKey` 防止并发重复执行，完成后可选挂载 `U3 addon-tool-loopback` 写回会话。
 
 ---
 
@@ -110,7 +118,9 @@ node scripts/cyberdots.mjs add core-starter --target /path/to/project
 │   ├── cyberdots-ui/SKILL.md        # CyberDots UI 起盘与多项目安全同步规范
 │   ├── linggo-host/SKILL.md         # 宿主项目接入 LingGo Agent 套件、扩展槽集成与生产校验 AI 规范
 │   └── dot-matrix-logo/SKILL.md     # 品牌图标高保真点阵化与导出规范
-└── demo/                            # CyberDots 2.0 交互式全能力展厅（左侧目录导航 + 右侧单主题画廊）
+├── deploy/
+│   └── cf-site/                     # Cloudflare Workers 官方展厅 + 公开静态 Registry（cyberdots.lapplax.com / llms.txt）
+└── demo/                            # CyberDots 2.0 交互式全能力展厅（文档导航 + 交互画廊 + 点阵 Logo 取色工作台）
 ```
 
 ---
@@ -351,10 +361,10 @@ node scripts/install.mjs /path/to/project --rollback-core <备份时间戳>
 
 ### 通过 MCP 接入
 
-在客户端配置 stdio 服务，命令为 `node`，参数为本机 `scripts/cyberdots-mcp.mjs`（1.x 兼容 `scripts/linggo-mcp.mjs`）的绝对路径（无本地仓库的宿主可加传 `"--registry", "https://..."` 或设置环境变量 `CYBERDOTS_REGISTRY` / `CYBERDOTS_REGISTRY_TOKEN`，兼容 `LINGGO_REGISTRY*`）。先用 `linggo_list_items` 选模块，再用 `linggo_get_item` 查看依赖、文件映射和源码（含 `docs` 接入提示）。需要目标项目的工具请传 `targetDir` 绝对目录，`force` 等开关使用布尔值。
+在客户端配置 stdio 服务，命令为 `node`，参数为本机 `scripts/cyberdots-mcp.mjs`（1.x 兼容 `scripts/linggo-mcp.mjs`）的绝对路径（无本地仓库的宿主可加传 `"--registry", "https://cyberdots.lapplax.com"` 或设置环境变量 `CYBERDOTS_REGISTRY` / `CYBERDOTS_REGISTRY_TOKEN`，兼容 `LINGGO_REGISTRY*`）。`cyberdots-mcp.mjs` 暴露 `cyberdots_*` 工具（旧入口 `linggo-mcp.mjs` 对应 `linggo_*`，语义完全一致）：先用 `cyberdots_list_items` 选模块，再用 `cyberdots_get_item` 查看依赖、文件映射和源码（含 `docs` 接入提示）。需要目标项目的工具请传 `targetDir` 绝对目录，`force` 等开关使用布尔值。
 
-- `linggo_plan_install` 只读预演。`files` 对应安装时的 `plannedWrites`，已安装且未变的传递依赖会跳过。若存在文件冲突，工具返回 `isError`。`depCheck` 分别列出缺少的必填依赖、可选依赖和系统要求。`hasPackageJson` 为 `false` 时未检查 npm 依赖。
-- `linggo_add_items` 的 `written` 列出实际写入的相对路径，预演时为空。`linggo_sync` 升级已安装模块。两个工具都支持 `dryRun`。`linggo_verify_and_diff` 返回校验结果与差异列表，检查本地改动时请同时查看 `diff.dirty`。
+- `cyberdots_plan_install` 只读预演。`files` 对应安装时的 `plannedWrites`，已安装且未变的传递依赖会跳过。若存在文件冲突，工具返回 `isError`。`depCheck` 分别列出缺少的必填依赖、可选依赖和系统要求。`hasPackageJson` 为 `false` 时未检查 npm 依赖。
+- `cyberdots_add_items` 的 `written` 列出实际写入的相对路径，预演时为空。`cyberdots_sync` 升级已安装模块。两个工具都支持 `dryRun`。`cyberdots_verify_and_diff` 返回校验结果与差异列表，检查本地改动时请同时查看 `diff.dirty`。
 
 ### 配套点阵 Logo 制作工具（`scripts/dot-logo-tool.py` + `skills/dot-matrix-logo`）
 

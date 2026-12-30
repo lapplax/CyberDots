@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 656" width="960" height="656" role="img" aria-label="LingGo Agent 核心请求流时序与安全护栏（CyberDots v2.0）">
+  <defs>
+    <style>
+      .t-title { font: 700 18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #141413; }
+      .t-sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #57534e; }
+      .t-sec { font: 700 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #141413; }
+      .t-hop { font: 600 12px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #1d4ed8; }
+      .t-body { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; }
+      .t-num { font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #ffffff; }
+      .t-note { font: 600 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #047857; }
+    </style>
+  </defs>
+
+  <rect width="960" height="656" rx="14" fill="#ffffff" stroke="#e5e5e2" stroke-width="1"/>
+
+  <text x="28" y="36" class="t-title">LingGo Agent 核心请求流时序与安全护栏（CyberDots v2.0）</text>
+  <text x="28" y="56" class="t-sub">严格对照 src/lib/linggo-server（guards / confirm-handler / middleware）与 core-runtime（run-manager）执行顺序</text>
+
+  <!-- Panel 1: /chat -->
+  <rect x="28" y="74" width="904" height="196" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="44" y="98" class="t-sec">① POST /api/linggo/chat（对话发起、并发锁、工具调度与落库）</text>
+  <text x="916" y="98" text-anchor="end" class="t-note">护栏：同一会话并发仅允许 1 个活跃 run</text>
+
+  <circle cx="54" cy="118" r="9" fill="#2563eb"/><text x="54" y="122" text-anchor="middle" class="t-num">1</text>
+  <text x="72" y="122" class="t-hop">宿主/前端 → server</text>
+  <text x="256" y="122" class="t-body">resolveContext() 鉴权并透传 U1 &lt;TExtras&gt;，解析输入与幂等键 clientRequestId</text>
+
+  <circle cx="54" cy="143" r="9" fill="#2563eb"/><text x="54" y="147" text-anchor="middle" class="t-num">2</text>
+  <text x="72" y="147" class="t-hop">server → MySQL</text>
+  <text x="256" y="147" class="t-body">runGuardedChatTurn() 抢占 activeRunId 锁 + clientRequestId 幂等去重（重复提交直接复用）</text>
+
+  <circle cx="54" cy="168" r="9" fill="#2563eb"/><text x="54" y="172" text-anchor="middle" class="t-num">3</text>
+  <text x="72" y="172" class="t-hop">server → core-runtime</text>
+  <text x="256" y="172" class="t-body">后台执行：经 C1 图片 LRU 缓存 + C2 O(N) 上下文裁剪后调用模型（可选 U3 pi-runner）</text>
+
+  <circle cx="54" cy="193" r="9" fill="#2563eb"/><text x="54" y="197" text-anchor="middle" class="t-num">4</text>
+  <text x="72" y="197" class="t-hop">server → U2 → MySQL</text>
+  <text x="256" y="197" class="t-body">write 工具经 use(middleware) 审计后执行；destructive 工具挂起生成待确认卡片</text>
+
+  <circle cx="54" cy="218" r="9" fill="#2563eb"/><text x="54" y="222" text-anchor="middle" class="t-num">5</text>
+  <text x="72" y="222" class="t-hop">core-runtime → 前端</text>
+  <text x="256" y="222" class="t-body">C3 run-manager 为每帧分配递增 seq 并预编码 Uint8Array，流式输出 NDJSON（含 custom）</text>
+
+  <circle cx="54" cy="243" r="9" fill="#2563eb"/><text x="54" y="247" text-anchor="middle" class="t-num">6</text>
+  <text x="72" y="247" class="t-hop">server → MySQL</text>
+  <text x="256" y="247" class="t-body">finishChatRun() 写消息与 metaJson、批量写 PendingAction、记 LingGoRun 标量并释放锁</text>
+
+  <!-- Panel 2: /stream -->
+  <rect x="28" y="284" width="904" height="148" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="44" y="308" class="t-sec">② GET /api/linggo/conversations/[id]/stream?afterSeq=N（断线重连与增量回放）</text>
+  <text x="916" y="308" text-anchor="end" class="t-note">护栏：活跃 run 重连走 0-SQL 零查库快路径</text>
+
+  <circle cx="54" cy="330" r="9" fill="#059669"/><text x="54" y="334" text-anchor="middle" class="t-num">1</text>
+  <text x="72" y="334" class="t-hop">前端 → server</text>
+  <text x="256" y="334" class="t-body">携带游标 afterSeq 发起重连；resolveContext() 先校验登录态与当前租户 scopeId</text>
+
+  <circle cx="54" cy="355" r="9" fill="#059669"/><text x="54" y="359" text-anchor="middle" class="t-num">2</text>
+  <text x="72" y="359" class="t-hop">server → core-runtime</text>
+  <text x="256" y="359" class="t-body">guardConversationStream() 查找内存 Ring Buffer 活跃 run，核对 ownerSub / scopeId 即跳过查库</text>
+
+  <circle cx="54" cy="380" r="9" fill="#059669"/><text x="54" y="384" text-anchor="middle" class="t-num">3</text>
+  <text x="72" y="384" class="t-hop">core-runtime → 前端</text>
+  <text x="256" y="384" class="t-body">仅重放 seq &gt; afterSeq 的预编码 Uint8Array 帧，无缝衔接实时事件直至 done</text>
+
+  <circle cx="54" cy="405" r="9" fill="#059669"/><text x="54" y="409" text-anchor="middle" class="t-num">4</text>
+  <text x="72" y="409" class="t-hop">server → MySQL（兜底）</text>
+  <text x="256" y="409" class="t-body">仅内存未命中活跃 run 时回退查库校验归属权，区分 404 无权访问与已结束空流</text>
+
+  <!-- Panel 3: /confirm -->
+  <rect x="28" y="446" width="904" height="192" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="44" y="470" class="t-sec">③ POST /api/linggo/confirm（高危操作审批、原子防重与结果回环）</text>
+  <text x="916" y="470" text-anchor="end" class="t-note">护栏：U2 中间件先于 DB 抢占执行，拦截不锁死</text>
+
+  <circle cx="54" cy="492" r="9" fill="#141413"/><text x="54" y="496" text-anchor="middle" class="t-num">1</text>
+  <text x="72" y="496" class="t-hop">前端 → server</text>
+  <text x="256" y="496" class="t-body">提交 actionId 与 decision / action（两者同时传入且语义冲突时直接返回 400）</text>
+
+  <circle cx="54" cy="517" r="9" fill="#141413"/><text x="54" y="521" text-anchor="middle" class="t-num">2</text>
+  <text x="72" y="521" class="t-hop">server → MySQL</text>
+  <text x="256" y="521" class="t-body">校验基础权限 agent:use，读取 PendingAction 卡片并核对租户 scope 与会话归属权</text>
+
+  <circle cx="54" cy="542" r="9" fill="#141413"/><text x="54" y="546" text-anchor="middle" class="t-num">3</text>
+  <text x="72" y="546" class="t-hop">server → U2 中间件</text>
+  <text x="256" y="546" class="t-body">在抢占前执行 use(middleware)：归档锁 / 业务风控拦截时，卡片保持 pending 不污染 DB</text>
+
+  <circle cx="54" cy="567" r="9" fill="#141413"/><text x="54" y="571" text-anchor="middle" class="t-num">4</text>
+  <text x="72" y="571" class="t-hop">server → MySQL</text>
+  <text x="256" y="571" class="t-body">confirm 路径校验有效期、工具权限与版本，执行 claimPendingAction() + activeBizOpKey 防重</text>
+
+  <circle cx="54" cy="592" r="9" fill="#141413"/><text x="54" y="596" text-anchor="middle" class="t-num">5</text>
+  <text x="72" y="596" class="t-hop">server → 业务工具</text>
+  <text x="256" y="596" class="t-body">执行工具并写入终态（confirmed / failed / interrupted），将中间件 extraReceipt 合并进回包</text>
+
+  <circle cx="54" cy="617" r="9" fill="#141413"/><text x="54" y="621" text-anchor="middle" class="t-num">6</text>
+  <text x="72" y="621" class="t-hop">U3 插件（可选）</text>
+  <text x="256" y="621" class="t-body">若挂载 addon-tool-loopback，完成后通过 appendMessage() 把回执写回会话上下文</text>
+</svg>
