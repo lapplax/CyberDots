@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build the complete LingGo Showcase static frontend (`demo/`) + pre-rendered vision addon
+ * Build the complete CyberDots Showcase static frontend (`demo/`) + pre-rendered vision addon
  * samples into `deploy/cf-site/dist/` without modifying local `demo/` SQLite / Next server setup.
  */
 import { createRequire } from 'node:module';
@@ -297,7 +297,7 @@ export default nextConfig;
     buildRegistryDist({
       repoRoot,
       outDir: stagedRegistryDir,
-      baseUrl: 'https://linggo.lapplax.com',
+      baseUrl: 'https://cyberdots.lapplax.com',
     });
     cpSync(stagedRegistryDir, distDir, { recursive: true });
 

@@ -6,11 +6,15 @@
   "account_id": "e55adaac9673c6bd73961f11af30c134",
   "workers_dev": true,
   "vars": {
-    "GITHUB_REPO": "lapplax/LingGo",
-    "GITHUB_REF": "v1.8.0",
-    "BASE_URL": "https://linggo.lapplax.com"
+    "GITHUB_REPO": "lapplax/CyberDots",
+    "GITHUB_REF": "v2.0.0",
+    "BASE_URL": "https://cyberdots.lapplax.com"
   },
   "routes": [
+    {
+      "pattern": "cyberdots.lapplax.com",
+      "custom_domain": true
+    },
     {
       "pattern": "linggo.lapplax.com",
       "custom_domain": true

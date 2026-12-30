@@ -1,6 +1,6 @@
-export const DEFAULT_REPO = 'lapplax/LingGo';
-export const DEFAULT_REF = 'v1.8.0';
-export const DEFAULT_BASE_URL = 'https://linggo.lapplax.com';
+export const DEFAULT_REPO = 'lapplax/CyberDots';
+export const DEFAULT_REF = 'v2.0.0';
+export const DEFAULT_BASE_URL = 'https://cyberdots.lapplax.com';
 export const BINARY_EXT_RE = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|eot|pdf|zip)$/i;
 export const IGNORED_NAMES = new Set(['.DS_Store', '__pycache__']);
 export const EDGE_CACHE_TTL_SECONDS = 3600;
@@ -255,8 +255,8 @@ export function buildIndexPayload(registry, treePaths, baseUrl) {
     };
   }
   return {
-    name: registry.name || 'linggo',
-    version: registry.version || '1.8.0',
+    name: registry.name || 'cyberdots',
+    version: registry.version || '2.0.0',
     generatedAt: new Date().toISOString(),
     baseUrl,
     items,
@@ -265,41 +265,41 @@ export function buildIndexPayload(registry, treePaths, baseUrl) {
 
 export function buildLlmsTxt(registry, baseUrl, repo = DEFAULT_REPO) {
   const lines = [
-    `# LingGo Registry v${registry.version || '1.8.0'}`,
+    `# CyberDots Registry v${registry.version || '2.0.0'}`,
     '',
-    'LingGo 官网与模块清单索引。AI Agent 请直接按下方流程替用户完成评估、安装、MCP 配置与校验，不要把底层命令或路径占位符抛给用户手动拼接。',
+    'CyberDots 官网与模块清单索引（含内置灵构 LingGo AI Agent 套件）。AI Agent 请直接按下方流程替用户完成评估、安装、MCP 配置与校验，不要把底层命令或路径占位符抛给用户手动拼接。',
     `Website: ${baseUrl}`,
     `GitHub Repo: https://github.com/${repo}`,
     `Registry Index: ${baseUrl}/index.json`,
     '',
     '## 1. 远程 Registry 接入（无需要求用户手动配置路径）',
-    `- 若本机已安装 linggo CLI：\`linggo init --target <dir> --registry ${baseUrl} && linggo add <item...> --target <dir>\``,
-    `- 若本机未全局安装 linggo：可临时/本地克隆仓库 \`git clone https://github.com/${repo}.git\`，使用 \`node <repo>/scripts/linggo.mjs <cmd> --target <dir> --registry ${baseUrl}\``,
-    '- 推荐预设：',
-    `  - shadcn / 跨框架项目（仅视觉与 AI 助手）：\`linggo add ui-tokens core --target <dir>\``,
-    `  - Mantine 后台生产全套：\`linggo add production-starter --target <dir>\``,
-    `  - 无界面服务端（Headless）：\`linggo init --target <dir> --profile headless --registry ${baseUrl} && linggo add server --target <dir>\``,
-    '- 升级同步：`linggo sync --target <dir>`（遇到宿主已修改文件会自动停止保护；如需覆盖请先评估 diff 并备份）',
-    '- 差异与校验：`linggo diff --target <dir>`、`linggo verify --target <dir> --profile production`',
+    `- 使用本地仓库或远程源初始化：\`git clone https://github.com/${repo}.git\`，运行 \`node <repo>/scripts/cyberdots.mjs init --target <dir> --registry ${baseUrl} && node <repo>/scripts/cyberdots.mjs add <item...> --target <dir>\`（1.x 兼容 \`scripts/linggo.mjs\`）。`,
+    '- 推荐预设与组合：',
+    `  - 完整全套生产方案（UI + 控件 + 灵构生产后端）：\`node <repo>/scripts/cyberdots.mjs add starter-full --target <dir>\``,
+    `  - 轻量设计系统（含基础 UI + 轻量 Agent）：\`node <repo>/scripts/cyberdots.mjs add starter-lite --target <dir>\``,
+    `  - shadcn / 跨框架项目（仅视觉令牌与 AI 助手）：\`node <repo>/scripts/cyberdots.mjs add ui-tokens core --target <dir>\``,
+    `  - 无界面服务端（Headless）：\`node <repo>/scripts/cyberdots.mjs init --target <dir> --profile headless --registry ${baseUrl} && node <repo>/scripts/cyberdots.mjs add server --target <dir>\``,
+    '- 升级同步：`node <repo>/scripts/cyberdots.mjs sync --target <dir>`（遇到宿主已修改文件会自动停止保护；如需覆盖请先评估 diff 并备份）',
+    '- 差异与校验：`node <repo>/scripts/cyberdots.mjs diff --target <dir>`、`node <repo>/scripts/cyberdots.mjs verify --target <dir> --profile production`',
     '',
     '## 2. 为用户配置 MCP 服务（Cursor / Claude Code / Codex）',
-    `1. 检查本机是否已有 LingGo 仓库；若无，可自动克隆 \`https://github.com/${repo}.git\` 到用户合适的工具目录（例如 ~/.local/share/linggo 或工程旁目录）。`,
+    `1. 检查本机是否已有 CyberDots 仓库；若无，可自动克隆 \`https://github.com/${repo}.git\` 到用户合适的工具目录（例如 ~/.local/share/cyberdots 或工程旁目录）。`,
     '2. 在客户端对应 MCP 配置中注册 stdio 服务（注意使用本机真实绝对路径，不要保留占位符）：',
     '   ```json',
     '   {',
     '     "mcpServers": {',
-    '       "linggo": {',
+    '       "cyberdots": {',
     '         "command": "node",',
-    '         "args": ["<LINGGO_REPO_ABS_PATH>/scripts/linggo-mcp.mjs"]',
+    '         "args": ["<CYBERDOTS_REPO_ABS_PATH>/scripts/cyberdots-mcp.mjs"]',
     '       }',
     '     }',
     '   }',
     '   ```',
-    `   - 可选环境变量 \`LINGGO_REGISTRY=${baseUrl}\` 以走远程静态 Registry 拉取最新版本。`,
-    '3. 配置后调用 `linggo_list_items` 验证连通，内置 6 个工具：`linggo_list_items`、`linggo_get_item`、`linggo_plan_install`、`linggo_add_items`、`linggo_sync`、`linggo_verify_and_diff`。',
+    `   - 可选环境变量 \`CYBERDOTS_REGISTRY=${baseUrl}\`（兼容 \`LINGGO_REGISTRY\`）以走远程静态 Registry 拉取最新版本；1.x 亦兼容 \`linggo-mcp.mjs\`。`,
+    '3. 配置后调用 `cyberdots_list_items`（或 `linggo_list_items`）验证连通。',
     '',
     '## 3. 品牌点阵 Logo 制作（当用户提供图片请求转换时）',
-    '- 读取仓库内 `skills/dot-matrix-logo/SKILL.md`，使用 `python3 <LINGGO_REPO_ABS_PATH>/scripts/dot-logo-tool.py`（`sample` -> `eval` -> `emit`）完成 7×7 高斯采样、IoU/Dice 复评与 SVG/TSX 组件导出。',
+    '- 读取仓库内 `skills/dot-matrix-logo/SKILL.md`，使用 `python3 <CYBERDOTS_REPO_ABS_PATH>/scripts/dot-logo-tool.py`（`sample` -> `eval` -> `emit`）完成 7×7 高斯采样、IoU/Dice 复评与 SVG/TSX 组件导出。',
     '',
     '## 4. Items（全部可安装模块，详情见 items/<id>.json）',
   ];
@@ -341,7 +341,7 @@ export async function buildItemPayload(id, repo, ref, registry, treePaths) {
 
   return {
     id,
-    version: registry.version || '1.8.0',
+    version: registry.version || '2.0.0',
     type: item.type,
     ownership: item.ownership || 'managed',
     description: item.description || '',

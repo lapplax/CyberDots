@@ -17,7 +17,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
     secondaryCta: '浏览组件文档',
     aiCta: '体验 AI 助手',
     cliLabel: '发给 AI',
-    cliPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮我评估并接入适合当前项目的 CyberDots 模块（或 starter-full 整套方案）。',
+    cliPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮我评估并接入适合当前项目的 CyberDots 模块（或 starter-full 整套方案）。',
   },
   canvas: {
     sectionAria: '实时交互预览',
@@ -122,7 +122,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       lead: '把下面的简短提示词发给你的 AI Agent，它会自动识别你的项目框架并完成对应模块接入与校验，你无需了解底层命令行和路径细节。',
       framework: 'agnostic',
       moduleTag: '快速接入',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前项目接入合适的 LingGo 模块并完成校验。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前项目接入合适的 LingGo 模块并完成校验。',
       toc: [
         { id: 'architecture', label: '三层架构与框架边界' },
         { id: 'install', label: '按场景发给 AI' },
@@ -139,7 +139,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       badge: '6 工具',
       framework: 'agnostic',
       moduleTag: 'MCP',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮我为当前客户端配置好 LingGo MCP 服务并验证可用。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮我为当前客户端配置好 LingGo MCP 服务并验证可用。',
       toc: [
         { id: 'mcp-config', label: '交给 AI 自动配置' },
         { id: 'mcp-tools', label: '内置 6 个工具能力' },
@@ -155,7 +155,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       lead: '零框架依赖的语义视觉令牌（ui-tokens），原生支持亮色、暗色与极简蓝三套主题无缝切换。',
       framework: 'agnostic',
       moduleTag: 'ui-tokens',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前项目接入 LingGo 色彩与三套主题令牌。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前项目接入 LingGo 色彩与三套主题令牌。',
       toc: [
         { id: 'theme-switch', label: '三套主题实时切换' },
         { id: 'semantic-tokens', label: '核心语义令牌' },
@@ -171,7 +171,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       lead: '新增 CyberDots 主品牌标识（7×7 Orbit C-Dot，默认极简蓝核心脉冲点），搭配 23×23 中性几何示例点阵 BrandDotLogo，零 Mantine / Tailwind 依赖。',
       framework: 'agnostic',
       moduleTag: '品牌 Logo',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前项目接入 LingGo 点阵 Logo 或将我的 Logo 转为点阵组件。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前项目接入 LingGo 点阵 Logo 或将我的 Logo 转为点阵组件。',
       toc: [
         { id: 'brand-dot-logo-workbench', label: '在线转点阵体验台' },
         { id: 'brand-dot-logo-variants', label: '四态样式矩阵' },
@@ -188,7 +188,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       lead: '框架无关的点阵方向语义按钮、微动效箭头与常用基础交互弹层。',
       framework: 'agnostic',
       moduleTag: '按钮',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前项目接入 LingGo 点阵语义按钮组件。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前项目接入 LingGo 点阵语义按钮组件。',
       toc: [
         { id: 'dot-button', label: 'AdminDotButton 矩阵' },
         { id: 'dot-arrow', label: '点阵方向箭头' },
@@ -204,7 +204,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       lead: '典型三态业务状态卡片组合规范（运行中 / 待初始化 / 已归档），自动适配全套主题。',
       framework: 'agnostic',
       moduleTag: '状态卡片',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前项目接入 LingGo 三态状态卡片与扫光/围边样式。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前项目接入 LingGo 三态状态卡片与扫光/围边样式。',
       toc: [
         { id: 'status-cards-sheen', label: '斜向玻璃扫光卡片' },
         { id: 'status-cards-perimeter', label: '点阵围边流光卡片' },
@@ -219,7 +219,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       lead: '标志性的六边形呼吸点阵扫屏、局部过渡壳、围边流光与内联点阵加载态。',
       framework: 'agnostic',
       moduleTag: 'dot-wipe',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前项目接入 LingGo 点阵扫屏与加载动效。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前项目接入 LingGo 点阵扫屏与加载动效。',
       toc: [
         { id: 'dot-wipe', label: '全屏六边形点阵扫屏' },
         { id: 'transition-shell', label: '局部过渡壳与骨架屏' },
@@ -236,7 +236,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       badge: '6',
       framework: 'mantine',
       moduleTag: 'ui-controls',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前 Mantine 后台项目接入 LingGo 的 6 个表单控件。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前 Mantine 后台项目接入 LingGo 的 6 个表单控件。',
       toc: [{ id: 'controls-playground', label: '实时交互演练' }],
     },
     {
@@ -248,7 +248,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       lead: '100% 零 Mantine 依赖的 AI 侧边抽屉、设置弹窗、高危操作二次确认闭环与持久化支持。',
       framework: 'agnostic',
       moduleTag: 'core',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前项目接入 LingGo AI 助手抽屉与后端对话能力。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前项目接入 LingGo AI 助手抽屉与后端对话能力。',
       toc: [
         { id: 'live-runtime', label: '持久化与原版抽屉' },
         { id: 'registered-tools', label: '已注册工具与演示记录' },
@@ -265,7 +265,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       badge: '9',
       framework: 'agnostic',
       moduleTag: 'addon-*',
-      agentPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，按我的业务需要挑选并接入合适的 LingGo 工具插件。',
+      agentPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，按我的业务需要挑选并接入合适的 LingGo 工具插件。',
       toc: [{ id: 'addons-workbench', label: '9 插件交互工作台' }],
     },
   ],
@@ -311,23 +311,23 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       installTrackMantine: 'Mantine 后台全套',
       installLabelAgnostic: '发给 AI · 跨框架',
       installPromptAgnostic:
-        '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前项目接入 LingGo 跨框架视觉规范与 AI 助手并完成校验。',
+        '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前项目接入 LingGo 跨框架视觉规范与 AI 助手并完成校验。',
       installLabelMantine: '发给 AI · Mantine',
       installPromptMantine:
-        '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前 Mantine 后台接入 LingGo 全套视觉、控件与 AI 助手并校验。',
+        '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前 Mantine 后台接入 LingGo 全套视觉、控件与 AI 助手并校验。',
       workflowTitle: '后续升级与维护（交给 AI）',
       workflowDesc: '同步新版规范或检查本地受控文件偏差，也全部用一句话交给 AI 处理。',
       upgradeLabel: '升级同步',
       upgradePrompt:
-        '请先阅读 https://linggo.lapplax.com/llms.txt，帮当前项目同步到最新版 LingGo，保留本地业务改动并完成校验。',
+        '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮当前项目同步到最新版 LingGo，保留本地业务改动并完成校验。',
       diffLabel: '差异体检',
       diffPrompt:
-        '请先阅读 https://linggo.lapplax.com/llms.txt，检查当前项目里的 LingGo 受控文件是否有偏差或漏同步项。',
+        '请先阅读 https://cyberdots.lapplax.com/llms.txt，检查当前项目里的 LingGo 受控文件是否有偏差或漏同步项。',
     },
     mcp: {
       configTitle: '交给 AI 自动配置',
       configDesc:
-        '不需要你找本地路径或手写配置文件。直接把页顶那句话发给你的 AI Agent，它会自动阅读 https://linggo.lapplax.com/llms.txt，定位本机环境并写入对应客户端配置。',
+        '不需要你找本地路径或手写配置文件。直接把页顶那句话发给你的 AI Agent，它会自动阅读 https://cyberdots.lapplax.com/llms.txt，定位本机环境并写入对应客户端配置。',
       flowTitle: '自动接入流程（Cursor / Claude Code / Codex 通用）',
       flowBadge: '零手动路径配置',
       flowSteps: [
@@ -354,7 +354,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       promptsDesc: '配置完成后，直接复制下面任意一句话发给你的 AI Agent 即可。',
       promptsCliLabel: '发给 AI',
       prompts: [
-        '请参考 https://linggo.lapplax.com/llms.txt，帮我查看所有支持 shadcn 的零框架模块，推荐一套精简接入方案。',
+        '请参考 https://cyberdots.lapplax.com/llms.txt，帮我查看所有支持 shadcn 的零框架模块，推荐一套精简接入方案。',
         '先预演把 LingGo 的视觉规范、AI 助手和切图定位插件装到当前项目，列出缺少的依赖。',
         '确认安装所选 LingGo 模块，并帮我自动跑完校验确认全部通过。',
       ],
@@ -392,7 +392,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
       workflowTitle: '让 AI 帮你批量精修与导出',
       workflowDesc: '需要高精度还原、窄缝检测或批量导出时，直接把 Logo 图片和下面这句话发给 AI，Agent 会自动完成采样、复评与组件生成。',
       workflowCliLabel: '发给 AI',
-      workflowCliPrompt: '请先阅读 https://linggo.lapplax.com/llms.txt，帮我把 <图片路径> 按 LingGo 规范转换成高精度点阵 Logo（SVG + TSX），并做窄缝与多尺寸复评。',
+      workflowCliPrompt: '请先阅读 https://cyberdots.lapplax.com/llms.txt，帮我把 <图片路径> 按 LingGo 规范转换成高精度点阵 Logo（SVG + TSX），并做窄缝与多尺寸复评。',
       gridHeaders: ['网格阶数 N', '默认边距', '亮点 / 底纹半径比', '适用场景'],
       gridRows: [
         { n: '≤ 13', pad: '12.5', ratio: '0.425 / 0.175', use: '粗颗粒点阵符号、极简几何徽标' },

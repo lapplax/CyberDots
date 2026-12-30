@@ -149,9 +149,9 @@ export function DocsGettingStartedAndMcp({
               <Accordion.Panel>
                 <Text size="xs" c="dimmed" style={{ lineHeight: 1.7 }}>
                   {copy.docs.mcp.manualTextPrefix}
-                  <code>https://linggo.lapplax.com/index.json</code>
+                  <code>https://cyberdots.lapplax.com/index.json</code>
                   {copy.docs.mcp.manualTextMiddle}
-                  <code>https://linggo.lapplax.com/llms.txt</code>
+                  <code>https://cyberdots.lapplax.com/llms.txt</code>
                   {copy.docs.mcp.manualTextSuffix}
                 </Text>
               </Accordion.Panel>

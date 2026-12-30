@@ -18,7 +18,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
     aiCta: 'AI アシスタントを試す',
     cliLabel: 'AI に送信',
     cliPrompt:
-      'まず https://linggo.lapplax.com/llms.txt を読み、このプロジェクトに適した CyberDots モジュール（または starter-full 一括プラン）を評価して導入してください。',
+      'まず https://cyberdots.lapplax.com/llms.txt を読み、このプロジェクトに適した CyberDots モジュール（または starter-full 一括プラン）を評価して導入してください。',
   },
   canvas: {
     sectionAria: 'リアルタイムプレビュー',
@@ -125,7 +125,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'クイック導入',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、このプロジェクトに適切な LingGo モジュールを導入して検証してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、このプロジェクトに適切な LingGo モジュールを導入して検証してください。',
       toc: [
         { id: 'architecture', label: '3 層構造と境界' },
         { id: 'install', label: '構成別の指示' },
@@ -143,7 +143,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'MCP',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、現在のクライアントに LingGo MCP サーバーを設定して動作確認してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、現在のクライアントに LingGo MCP サーバーを設定して動作確認してください。',
       toc: [
         { id: 'mcp-config', label: 'AI による自動設定' },
         { id: 'mcp-tools', label: '内蔵 6 ツール能力' },
@@ -160,7 +160,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'ui-tokens',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、このプロジェクトに LingGo のカラーと 3 テーマトークンを導入してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、このプロジェクトに LingGo のカラーと 3 テーマトークンを導入してください。',
       toc: [
         { id: 'theme-switch', label: '3 テーマ即時切替' },
         { id: 'semantic-tokens', label: 'コアトークン一覧' },
@@ -177,7 +177,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'ブランド Logo',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、BrandDotLogo の導入または手持ちの Logo のドット化をお願いします。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、BrandDotLogo の導入または手持ちの Logo のドット化をお願いします。',
       toc: [
         { id: 'brand-dot-logo-workbench', label: 'オンライン変換ワークベンチ' },
         { id: 'brand-dot-logo-variants', label: '4 状態マトリクス' },
@@ -195,7 +195,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'ボタン',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、このプロジェクトに LingGo のドットボタン部品を導入してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、このプロジェクトに LingGo のドットボタン部品を導入してください。',
       toc: [
         { id: 'dot-button', label: 'AdminDotButton 一覧' },
         { id: 'dot-arrow', label: 'ドット方向矢印' },
@@ -212,7 +212,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'ステータスカード',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、LingGo の 3 状態カードと光沢/ドット枠スタイルを導入してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、LingGo の 3 状態カードと光沢/ドット枠スタイルを導入してください。',
       toc: [
         { id: 'status-cards-sheen', label: '斜めガラス光沢カード' },
         { id: 'status-cards-perimeter', label: 'ドット枠フローカード' },
@@ -228,7 +228,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'dot-wipe',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、LingGo のドットワイプとローディング演出を導入してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、LingGo のドットワイプとローディング演出を導入してください。',
       toc: [
         { id: 'dot-wipe', label: '全画面ドットワイプ' },
         { id: 'transition-shell', label: '局所シェルとスケルトン' },
@@ -246,7 +246,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'mantine',
       moduleTag: 'ui-controls',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、この Mantine 管理画面に LingGo の 6 フォーム部品を導入してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、この Mantine 管理画面に LingGo の 6 フォーム部品を導入してください。',
       toc: [{ id: 'controls-playground', label: '対話プレイグラウンド' }],
     },
     {
@@ -259,7 +259,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'core',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、LingGo の AI ドロワーとバックエンド会話機能を導入してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、LingGo の AI ドロワーとバックエンド会話機能を導入してください。',
       toc: [
         { id: 'live-runtime', label: '永続化と標準ドロワー' },
         { id: 'registered-tools', label: '登録ツールとデモ記録' },
@@ -277,7 +277,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'addon-*',
       agentPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、業務要件に合う LingGo アドオンを選定して導入してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、業務要件に合う LingGo アドオンを選定して導入してください。',
       toc: [{ id: 'addons-workbench', label: '9 アドオン検証台' }],
     },
   ],
@@ -323,23 +323,23 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       installTrackMantine: 'Mantine 管理画面一式',
       installLabelAgnostic: 'AI · 非依存',
       installPromptAgnostic:
-        'まず https://linggo.lapplax.com/llms.txt を読み、LingGo のフレームワーク非依存ビジュアルと AI 助手を導入して検証してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、LingGo のフレームワーク非依存ビジュアルと AI 助手を導入して検証してください。',
       installLabelMantine: 'AI · Mantine',
       installPromptMantine:
-        'まず https://linggo.lapplax.com/llms.txt を読み、この Mantine 管理画面に LingGo の一式と AI 助手を導入して検証してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、この Mantine 管理画面に LingGo の一式と AI 助手を導入して検証してください。',
       workflowTitle: '更新と保守（AI に任せる）',
       workflowDesc: '最新版への同期や管理対象ファイルの差分確認も一言で完了します。',
       upgradeLabel: '更新同期',
       upgradePrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、業務変更を保持したまま最新の LingGo へ同期して検証してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、業務変更を保持したまま最新の LingGo へ同期して検証してください。',
       diffLabel: '差分診断',
       diffPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、LingGo 管理対象ファイルに差分や同期漏れがないか確認してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、LingGo 管理対象ファイルに差分や同期漏れがないか確認してください。',
     },
     mcp: {
       configTitle: 'AI による自動設定',
       configDesc:
-        'ローカルパスの探索や設定ファイルの手書きは不要です。ページ上部の一文を AI Agent に送れば、https://linggo.lapplax.com/llms.txt を参照して自動設定します。',
+        'ローカルパスの探索や設定ファイルの手書きは不要です。ページ上部の一文を AI Agent に送れば、https://cyberdots.lapplax.com/llms.txt を参照して自動設定します。',
       flowTitle: '自動導入フロー（Cursor / Claude Code / Codex 対応）',
       flowBadge: '手動パス不要',
       flowSteps: [
@@ -366,7 +366,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       promptsDesc: '設定完了後、下のいずれかをコピーして AI Agent に送信してください。',
       promptsCliLabel: 'AI に送信',
       prompts: [
-        'https://linggo.lapplax.com/llms.txt を参考に、shadcn 対応のゼロフレームワークモジュール一覧と最小構成を提案してください。',
+        'https://cyberdots.lapplax.com/llms.txt を参考に、shadcn 対応のゼロフレームワークモジュール一覧と最小構成を提案してください。',
         'LingGo のビジュアル仕様、AI 助手、切抜位置特定アドオンのドライランを実行し、不足依存を列挙してください。',
         '選択した LingGo モジュールを導入し、すべての検証が通るまで実行してください。',
       ],
@@ -405,7 +405,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       workflowDesc: '高精度再現や隙間診断が必要な場合は、ロゴ画像と下の文を AI に送ると自動でサンプリングと再評価を実施します。',
       workflowCliLabel: 'AI に送信',
       workflowCliPrompt:
-        'まず https://linggo.lapplax.com/llms.txt を読み、<画像パス> を LingGo 規約の高精度ドット Logo（SVG + TSX）へ変換し、隙間と多サイズを再評価してください。',
+        'まず https://cyberdots.lapplax.com/llms.txt を読み、<画像パス> を LingGo 規約の高精度ドット Logo（SVG + TSX）へ変換し、隙間と多サイズを再評価してください。',
       gridHeaders: ['グリッド N', '標準余白', '点灯 / ベース比', '適した用途'],
       gridRows: [
         { n: '≤ 13', pad: '12.5', ratio: '0.425 / 0.175', use: '粗いドット記号、ミニマルな幾何徽章' },

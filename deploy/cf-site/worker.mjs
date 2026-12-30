@@ -1,7 +1,7 @@
 /**
- * LingGo Full Website + Public Static Registry Cloudflare Worker
+ * CyberDots Full Website + Public Static Registry Cloudflare Worker
  *
- * Serves on `https://linggo.lapplax.com`:
+ * Serves on `https://cyberdots.lapplax.com` (with legacy alias `https://linggo.lapplax.com`):
  * 1. Showcase Website Static Assets (`env.ASSETS`: `/` + `/_next/*` + `/uploads/demo-samples/*`)
  * 2. Public Static Registry API (`/index.json`, `/registry.json`, `/llms.txt`, `/items/*.json`, `/healthz`)
  * 3. Cloudflare Workers-compatible Interactive Demo APIs (`/api/demo/*`, `/api/linggo/*`)
@@ -35,7 +35,7 @@ export default {
     const ref = env.GITHUB_REF || DEFAULT_REF;
 
     if (pathname === '/healthz') {
-      return jsonResponse({ ok: true, service: 'linggo', ref, website: true }, 200, 'no-store');
+      return jsonResponse({ ok: true, service: 'cyberdots', ref, website: true }, 200, 'no-store');
     }
 
     // Demo & LingGo interactive showcase API routes

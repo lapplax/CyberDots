@@ -48,7 +48,7 @@ export interface AddonsWbCopy {
   aiPromptQa: string;
 }
 
-const LLMS_URL = 'https://linggo.lapplax.com/llms.txt';
+const LLMS_URL = 'https://cyberdots.lapplax.com/llms.txt';
 
 export const WB_COPY: Record<SiteLocale, AddonsWbCopy> = {
   zh_CN: {

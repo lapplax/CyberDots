@@ -233,7 +233,7 @@ export async function handleApiRequest(request, env) {
         ok: true,
         config: {
           configured: true,
-          apiBaseUrl: 'https://linggo.lapplax.com/api/linggo (在线演示沙箱)',
+          apiBaseUrl: 'https://cyberdots.lapplax.com/api/linggo (在线演示沙箱)',
           apiKeyMasked: 'sandbox-demo-mode',
           model: 'linggo-showcase-sandbox',
           visionEnabled: true,

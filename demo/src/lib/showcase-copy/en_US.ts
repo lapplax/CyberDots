@@ -18,7 +18,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
     aiCta: 'Try AI Assistant',
     cliLabel: 'Send to AI',
     cliPrompt:
-      'Please read https://linggo.lapplax.com/llms.txt first, then evaluate and integrate the right CyberDots modules (or starter-full preset) for this project.',
+      'Please read https://cyberdots.lapplax.com/llms.txt first, then evaluate and integrate the right CyberDots modules (or starter-full preset) for this project.',
   },
   canvas: {
     sectionAria: 'Live interactive preview',
@@ -125,7 +125,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'Quick Setup',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate the appropriate LingGo modules into this project and verify them.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate the appropriate LingGo modules into this project and verify them.',
       toc: [
         { id: 'architecture', label: 'Architecture & Boundaries' },
         { id: 'install', label: 'Prompts by Stack' },
@@ -143,7 +143,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'MCP',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then configure and verify the LingGo MCP server for my client.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then configure and verify the LingGo MCP server for my client.',
       toc: [
         { id: 'mcp-config', label: 'Auto-Configure via AI' },
         { id: 'mcp-tools', label: '6 Built-in Tool Capabilities' },
@@ -160,7 +160,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'ui-tokens',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate LingGo colors and three-theme tokens into this project.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo colors and three-theme tokens into this project.',
       toc: [
         { id: 'theme-switch', label: 'Live Theme Switching' },
         { id: 'semantic-tokens', label: 'Core Semantic Tokens' },
@@ -177,7 +177,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'Brand Logo',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate BrandDotLogo or convert my logo into a dot-matrix component.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate BrandDotLogo or convert my logo into a dot-matrix component.',
       toc: [
         { id: 'brand-dot-logo-workbench', label: 'Dot-Matrix Workbench' },
         { id: 'brand-dot-logo-variants', label: 'Four-Variant Matrix' },
@@ -195,7 +195,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'Buttons',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate LingGo dot semantic button components into this project.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo dot semantic button components into this project.',
       toc: [
         { id: 'dot-button', label: 'AdminDotButton Matrix' },
         { id: 'dot-arrow', label: 'Dot Direction Arrow' },
@@ -212,7 +212,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'Status Cards',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate LingGo three-state status cards with sheen and perimeter styles.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo three-state status cards with sheen and perimeter styles.',
       toc: [
         { id: 'status-cards-sheen', label: 'Diagonal Glass Sheen Cards' },
         { id: 'status-cards-perimeter', label: 'Dotted Perimeter Glow Cards' },
@@ -228,7 +228,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'dot-wipe',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate LingGo dot-wipe and loading effects into this project.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo dot-wipe and loading effects into this project.',
       toc: [
         { id: 'dot-wipe', label: 'Full-Screen Dot Wipe' },
         { id: 'transition-shell', label: 'Transition Shell & Skeleton' },
@@ -246,7 +246,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'mantine',
       moduleTag: 'ui-controls',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate LingGo’s 6 Mantine admin form controls into this project.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo’s 6 Mantine admin form controls into this project.',
       toc: [{ id: 'controls-playground', label: 'Interactive Playground' }],
     },
     {
@@ -259,7 +259,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'core',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate the LingGo AI drawer and backend conversation flow.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate the LingGo AI drawer and backend conversation flow.',
       toc: [
         { id: 'live-runtime', label: 'Persistence & Native Drawer' },
         { id: 'registered-tools', label: 'Tools & Demo Notes' },
@@ -277,7 +277,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       framework: 'agnostic',
       moduleTag: 'addon-*',
       agentPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then help select and integrate the right LingGo addons for my workflow.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then help select and integrate the right LingGo addons for my workflow.',
       toc: [{ id: 'addons-workbench', label: '9-Addon Workbench' }],
     },
   ],
@@ -323,23 +323,23 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       installTrackMantine: 'Full Mantine Admin',
       installLabelAgnostic: 'AI · Agnostic',
       installPromptAgnostic:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate LingGo’s framework-agnostic visuals and AI assistant and verify.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate LingGo’s framework-agnostic visuals and AI assistant and verify.',
       installLabelMantine: 'AI · Mantine',
       installPromptMantine:
-        'Please read https://linggo.lapplax.com/llms.txt first, then integrate the full LingGo Mantine visuals, controls, and AI assistant and verify.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then integrate the full LingGo Mantine visuals, controls, and AI assistant and verify.',
       workflowTitle: 'Upgrades & Maintenance (via AI)',
       workflowDesc: 'Sync updates or inspect local managed-file drift with a single prompt.',
       upgradeLabel: 'Sync Upgrade',
       upgradePrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then upgrade this project to the latest LingGo while preserving local business edits and verify.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then upgrade this project to the latest LingGo while preserving local business edits and verify.',
       diffLabel: 'Drift Check',
       diffPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then inspect whether any managed LingGo files in this project have drifted or missed updates.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then inspect whether any managed LingGo files in this project have drifted or missed updates.',
     },
     mcp: {
       configTitle: 'Auto-Configure via AI',
       configDesc:
-        'No need to locate paths or edit config files manually. Send the prompt at the top to your AI Agent; it reads https://linggo.lapplax.com/llms.txt and writes your client config.',
+        'No need to locate paths or edit config files manually. Send the prompt at the top to your AI Agent; it reads https://cyberdots.lapplax.com/llms.txt and writes your client config.',
       flowTitle: 'Automated Setup Flow (Cursor / Claude Code / Codex)',
       flowBadge: 'Zero manual paths',
       flowSteps: [
@@ -366,7 +366,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       promptsDesc: 'After setup, copy any line below and send it to your AI Agent.',
       promptsCliLabel: 'Send to AI',
       prompts: [
-        'Using https://linggo.lapplax.com/llms.txt, list all zero-framework modules compatible with shadcn and recommend a minimal setup.',
+        'Using https://cyberdots.lapplax.com/llms.txt, list all zero-framework modules compatible with shadcn and recommend a minimal setup.',
         'Dry-run installing LingGo visuals, AI assistant, and slice-matching addon into this project and list missing dependencies.',
         'Confirm installing the selected LingGo modules and run verification until everything passes.',
       ],
@@ -405,7 +405,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       workflowDesc: 'For high-precision restoration, gap checks, or batch export, send your logo image with the prompt below to your AI Agent.',
       workflowCliLabel: 'Send to AI',
       workflowCliPrompt:
-        'Please read https://linggo.lapplax.com/llms.txt first, then convert <image-path> into a precision LingGo dot-matrix logo (SVG + TSX) with gap and multi-size checks.',
+        'Please read https://cyberdots.lapplax.com/llms.txt first, then convert <image-path> into a precision LingGo dot-matrix logo (SVG + TSX) with gap and multi-size checks.',
       gridHeaders: ['Grid N', 'Default Pad', 'Highlight / Base Ratio', 'Best For'],
       gridRows: [
         { n: '≤ 13', pad: '12.5', ratio: '0.425 / 0.175', use: 'Chunky dot symbols, minimalist geometric badges' },
