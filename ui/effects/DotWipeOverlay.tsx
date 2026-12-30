@@ -11,7 +11,7 @@ export function triggerDotWipe() {
   window.dispatchEvent(new CustomEvent(DOT_WIPE_EVENT));
 }
 
-const WIPE_STEP = 18;
+const DEFAULT_WIPE_STEP = 14;
 const WIPE_SPREAD = 0.6;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const easeInOutCubic = (k: number) =>
@@ -26,6 +26,8 @@ export interface DotWipeOverlayProps {
   excludeTopRef?: RefObject<HTMLElement | null>;
   /** 全视口模式下自动避开顶部导航栏的 CSS 选择器 */
   excludeTopSelector?: string;
+  /** 六边形点阵间距（决定单点直径与密度），默认 14（范围 8~32） */
+  dotStep?: number;
 }
 
 /** 兼容旧版 Props 类型别称 */
@@ -42,6 +44,7 @@ export function DotWipeOverlay({
   contained = false,
   excludeTopRef,
   excludeTopSelector,
+  dotStep = DEFAULT_WIPE_STEP,
 }: DotWipeOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -84,11 +87,12 @@ export function DotWipeOverlay({
     const ink = bodyStyle.backgroundColor || '#121316';
     const lit = bodyStyle.color || '#f4f5f7';
 
+    const step = clamp(Number.isFinite(dotStep) ? dotStep : DEFAULT_WIPE_STEP, 8, 32);
     const ox = W / 2;
     const oy = H / 2;
     const far = Math.hypot(ox, oy);
-    const R = WIPE_STEP * 0.72;
-    const rowH = WIPE_STEP * 0.866;
+    const R = step * 0.72;
+    const rowH = step * 0.866;
     const dur = 580;
     const t0 = performance.now();
 
@@ -109,8 +113,8 @@ export function DotWipeOverlay({
       const p = Math.min(1, (t - t0) / dur);
       const big = new Path2D();
       const spark = new Path2D();
-      for (let y = 0, row = 0; y < H + WIPE_STEP; y += rowH, row++) {
-        for (let x = row % 2 ? WIPE_STEP / 2 : 0; x < W + WIPE_STEP; x += WIPE_STEP) {
+      for (let y = 0, row = 0; y < H + step; y += rowH, row++) {
+        for (let x = row % 2 ? step / 2 : 0; x < W + step; x += step) {
           const d = Math.hypot(x - ox, y - oy) / far;
           const k = clamp(p * (1 + WIPE_SPREAD) - d * WIPE_SPREAD, 0, 1);
           const e = easeInOutCubic(k);
@@ -119,8 +123,8 @@ export function DotWipeOverlay({
             big.moveTo(x + r, y);
             big.arc(x, y, r, 0, Math.PI * 2);
           }
-          const g = Math.sin(k * Math.PI) * WIPE_STEP * 0.13;
-          if (g > 0.4) {
+          const g = Math.sin(k * Math.PI) * step * 0.11;
+          if (g > 0.3) {
             spark.moveTo(x + g, y);
             spark.arc(x, y, g, 0, Math.PI * 2);
           }
@@ -145,7 +149,7 @@ export function DotWipeOverlay({
       window.clearTimeout(timer);
       finish();
     };
-  }, [triggerKey, contained, excludeTopRef, excludeTopSelector]);
+  }, [triggerKey, contained, excludeTopRef, excludeTopSelector, dotStep]);
 
   return (
     <canvas
