@@ -310,9 +310,46 @@ export function computeMadAtOffset(
   earlyAbortSum: number
 ): number {
   const len = samples.length;
+  if (len === 0) return 255;
   const baseOff = (oy * rw + ox) << 2;
   let sum = 0;
-  for (let i = 0; i < len; i += 4) {
+  {
+    const idx = baseOff + samples[0];
+    const dr = rd[idx] - samples[1];
+    const dg = rd[idx + 1] - samples[2];
+    const db = rd[idx + 2] - samples[3];
+    sum += (dr < 0 ? -dr : dr) + (dg < 0 ? -dg : dg) + (db < 0 ? -db : db);
+    if (sum > earlyAbortSum) return 255;
+  }
+  let i = 4;
+  for (; i + 12 < len; i += 16) {
+    let idx = baseOff + samples[i];
+    let dr = rd[idx] - samples[i + 1];
+    let dg = rd[idx + 1] - samples[i + 2];
+    let db = rd[idx + 2] - samples[i + 3];
+    sum += (dr < 0 ? -dr : dr) + (dg < 0 ? -dg : dg) + (db < 0 ? -db : db);
+
+    idx = baseOff + samples[i + 4];
+    dr = rd[idx] - samples[i + 5];
+    dg = rd[idx + 1] - samples[i + 6];
+    db = rd[idx + 2] - samples[i + 7];
+    sum += (dr < 0 ? -dr : dr) + (dg < 0 ? -dg : dg) + (db < 0 ? -db : db);
+
+    idx = baseOff + samples[i + 8];
+    dr = rd[idx] - samples[i + 9];
+    dg = rd[idx + 1] - samples[i + 10];
+    db = rd[idx + 2] - samples[i + 11];
+    sum += (dr < 0 ? -dr : dr) + (dg < 0 ? -dg : dg) + (db < 0 ? -db : db);
+
+    idx = baseOff + samples[i + 12];
+    dr = rd[idx] - samples[i + 13];
+    dg = rd[idx + 1] - samples[i + 14];
+    db = rd[idx + 2] - samples[i + 15];
+    sum += (dr < 0 ? -dr : dr) + (dg < 0 ? -dg : dg) + (db < 0 ? -db : db);
+
+    if (sum > earlyAbortSum) return 255;
+  }
+  for (; i < len; i += 4) {
     const idx = baseOff + samples[i];
     const dr = rd[idx] - samples[i + 1];
     const dg = rd[idx + 1] - samples[i + 2];
@@ -399,6 +436,7 @@ export function matchSliceWithPyramids(
     );
     const sampleCount = samples.length >> 2;
     if (sampleCount === 0) return null;
+    const earlyScale = sampleCount * 3;
 
     const maxX = Math.max(0, rl.width - sl.width);
     const maxY = Math.max(0, rl.height - sl.height);
@@ -415,7 +453,7 @@ export function matchSliceWithPyramids(
           continue;
         }
         const worst = peaks.length >= peakLimit ? peaks[peaks.length - 1].mad : 255;
-        const mad = computeMadAtOffset(rl.data, rl.width, samples, x, y, worst * sampleCount * 3 + 1);
+        const mad = computeMadAtOffset(rl.data, rl.width, samples, x, y, worst * earlyScale + 1);
         if (peaks.length < peakLimit || mad < worst) {
           insertPeakSorted(peaks, { x, y, mad }, peakLimit);
         }
@@ -434,6 +472,7 @@ export function matchSliceWithPyramids(
     );
     const sampleCount = samples.length >> 2;
     if (sampleCount === 0) return null;
+    const earlyScale = sampleCount * 3;
 
     const maxX = Math.max(0, rl.width - sl.width);
     const maxY = Math.max(0, rl.height - sl.height);
@@ -463,7 +502,7 @@ export function matchSliceWithPyramids(
             continue;
           }
           const worst = nextPeaks.length >= peakLimit ? nextPeaks[nextPeaks.length - 1].mad : 255;
-          const mad = computeMadAtOffset(rl.data, rl.width, samples, x, y, worst * sampleCount * 3 + 1);
+          const mad = computeMadAtOffset(rl.data, rl.width, samples, x, y, worst * earlyScale + 1);
           if (nextPeaks.length < peakLimit || mad < worst) {
             insertPeakSorted(nextPeaks, { x, y, mad }, peakLimit);
           }

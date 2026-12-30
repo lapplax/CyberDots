@@ -9,10 +9,16 @@ import {
   type RawImage,
   type SliceMatchResult,
 } from './pyramid-core';
-import { runParallelWorkers } from './matcher-worker';
+import {
+  getVisionLocatePoolSize,
+  runParallelWorkers,
+  shutdownVisionLocatePool,
+} from './matcher-worker';
 
 export {
   cropRgba,
+  getVisionLocatePoolSize,
+  shutdownVisionLocatePool,
   type MatchedRect,
   type RawImage,
   type SliceMatchResult,

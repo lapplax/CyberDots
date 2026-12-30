@@ -30,7 +30,7 @@ export interface ActiveAgentRun {
   startedAt: number;
   status: AgentRunStatus;
   abortController: AbortController;
-  eventEntries: ActiveRunEventEntry[];
+  readonly eventEntries: ActiveRunEventEntry[];
   eventEntriesBytes: number;
   nextSeq: number;
   pendingVerifyRequests: Map<string, ClientVerifyRequestEvent>;
@@ -44,6 +44,105 @@ const MAX_EVENT_ENTRIES_BYTES = 4 * 1024 * 1024;
 const HEARTBEAT_INTERVAL_MS = 20_000;
 const sharedTextEncoder = new TextEncoder();
 const HEARTBEAT_BYTES = sharedTextEncoder.encode('\n');
+
+class RunEventRingBuffer {
+  private readonly slots: Array<ActiveRunEventEntry | undefined>;
+  private readonly capacity: number;
+  private readonly maxBytes: number;
+  private head = 0;
+  private count = 0;
+  private totalBytes = 0;
+  private cachedSnapshot: ActiveRunEventEntry[] | null = null;
+
+  constructor(capacity = MAX_EVENT_ENTRIES, maxBytes = MAX_EVENT_ENTRIES_BYTES) {
+    this.capacity = capacity;
+    this.maxBytes = maxBytes;
+    this.slots = new Array<ActiveRunEventEntry | undefined>(capacity);
+  }
+
+  get length(): number {
+    return this.count;
+  }
+
+  get bytes(): number {
+    return this.totalBytes;
+  }
+
+  push(entry: ActiveRunEventEntry): void {
+    this.cachedSnapshot = null;
+
+    if (this.count === this.capacity) {
+      const evicted = this.slots[this.head]!;
+      this.totalBytes = Math.max(0, this.totalBytes - evicted.bytes);
+      this.slots[this.head] = undefined;
+      this.head = (this.head + 1) % this.capacity;
+      this.count -= 1;
+    }
+
+    const tail = (this.head + this.count) % this.capacity;
+    this.slots[tail] = entry;
+    this.count += 1;
+    this.totalBytes += entry.bytes;
+
+    while (this.totalBytes > this.maxBytes && this.count > 1) {
+      const evicted = this.slots[this.head]!;
+      this.totalBytes = Math.max(0, this.totalBytes - evicted.bytes);
+      this.slots[this.head] = undefined;
+      this.head = (this.head + 1) % this.capacity;
+      this.count -= 1;
+    }
+  }
+
+  forEachAfterSeq(
+    afterSeq: number,
+    fn: (entry: ActiveRunEventEntry) => boolean
+  ): void {
+    if (this.count === 0) return;
+    const firstSeq = this.slots[this.head]!.seq;
+    const lastIdx = (this.head + this.count - 1) % this.capacity;
+    const lastSeq = this.slots[lastIdx]!.seq;
+
+    let startOffset = 0;
+    if (afterSeq > 0 && afterSeq >= firstSeq) {
+      if (afterSeq >= lastSeq) return;
+      if (lastSeq - firstSeq + 1 === this.count) {
+        startOffset = afterSeq - firstSeq + 1;
+      } else {
+        let lo = 0;
+        let hi = this.count;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          const entry = this.slots[(this.head + mid) % this.capacity]!;
+          if (entry.seq <= afterSeq) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
+        startOffset = lo;
+      }
+    }
+
+    for (let i = startOffset; i < this.count; i += 1) {
+      const entry = this.slots[(this.head + i) % this.capacity]!;
+      if (!fn(entry)) break;
+    }
+  }
+
+  toArray(): ActiveRunEventEntry[] {
+    if (this.cachedSnapshot) {
+      return this.cachedSnapshot;
+    }
+    const out = new Array<ActiveRunEventEntry>(this.count);
+    for (let i = 0; i < this.count; i += 1) {
+      out[i] = this.slots[(this.head + i) % this.capacity]!;
+    }
+    this.cachedSnapshot = out;
+    return out;
+  }
+}
+
+const runRingMap = new WeakMap<ActiveAgentRun, RunEventRingBuffer>();
 
 const globalStore = globalThis as typeof globalThis & {
   __linggoAgentRunManager?: Map<number, ActiveAgentRun>;
@@ -62,48 +161,6 @@ function encodeStreamEntry(entry: ActiveRunEventEntry): Uint8Array {
     entry.bytes = entry.encoded.byteLength;
   }
   return entry.encoded;
-}
-
-function appendRunEventEntry(run: ActiveAgentRun, entry: ActiveRunEventEntry): void {
-  run.eventEntries.push(entry);
-  run.eventEntriesBytes += entry.bytes;
-  if (
-    run.eventEntries.length > MAX_EVENT_ENTRIES ||
-    run.eventEntriesBytes > MAX_EVENT_ENTRIES_BYTES
-  ) {
-    let removeCount = 0;
-    let freedBytes = 0;
-    while (
-      run.eventEntries.length - removeCount > MAX_EVENT_ENTRIES ||
-      (run.eventEntriesBytes - freedBytes > MAX_EVENT_ENTRIES_BYTES &&
-        run.eventEntries.length - removeCount > 1)
-    ) {
-      freedBytes += run.eventEntries[removeCount].bytes;
-      removeCount += 1;
-    }
-    if (removeCount > 0) {
-      run.eventEntries.splice(0, removeCount);
-      run.eventEntriesBytes = Math.max(0, run.eventEntriesBytes - freedBytes);
-    }
-  }
-}
-
-function findFirstSeqGreaterThan(
-  entries: ReadonlyArray<ActiveRunEventEntry>,
-  afterSeq: number
-): number {
-  if (afterSeq <= 0 || entries.length === 0) return 0;
-  let lo = 0;
-  let hi = entries.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (entries[mid].seq <= afterSeq) {
-      lo = mid + 1;
-    } else {
-      hi = mid;
-    }
-  }
-  return lo;
 }
 
 export function getActiveRun(
@@ -144,21 +201,30 @@ export function createActiveRun(params: {
     prev.subscribers.clear();
   }
 
-  const run: ActiveAgentRun = {
+  const ring = new RunEventRingBuffer(MAX_EVENT_ENTRIES, MAX_EVENT_ENTRIES_BYTES);
+  const run = {
     runId: params.runId || `run_${crypto.randomBytes(8).toString('hex')}`,
     conversationId: params.conversationId,
     ownerSub: params.ownerSub,
     siteId: parseScopeIdOrThrow(params.siteId),
     userMessageId: params.userMessageId,
     startedAt: Date.now(),
-    status: 'running',
+    status: 'running' as AgentRunStatus,
     abortController: new AbortController(),
-    eventEntries: [],
     eventEntriesBytes: 0,
     nextSeq: 1,
-    pendingVerifyRequests: new Map(),
-    subscribers: new Set(),
-  };
+    pendingVerifyRequests: new Map<string, ClientVerifyRequestEvent>(),
+    subscribers: new Set<RunSubscriber>(),
+  } as ActiveAgentRun;
+
+  Object.defineProperty(run, 'eventEntries', {
+    enumerable: true,
+    configurable: true,
+    get() {
+      return ring.toArray();
+    },
+  });
+  runRingMap.set(run, ring);
 
   map.set(params.conversationId, run);
   return run;
@@ -178,7 +244,12 @@ export function emitRunEvent(run: ActiveAgentRun, event: AgentStreamEvent): void
     encoded: preEncoded,
     bytes: preEncoded.byteLength,
   };
-  appendRunEventEntry(run, entry);
+
+  const ring = runRingMap.get(run);
+  if (ring) {
+    ring.push(entry);
+    run.eventEntriesBytes = ring.bytes;
+  }
 
   for (const sub of run.subscribers) {
     try {
@@ -219,17 +290,24 @@ export function subscribeToRun(
       : 0;
 
   const replayedVerifyIds = new Set<string>();
-  const startIdx = findFirstSeqGreaterThan(run.eventEntries, afterSeq);
-  for (let i = startIdx; i < run.eventEntries.length; i += 1) {
-    const entry = run.eventEntries[i];
-    if (entry.event.type === 'client_verify_request') {
-      replayedVerifyIds.add(entry.event.requestId);
-    }
-    try {
-      subscriber.onEvent(entry.event, encodeStreamEntry(entry));
-    } catch {
-      return () => {};
-    }
+  let subscriberFailed = false;
+  const ring = runRingMap.get(run);
+  if (ring) {
+    ring.forEachAfterSeq(afterSeq, (entry) => {
+      if (entry.event.type === 'client_verify_request') {
+        replayedVerifyIds.add(entry.event.requestId);
+      }
+      try {
+        subscriber.onEvent(entry.event, encodeStreamEntry(entry));
+        return true;
+      } catch {
+        subscriberFailed = true;
+        return false;
+      }
+    });
+  }
+  if (subscriberFailed) {
+    return () => {};
   }
 
   for (const verifyEvt of run.pendingVerifyRequests.values()) {
