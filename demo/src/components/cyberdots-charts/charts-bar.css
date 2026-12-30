@@ -1,0 +1,478 @@
+/* ============================================================================
+   CyberDots Charts Bar — Vertical Bar Grid, Overlays, Ref Lines & Tooltips
+   ============================================================================ */
+
+.cyberdots-chart-shell {
+  position: relative;
+  padding-top: var(--cyberdots-chart-shell-pt, 28px);
+  overflow: visible;
+}
+
+.cyberdots-chart-grid {
+  position: relative;
+  display: grid;
+  align-items: stretch;
+  overflow: visible;
+}
+
+.cyberdots-chart-grid.is-range-selectable {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.cyberdots-chart-plot-overlay,
+.cyberdots-chart-ref-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  bottom: 16px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cyberdots-chart-ref-overlay {
+  z-index: 8;
+}
+
+.cyberdots-chart-plot-overlay.has-values,
+.cyberdots-chart-ref-overlay.has-values {
+  top: 18px;
+}
+
+.cyberdots-chart-plot-overlay.is-no-labels,
+.cyberdots-chart-ref-overlay.is-no-labels {
+  bottom: 2px;
+}
+
+.cyberdots-chart-bg-gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--cyberdots-chart-gridline-color);
+  pointer-events: none;
+}
+
+.cyberdots-chart-yaxis-tick {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  z-index: 2;
+  font-family: var(--cyberdots-chart-font-mono);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--cyberdots-chart-text-muted);
+  opacity: 0.78;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--cyberdots-chart-ref-bg);
+}
+
+.cyberdots-chart-bg-gridline.is-top-tick .cyberdots-chart-yaxis-tick {
+  bottom: auto;
+  top: 2px;
+}
+
+.cyberdots-chart-ref-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--cyberdots-chart-ref-color);
+  z-index: 3;
+  pointer-events: none;
+  transition: bottom 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cyberdots-chart-ref-line.is-solid {
+  border-top-style: solid;
+}
+
+.cyberdots-chart-ref-line[data-cyberdots-chart-tone='accent'] {
+  border-top-color: var(--cyberdots-chart-tone-accent-line);
+}
+.cyberdots-chart-ref-line[data-cyberdots-chart-tone='success'] {
+  border-top-color: var(--cyberdots-chart-tone-success-line);
+}
+.cyberdots-chart-ref-line[data-cyberdots-chart-tone='warning'] {
+  border-top-color: var(--cyberdots-chart-tone-warning-line);
+}
+.cyberdots-chart-ref-line[data-cyberdots-chart-tone='danger'] {
+  border-top-color: var(--cyberdots-chart-tone-danger-line);
+}
+
+.cyberdots-chart-ref-tag {
+  position: absolute;
+  right: 2px;
+  bottom: 3px;
+  font-family: var(--cyberdots-chart-font-mono);
+  font-size: 9.5px;
+  line-height: 1.2;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--cyberdots-chart-tip-border);
+  background: var(--cyberdots-chart-ref-bg);
+  color: var(--cyberdots-chart-text-muted);
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(4px);
+}
+
+.cyberdots-chart-ref-line[data-cyberdots-chart-tone='accent'] .cyberdots-chart-ref-tag {
+  color: var(--cyberdots-chart-tone-accent-tag);
+  border-color: var(--cyberdots-chart-tone-accent-tag-border);
+}
+.cyberdots-chart-ref-line[data-cyberdots-chart-tone='success'] .cyberdots-chart-ref-tag {
+  color: var(--cyberdots-chart-tone-success-tag);
+  border-color: var(--cyberdots-chart-tone-success-tag-border);
+}
+.cyberdots-chart-ref-line[data-cyberdots-chart-tone='warning'] .cyberdots-chart-ref-tag {
+  color: var(--cyberdots-chart-tone-warning-tag);
+  border-color: var(--cyberdots-chart-tone-warning-tag-border);
+}
+.cyberdots-chart-ref-line[data-cyberdots-chart-tone='danger'] .cyberdots-chart-ref-tag {
+  color: var(--cyberdots-chart-tone-danger-tag);
+  border-color: var(--cyberdots-chart-tone-danger-tag-border);
+}
+
+.cyberdots-chart-range-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cyberdots-chart-range-border);
+  background: var(--cyberdots-chart-tip-bg);
+  color: var(--cyberdots-chart-tip-text);
+  font-family: var(--cyberdots-chart-font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: var(--cyberdots-chart-tip-shadow);
+  backdrop-filter: blur(8px);
+}
+
+.cyberdots-chart-range-clear {
+  border: none;
+  background: transparent;
+  color: var(--cyberdots-chart-text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.cyberdots-chart-range-clear:hover {
+  color: var(--cyberdots-chart-text);
+}
+
+.cyberdots-chart-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  padding: 2px 1px 0;
+  gap: 4px;
+  border-radius: 5px;
+  cursor: default;
+  outline: none;
+  transition: background-color 140ms ease;
+}
+
+.cyberdots-chart-slot.is-interactive {
+  cursor: pointer;
+}
+
+.cyberdots-chart-slot.has-guide::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 18px;
+  left: 50%;
+  width: 0;
+  border-left: 1px dashed var(--cyberdots-chart-guide-color);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-0.5px);
+  transition: opacity 140ms ease;
+}
+
+.cyberdots-chart-slot.has-guide.is-no-labels::before {
+  bottom: 2px;
+}
+
+.cyberdots-chart-slot.is-hovered {
+  background-color: var(--cyberdots-chart-slot-hover-bg);
+}
+
+.cyberdots-chart-slot.is-in-range {
+  background-color: var(--cyberdots-chart-range-slot-bg);
+}
+
+.cyberdots-chart-slot.is-range-start {
+  box-shadow: inset 1px 0 0 var(--cyberdots-chart-range-border);
+}
+
+.cyberdots-chart-slot.is-range-end {
+  box-shadow: inset -1px 0 0 var(--cyberdots-chart-range-border);
+}
+
+.cyberdots-chart-slot.is-range-start.is-range-end {
+  box-shadow: inset 0 0 0 1px var(--cyberdots-chart-range-border);
+}
+
+.cyberdots-chart-slot.has-guide.is-hovered::before {
+  opacity: 1;
+}
+
+.cyberdots-chart-slot:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--cyberdots-chart-focus-ring);
+}
+
+.cyberdots-chart-track {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.cyberdots-chart-grid.has-values .cyberdots-chart-track {
+  padding-top: 16px;
+  box-sizing: border-box;
+}
+
+.cyberdots-chart-bar-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.cyberdots-chart-grid.is-animated .cyberdots-chart-bar-wrap {
+  transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cyberdots-chart-bar-enter {
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom;
+}
+
+.cyberdots-chart-grid.has-stagger .cyberdots-chart-bar-enter {
+  animation: cyberdots-chart-bar-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--cyberdots-chart-idx, 0) * 12ms);
+}
+
+.cyberdots-chart-value {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  font-family: var(--cyberdots-chart-font-mono);
+  font-size: 9.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--cyberdots-chart-text-muted);
+  transition: color 140ms ease, opacity 140ms ease, transform 150ms ease;
+}
+
+.cyberdots-chart-value.is-active {
+  opacity: 0.88;
+}
+
+.cyberdots-chart-value.is-zero {
+  opacity: 0.42;
+}
+
+.cyberdots-chart-label {
+  position: relative;
+  z-index: 2;
+  min-height: 12px;
+  font-family: var(--cyberdots-chart-font-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--cyberdots-chart-text-muted);
+  transition: color 140ms ease, opacity 140ms ease, font-weight 140ms ease;
+}
+
+.cyberdots-chart-label.is-hidden-step {
+  opacity: 0;
+}
+
+.cyberdots-chart-slot.is-hovered .cyberdots-chart-label,
+.cyberdots-chart-slot.is-selected .cyberdots-chart-label,
+.cyberdots-chart-slot.is-in-range .cyberdots-chart-label {
+  color: var(--cyberdots-chart-text);
+  font-weight: 700;
+  opacity: 1 !important;
+}
+
+.cyberdots-chart-bar {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--cyberdots-chart-bar-radius);
+  border: 1px solid transparent;
+  background-color: var(--cyberdots-chart-bar-bg);
+  background-image: radial-gradient(
+    circle,
+    var(--cyberdots-chart-bar-dots) var(--cyberdots-chart-dot-radius),
+    transparent calc(var(--cyberdots-chart-dot-radius) + 0.3px)
+  );
+  background-size: var(--cyberdots-chart-dot-pitch) var(--cyberdots-chart-dot-pitch);
+  transform-origin: bottom;
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.cyberdots-chart-bar.is-active {
+  background-color: var(--cyberdots-chart-bar-active-bg);
+  background-image: radial-gradient(
+    circle,
+    var(--cyberdots-chart-bar-active-dots) var(--cyberdots-chart-dot-radius),
+    transparent calc(var(--cyberdots-chart-dot-radius) + 0.3px)
+  );
+  background-size: var(--cyberdots-chart-dot-pitch) var(--cyberdots-chart-dot-pitch);
+}
+
+.cyberdots-chart-bar.is-active[data-cyberdots-chart-tone='accent'] {
+  background-color: var(--cyberdots-chart-tone-accent);
+}
+.cyberdots-chart-bar.is-active[data-cyberdots-chart-tone='success'] {
+  background-color: var(--cyberdots-chart-tone-success);
+}
+.cyberdots-chart-bar.is-active[data-cyberdots-chart-tone='warning'] {
+  background-color: var(--cyberdots-chart-tone-warning);
+}
+.cyberdots-chart-bar.is-active[data-cyberdots-chart-tone='danger'] {
+  background-color: var(--cyberdots-chart-tone-danger);
+}
+.cyberdots-chart-bar.is-active[data-cyberdots-chart-tone='muted'] {
+  background-color: var(--cyberdots-chart-tone-muted);
+}
+
+/* Spotlight & Range dimming */
+.cyberdots-chart-grid.has-spotlight.has-hover .cyberdots-chart-slot:not(.is-hovered) .cyberdots-chart-bar,
+.cyberdots-chart-grid.has-range .cyberdots-chart-slot:not(.is-in-range):not(.is-hovered) .cyberdots-chart-bar {
+  opacity: var(--cyberdots-chart-spotlight-dim);
+}
+
+.cyberdots-chart-grid.has-spotlight.has-hover .cyberdots-chart-slot:not(.is-hovered) .cyberdots-chart-label:not(.is-hidden-step),
+.cyberdots-chart-grid.has-range .cyberdots-chart-slot:not(.is-in-range):not(.is-hovered) .cyberdots-chart-label:not(.is-hidden-step) {
+  opacity: var(--cyberdots-chart-label-dim);
+}
+
+.cyberdots-chart-grid.has-spotlight.has-hover .cyberdots-chart-slot:not(.is-hovered) .cyberdots-chart-value,
+.cyberdots-chart-grid.has-range .cyberdots-chart-slot:not(.is-in-range):not(.is-hovered) .cyberdots-chart-value {
+  opacity: 0.25;
+}
+
+.cyberdots-chart-slot.is-in-range .cyberdots-chart-bar.is-active,
+.cyberdots-chart-slot.is-in-range .cyberdots-chart-value {
+  opacity: 1;
+}
+
+.cyberdots-chart-slot.is-in-range .cyberdots-chart-value {
+  color: var(--cyberdots-chart-text);
+}
+
+.cyberdots-chart-slot.is-hovered .cyberdots-chart-value,
+.cyberdots-chart-slot.is-selected .cyberdots-chart-value {
+  opacity: 1;
+  color: var(--cyberdots-chart-text);
+  font-weight: 700;
+  transform: translate(-50%, -2px);
+}
+
+.cyberdots-chart-slot.is-hovered .cyberdots-chart-bar.is-active {
+  opacity: 1;
+  background-color: var(--cyberdots-chart-bar-hover-bg);
+  border-color: var(--cyberdots-chart-bar-hover-border);
+  box-shadow: var(--cyberdots-chart-bar-hover-shadow);
+  transform: scaleY(1.035);
+}
+
+.cyberdots-chart-slot.is-hovered .cyberdots-chart-bar.is-active[data-cyberdots-chart-tone='accent'] {
+  background-color: var(--cyberdots-chart-tone-accent-hover);
+  border-color: var(--cyberdots-chart-tone-accent-border);
+  box-shadow: var(--cyberdots-chart-tone-accent-shadow);
+}
+.cyberdots-chart-slot.is-hovered .cyberdots-chart-bar.is-active[data-cyberdots-chart-tone='success'] {
+  background-color: var(--cyberdots-chart-tone-success-hover);
+  border-color: var(--cyberdots-chart-tone-success-border);
+  box-shadow: var(--cyberdots-chart-tone-success-shadow);
+}
+.cyberdots-chart-slot.is-hovered .cyberdots-chart-bar.is-active[data-cyberdots-chart-tone='warning'] {
+  background-color: var(--cyberdots-chart-tone-warning-hover);
+  border-color: var(--cyberdots-chart-tone-warning-border);
+  box-shadow: var(--cyberdots-chart-tone-warning-shadow);
+}
+.cyberdots-chart-slot.is-hovered .cyberdots-chart-bar.is-active[data-cyberdots-chart-tone='danger'] {
+  background-color: var(--cyberdots-chart-tone-danger-hover);
+  border-color: var(--cyberdots-chart-tone-danger-border);
+  box-shadow: var(--cyberdots-chart-tone-danger-shadow);
+}
+
+.cyberdots-chart-slot.is-hovered .cyberdots-chart-bar:not(.is-active) {
+  opacity: 1;
+  background-color: var(--cyberdots-chart-bar-zero-hover-bg);
+  border-color: var(--cyberdots-chart-bar-zero-hover-border);
+}
+
+.cyberdots-chart-slot.is-selected .cyberdots-chart-bar {
+  box-shadow: 0 0 0 1.5px var(--cyberdots-chart-bar-selected-ring);
+}
+
+/* Floating Tooltip Pill */
+.cyberdots-chart-tip {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  z-index: 25;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--cyberdots-chart-tip-border);
+  background: var(--cyberdots-chart-tip-bg);
+  color: var(--cyberdots-chart-tip-text);
+  font-family: var(--cyberdots-chart-font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: var(--cyberdots-chart-tip-shadow);
+  backdrop-filter: blur(8px);
+  animation: cyberdots-chart-tip-in 120ms ease-out both;
+}
+
+.cyberdots-chart-tip.is-center {
+  left: 50%;
+  translate: -50% 0;
+}
+
+.cyberdots-chart-tip.is-left {
+  left: 0;
+}
+
+.cyberdots-chart-tip.is-right {
+  right: 0;
+}

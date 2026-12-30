@@ -49,5 +49,17 @@ export {
 } from './registry-engine/verify.mjs';
 
 export {
+  inspectUpstreamReadiness,
+} from './registry-engine/upstream-guard.mjs';
+
+export {
+  HOST_RULES_FILENAME,
+  CYBERDOTS_RULES_START,
+  CYBERDOTS_RULES_END,
+  renderHostRulesBlock,
+  syncHostRules,
+} from './registry-engine/host-rules.mjs';
+
+export {
   migrateHostToV2,
 } from './registry-engine/migrate-v2.mjs';

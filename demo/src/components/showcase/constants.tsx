@@ -163,4 +163,22 @@ triggerDotWipe();`,
   scopeName="我的业务后台"
   openEventName="linggo-showcase:open"
 />`,
+
+  charts: `import {
+  CyberDotsChartCard,
+  CyberDotsBarChart,
+  CyberDotsHorizontalBarChart,
+  CyberDotsStackedBarChart,
+} from '@/components/cyberdots-charts';
+
+<CyberDotsChartCard code="METRICS // 01" led="on" title="请求脉冲分布">
+  <CyberDotsBarChart
+    data={hourlyData}
+    showAverageLine
+    rangeSelectable
+    gridLines={3}
+    showYAxis
+    thresholdTone={{ above: 750, tone: 'success' }}
+  />
+</CyberDotsChartCard>`,
 };

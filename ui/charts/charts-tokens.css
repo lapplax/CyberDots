@@ -1,0 +1,299 @@
+/* ============================================================================
+   CyberDots Charts Tokens — Dual-Theme (Monochrome + Blue) × Light/Dark
+   Zero external dependencies. Falls back to standalone styling when host
+   --cyberdots-* tokens are absent.
+   ============================================================================ */
+
+.cyberdots-chart-root {
+  --cyberdots-chart-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --cyberdots-chart-font-sans: Inter, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  /* Density defaults (fine) */
+  --cyberdots-chart-dot-radius: 0.6px;
+  --cyberdots-chart-dot-pitch: 3.5px;
+  --cyberdots-chart-bar-radius: 3px;
+  --cyberdots-chart-spotlight-dim: 0.34;
+  --cyberdots-chart-label-dim: 0.52;
+  --cyberdots-chart-shell-pt: 28px;
+
+  /* Light theme base tokens (preserving monochrome defaults when host absent) */
+  --cyberdots-chart-text: var(--cyberdots-text, #171716);
+  --cyberdots-chart-text-muted: var(--cyberdots-text-muted, #73736e);
+  --cyberdots-chart-slot-hover-bg: var(--cyberdots-surface-hover, rgba(23, 23, 22, 0.045));
+  --cyberdots-chart-range-slot-bg: rgba(37, 99, 235, 0.075);
+  --cyberdots-chart-range-border: rgba(37, 99, 235, 0.32);
+  --cyberdots-chart-guide-color: rgba(23, 23, 22, 0.24);
+  --cyberdots-chart-gridline-color: rgba(23, 23, 22, 0.11);
+  --cyberdots-chart-ref-color: rgba(23, 23, 22, 0.52);
+  --cyberdots-chart-ref-bg: rgba(255, 255, 255, 0.95);
+  --cyberdots-chart-focus-ring: rgba(23, 23, 22, 0.32);
+
+  --cyberdots-chart-bar-bg: rgba(23, 23, 22, 0.06);
+  --cyberdots-chart-bar-dots: rgba(23, 23, 22, 0.24);
+  --cyberdots-chart-bar-active-bg: rgba(23, 23, 22, 0.88);
+  --cyberdots-chart-bar-active-dots: rgba(255, 255, 255, 0.26);
+  --cyberdots-chart-bar-hover-bg: #111110;
+  --cyberdots-chart-bar-hover-border: rgba(23, 23, 22, 0.95);
+  --cyberdots-chart-bar-hover-shadow: 0 2px 10px -1px rgba(23, 23, 22, 0.28);
+  --cyberdots-chart-bar-zero-hover-bg: rgba(23, 23, 22, 0.14);
+  --cyberdots-chart-bar-zero-hover-border: rgba(23, 23, 22, 0.42);
+  --cyberdots-chart-bar-selected-ring: rgba(23, 23, 22, 0.88);
+
+  --cyberdots-chart-tip-bg: rgba(255, 255, 255, 0.96);
+  --cyberdots-chart-tip-border: var(--cyberdots-border-strong, #d4d4ce);
+  --cyberdots-chart-tip-text: var(--cyberdots-text, #171716);
+  --cyberdots-chart-tip-shadow: 0 6px 16px -6px rgba(23, 23, 22, 0.22);
+
+  --cyberdots-chart-dot-idle: #8c8c85;
+  --cyberdots-chart-dot-live: #10b981;
+  --cyberdots-chart-dot-live-glow: 0 0 6px rgba(16, 185, 129, 0.6);
+
+  --cyberdots-chart-wave-bg: rgba(23, 23, 22, 0.028);
+  --cyberdots-chart-wave-border: rgba(23, 23, 22, 0.09);
+  --cyberdots-chart-wave-gridline: rgba(23, 23, 22, 0.14);
+
+  --cyberdots-chart-card-bg: var(--cyberdots-skel-card-bg, rgba(255, 255, 255, 0.94));
+  --cyberdots-chart-card-border: var(--cyberdots-border, #e2e1dc);
+  --cyberdots-chart-card-divider: rgba(23, 23, 22, 0.12);
+  --cyberdots-chart-card-shadow: 0 1px 2px rgba(23, 23, 22, 0.03);
+
+  /* Centralized semantic tone palette */
+  --cyberdots-chart-tone-accent: #2563eb;
+  --cyberdots-chart-tone-accent-hover: #1d4ed8;
+  --cyberdots-chart-tone-accent-hbar-hover: #3b82f6;
+  --cyberdots-chart-tone-accent-border: #3b82f6;
+  --cyberdots-chart-tone-accent-shadow: 0 0 12px rgba(37, 99, 235, 0.36);
+  --cyberdots-chart-tone-accent-line: rgba(59, 130, 246, 0.85);
+  --cyberdots-chart-tone-accent-tag: #3b82f6;
+  --cyberdots-chart-tone-accent-tag-border: rgba(59, 130, 246, 0.4);
+  --cyberdots-chart-tone-accent-dot: #3b82f6;
+
+  --cyberdots-chart-tone-success: #059669;
+  --cyberdots-chart-tone-success-hover: #10b981;
+  --cyberdots-chart-tone-success-border: #34d399;
+  --cyberdots-chart-tone-success-shadow: 0 0 12px rgba(16, 185, 129, 0.36);
+  --cyberdots-chart-tone-success-line: rgba(16, 185, 129, 0.85);
+  --cyberdots-chart-tone-success-tag: #10b981;
+  --cyberdots-chart-tone-success-tag-border: rgba(16, 185, 129, 0.4);
+  --cyberdots-chart-tone-success-dot: #10b981;
+
+  --cyberdots-chart-tone-warning: #d97706;
+  --cyberdots-chart-tone-warning-hover: #f59e0b;
+  --cyberdots-chart-tone-warning-border: #fbbf24;
+  --cyberdots-chart-tone-warning-shadow: 0 0 12px rgba(245, 158, 11, 0.36);
+  --cyberdots-chart-tone-warning-line: rgba(245, 158, 11, 0.85);
+  --cyberdots-chart-tone-warning-tag: #f59e0b;
+  --cyberdots-chart-tone-warning-tag-border: rgba(245, 158, 11, 0.45);
+  --cyberdots-chart-tone-warning-dot: #f59e0b;
+
+  --cyberdots-chart-tone-danger: #dc2626;
+  --cyberdots-chart-tone-danger-hover: #ef4444;
+  --cyberdots-chart-tone-danger-border: #f87171;
+  --cyberdots-chart-tone-danger-shadow: 0 0 12px rgba(239, 68, 68, 0.36);
+  --cyberdots-chart-tone-danger-line: rgba(239, 68, 68, 0.85);
+  --cyberdots-chart-tone-danger-tag: #ef4444;
+  --cyberdots-chart-tone-danger-tag-border: rgba(239, 68, 68, 0.45);
+  --cyberdots-chart-tone-danger-dot: #ef4444;
+
+  --cyberdots-chart-tone-muted: rgba(115, 115, 110, 0.52);
+  --cyberdots-chart-tone-muted-hbar: rgba(115, 115, 110, 0.56);
+  --cyberdots-chart-tone-muted-dot: #8c8c85;
+
+  color: var(--cyberdots-chart-text);
+  font-family: var(--cyberdots-chart-font-sans);
+  overflow: visible;
+  position: relative;
+}
+
+.cyberdots-chart-root[data-cyberdots-chart-density='regular'] {
+  --cyberdots-chart-dot-radius: 0.8px;
+  --cyberdots-chart-dot-pitch: 4.5px;
+}
+
+.cyberdots-chart-root[data-cyberdots-chart-density='coarse'] {
+  --cyberdots-chart-dot-radius: 1.05px;
+  --cyberdots-chart-dot-pitch: 6px;
+}
+
+/* Minimal Blue · Light theme */
+:root[data-cyberdots-theme='blue'] .cyberdots-chart-root:not([data-cyberdots-chart-scheme='dark']),
+:root[data-admin-theme='blue'] .cyberdots-chart-root:not([data-cyberdots-chart-scheme='dark']) {
+  --cyberdots-chart-text: var(--cyberdots-text, #0f172a);
+  --cyberdots-chart-text-muted: var(--cyberdots-text-muted, #64748b);
+  --cyberdots-chart-slot-hover-bg: var(--cyberdots-surface-hover, rgba(37, 99, 235, 0.06));
+  --cyberdots-chart-range-slot-bg: rgba(37, 99, 235, 0.1);
+  --cyberdots-chart-range-border: rgba(37, 99, 235, 0.4);
+  --cyberdots-chart-guide-color: rgba(37, 99, 235, 0.28);
+  --cyberdots-chart-gridline-color: rgba(148, 163, 184, 0.26);
+  --cyberdots-chart-ref-color: rgba(51, 65, 85, 0.52);
+  --cyberdots-chart-ref-bg: rgba(248, 250, 252, 0.96);
+  --cyberdots-chart-focus-ring: rgba(37, 99, 235, 0.42);
+
+  --cyberdots-chart-bar-bg: rgba(37, 99, 235, 0.065);
+  --cyberdots-chart-bar-dots: rgba(37, 99, 235, 0.22);
+  --cyberdots-chart-bar-active-bg: rgba(37, 99, 235, 0.86);
+  --cyberdots-chart-bar-active-dots: rgba(255, 255, 255, 0.3);
+  --cyberdots-chart-bar-hover-bg: #1d4ed8;
+  --cyberdots-chart-bar-hover-border: rgba(37, 99, 235, 0.95);
+  --cyberdots-chart-bar-hover-shadow: 0 2px 12px -1px rgba(37, 99, 235, 0.34);
+  --cyberdots-chart-bar-zero-hover-bg: rgba(37, 99, 235, 0.14);
+  --cyberdots-chart-bar-zero-hover-border: rgba(37, 99, 235, 0.42);
+  --cyberdots-chart-bar-selected-ring: rgba(37, 99, 235, 0.92);
+
+  --cyberdots-chart-tip-bg: rgba(248, 250, 252, 0.97);
+  --cyberdots-chart-tip-border: var(--cyberdots-border-strong, #cbd5e1);
+  --cyberdots-chart-tip-text: var(--cyberdots-text, #0f172a);
+  --cyberdots-chart-tip-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.18);
+
+  --cyberdots-chart-wave-bg: rgba(239, 246, 255, 0.72);
+  --cyberdots-chart-wave-border: rgba(147, 197, 253, 0.45);
+  --cyberdots-chart-wave-gridline: rgba(37, 99, 235, 0.16);
+
+  --cyberdots-chart-card-bg: var(--cyberdots-skel-card-bg, rgba(255, 255, 255, 0.94));
+  --cyberdots-chart-card-border: var(--cyberdots-skel-card-border, rgba(203, 213, 225, 0.9));
+  --cyberdots-chart-card-divider: rgba(148, 163, 184, 0.28);
+  --cyberdots-chart-card-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+}
+
+/* Monochrome Dark theme (explicit or auto via CyberDots v2.0 & legacy host attrs) */
+.cyberdots-chart-root[data-cyberdots-chart-scheme='dark'],
+:root.dark .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-theme='dark'] .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-mantine-color-scheme='dark'] .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-cyberdots-scheme='dark'] .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'] {
+  --cyberdots-chart-text: var(--cyberdots-text, #f5f5f3);
+  --cyberdots-chart-text-muted: var(--cyberdots-text-muted, #9e9e98);
+  --cyberdots-chart-slot-hover-bg: var(--cyberdots-surface-hover, rgba(255, 255, 255, 0.055));
+  --cyberdots-chart-range-slot-bg: rgba(59, 130, 246, 0.13);
+  --cyberdots-chart-range-border: rgba(96, 165, 250, 0.42);
+  --cyberdots-chart-guide-color: rgba(245, 245, 243, 0.24);
+  --cyberdots-chart-gridline-color: rgba(245, 245, 243, 0.09);
+  --cyberdots-chart-ref-color: rgba(245, 245, 243, 0.54);
+  --cyberdots-chart-ref-bg: rgba(20, 20, 18, 0.94);
+  --cyberdots-chart-focus-ring: rgba(245, 245, 243, 0.36);
+
+  --cyberdots-chart-bar-bg: rgba(255, 255, 255, 0.05);
+  --cyberdots-chart-bar-dots: rgba(245, 245, 243, 0.22);
+  --cyberdots-chart-bar-active-bg: rgba(245, 245, 243, 0.88);
+  --cyberdots-chart-bar-active-dots: rgba(20, 20, 19, 0.3);
+  --cyberdots-chart-bar-hover-bg: #ffffff;
+  --cyberdots-chart-bar-hover-border: rgba(255, 255, 255, 0.9);
+  --cyberdots-chart-bar-hover-shadow: 0 0 12px rgba(255, 255, 255, 0.26);
+  --cyberdots-chart-bar-zero-hover-bg: rgba(255, 255, 255, 0.14);
+  --cyberdots-chart-bar-zero-hover-border: rgba(245, 245, 243, 0.45);
+  --cyberdots-chart-bar-selected-ring: rgba(255, 255, 255, 0.92);
+
+  --cyberdots-chart-tip-bg: rgba(24, 24, 22, 0.96);
+  --cyberdots-chart-tip-border: var(--cyberdots-border-strong, #3d3d38);
+  --cyberdots-chart-tip-text: var(--cyberdots-text, #f5f5f3);
+  --cyberdots-chart-tip-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.65);
+
+  --cyberdots-chart-wave-bg: #161615;
+  --cyberdots-chart-wave-border: #2a2a28;
+  --cyberdots-chart-wave-gridline: rgba(245, 245, 243, 0.12);
+
+  --cyberdots-chart-card-bg: var(--cyberdots-skel-card-bg, rgba(22, 22, 20, 0.95));
+  --cyberdots-chart-card-border: var(--cyberdots-border, #2a2a28);
+  --cyberdots-chart-card-divider: rgba(245, 245, 243, 0.12);
+  --cyberdots-chart-card-shadow: none;
+}
+
+/* Minimal Blue · Dark theme */
+:root[data-cyberdots-theme='blue'].dark .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-cyberdots-theme='blue'][data-theme='dark'] .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-cyberdots-theme='blue'][data-mantine-color-scheme='dark'] .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-cyberdots-theme='blue'][data-cyberdots-scheme='dark'] .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-admin-theme='blue'].dark .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-admin-theme='blue'][data-theme='dark'] .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-admin-theme='blue'][data-mantine-color-scheme='dark'] .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-admin-theme='blue'][data-cyberdots-scheme='dark'] .cyberdots-chart-root[data-cyberdots-chart-scheme='auto'],
+:root[data-cyberdots-theme='blue'] .cyberdots-chart-root[data-cyberdots-chart-scheme='dark'],
+:root[data-admin-theme='blue'] .cyberdots-chart-root[data-cyberdots-chart-scheme='dark'] {
+  --cyberdots-chart-text: var(--cyberdots-text, #f1f5f9);
+  --cyberdots-chart-text-muted: var(--cyberdots-text-muted, #94a3b8);
+  --cyberdots-chart-slot-hover-bg: var(--cyberdots-surface-hover, rgba(59, 130, 246, 0.12));
+  --cyberdots-chart-range-slot-bg: rgba(59, 130, 246, 0.16);
+  --cyberdots-chart-range-border: rgba(96, 165, 250, 0.48);
+  --cyberdots-chart-guide-color: rgba(147, 197, 253, 0.28);
+  --cyberdots-chart-gridline-color: rgba(148, 163, 184, 0.14);
+  --cyberdots-chart-ref-color: rgba(148, 163, 184, 0.52);
+  --cyberdots-chart-ref-bg: rgba(15, 23, 42, 0.94);
+  --cyberdots-chart-focus-ring: rgba(96, 165, 250, 0.45);
+
+  --cyberdots-chart-bar-bg: rgba(59, 130, 246, 0.085);
+  --cyberdots-chart-bar-dots: rgba(147, 197, 253, 0.24);
+  --cyberdots-chart-bar-active-bg: rgba(59, 130, 246, 0.86);
+  --cyberdots-chart-bar-active-dots: rgba(15, 23, 42, 0.26);
+  --cyberdots-chart-bar-hover-bg: #60a5fa;
+  --cyberdots-chart-bar-hover-border: rgba(147, 197, 253, 0.95);
+  --cyberdots-chart-bar-hover-shadow: 0 0 14px rgba(59, 130, 246, 0.42);
+  --cyberdots-chart-bar-zero-hover-bg: rgba(59, 130, 246, 0.18);
+  --cyberdots-chart-bar-zero-hover-border: rgba(96, 165, 250, 0.48);
+  --cyberdots-chart-bar-selected-ring: rgba(147, 197, 253, 0.92);
+
+  --cyberdots-chart-tip-bg: rgba(15, 23, 42, 0.96);
+  --cyberdots-chart-tip-border: var(--cyberdots-border-strong, #334155);
+  --cyberdots-chart-tip-text: var(--cyberdots-text, #f1f5f9);
+  --cyberdots-chart-tip-shadow: 0 10px 24px -6px rgba(2, 6, 23, 0.72);
+
+  --cyberdots-chart-wave-bg: #111827;
+  --cyberdots-chart-wave-border: #253046;
+  --cyberdots-chart-wave-gridline: rgba(147, 197, 253, 0.15);
+
+  --cyberdots-chart-card-bg: var(--cyberdots-surface-elevated, #141a26);
+  --cyberdots-chart-card-border: var(--cyberdots-border, #253046);
+  --cyberdots-chart-card-divider: rgba(148, 163, 184, 0.18);
+  --cyberdots-chart-card-shadow: none;
+}
+
+@keyframes cyberdots-chart-bar-enter {
+  from {
+    transform: scaleY(0.08);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cyberdots-chart-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cyberdots-chart-led-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyberdots-chart-tip,
+  .cyberdots-chart-led.is-blink,
+  .cyberdots-chart-grid.has-stagger .cyberdots-chart-bar-enter {
+    animation: none;
+  }
+  .cyberdots-chart-slot,
+  .cyberdots-chart-slot::before,
+  .cyberdots-chart-label,
+  .cyberdots-chart-value,
+  .cyberdots-chart-bar,
+  .cyberdots-chart-bar-wrap,
+  .cyberdots-chart-ref-line,
+  .cyberdots-chart-hbar-row,
+  .cyberdots-chart-hbar-fill,
+  .cyberdots-chart-stack-seg,
+  .cyberdots-chart-readout {
+    transition: none;
+  }
+}

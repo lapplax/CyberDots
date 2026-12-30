@@ -9,6 +9,7 @@ import {
   sha256File,
 } from './manifest.mjs';
 import { readCombinedLockState } from './lock-and-deps.mjs';
+import { inspectUpstreamReadiness } from './upstream-guard.mjs';
 
 export function diffItems({ repoRoot, targetDir, itemIds = null }) {
   const targetRoot = realpathSync(targetDir);
@@ -80,6 +81,7 @@ export function pushBackItems({
   targetDir,
   itemIds = null,
   apply = false,
+  force = false,
   preferUiLock = false,
   scopeDirRel = null,
   deleteRemovedInKit = false,
@@ -176,8 +178,24 @@ export function pushBackItems({
     }
   }
 
+  const candidateFiles = [...added, ...modified];
+  const upstreamCheck =
+    candidateFiles.length > 0
+      ? inspectUpstreamReadiness({
+          targetRoot,
+          files: candidateFiles.map((item) => ({ target: item.target, source: item.source })),
+        })
+      : { ok: true, errors: [], warnings: [], scannedCount: 0 };
+
+  if (apply && !force && !upstreamCheck.ok) {
+    throw new EngineError(
+      `回流前检查未通过，已拦停写入上游仓库：\n  - ${upstreamCheck.errors.join('\n  - ')}\n请先在宿主完成模块化拆分与相对路径改造后再执行 push-back --apply（如确需跳过可追加 --force）`,
+      1
+    );
+  }
+
   if (apply) {
-    for (const item of [...added, ...modified]) {
+    for (const item of candidateFiles) {
       const hostFile = join(targetRoot, item.target);
       const kitFile = join(repoRoot, item.source);
       mkdirSync(dirname(kitFile), { recursive: true });
@@ -198,6 +216,7 @@ export function pushBackItems({
     removed,
     missingInHost,
     skippedForeign,
+    upstreamCheck,
     applied: apply,
   };
 }

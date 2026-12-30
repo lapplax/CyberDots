@@ -12,6 +12,7 @@ import {
   DOT_TRANSITION_MS,
   DOT_WIPE_EVENT,
   DotWipeOverlay,
+  type DotWipeTriggerOptions,
 } from '../common/DotWipeOverlay';
 import {
   DotSkeletonBox,
@@ -54,6 +55,8 @@ export interface LingGoDynamicSkeletonOverlayProps {
   showSyncPill?: boolean;
   /** 顶部避让导航栏选择器（如后台顶栏） */
   excludeTopSelector?: string;
+  /** 左侧避让导航栏选择器（如文档侧栏，切页时保持左侧静止且可见） */
+  excludeLeftSelector?: string;
   /** 底部避让导航栏选择器（默认 [data-skeleton-nav="true"]） */
   bottomNavSelector?: string;
   /** 额外的卡片表面选择器 */
@@ -73,12 +76,14 @@ export function LingGoDynamicSkeletonOverlay({
   syncLabel = 'SYNC',
   showSyncPill = true,
   excludeTopSelector,
+  excludeLeftSelector,
   bottomNavSelector = '[data-skeleton-nav="true"]',
   surfaceSelectors = DEFAULT_SURFACE_SELECTORS,
   waveSelectors = DEFAULT_WAVE_SELECTORS,
 }: LingGoDynamicSkeletonOverlayProps) {
   const [nodes, setNodes] = useState<SkeletonNode[]>([]);
   const [topClip, setTopClip] = useState(0);
+  const [leftClip, setLeftClip] = useState(0);
   const [bottomClip, setBottomClip] = useState(0);
 
   useLayoutEffect(() => {
@@ -96,6 +101,17 @@ export function LingGoDynamicSkeletonOverlay({
         : null;
       const minTop = topEl ? Math.max(0, Math.ceil(topEl.getBoundingClientRect().bottom)) : 0;
 
+      const leftEl = excludeLeftSelector
+        ? document.querySelector<HTMLElement>(excludeLeftSelector)
+        : null;
+      let minLeft = 0;
+      if (leftEl) {
+        const leftRect = leftEl.getBoundingClientRect();
+        if (leftRect.width > 0 && leftRect.height > 0 && leftRect.right > 0) {
+          minLeft = Math.max(0, Math.ceil(leftRect.right));
+        }
+      }
+
       const bottomEl = bottomNavSelector
         ? document.querySelector<HTMLElement>(bottomNavSelector)
         : null;
@@ -104,8 +120,18 @@ export function LingGoDynamicSkeletonOverlay({
         : window.innerHeight;
 
       setTopClip(minTop);
+      setLeftClip(minLeft);
       setBottomClip(Math.max(0, window.innerHeight - maxBottom));
-      setNodes(scanVisibleSkeletonNodes(root, minTop, maxBottom, surfaceSelectors, waveSelectors));
+      setNodes(
+        scanVisibleSkeletonNodes(
+          root,
+          minTop,
+          maxBottom,
+          surfaceSelectors,
+          waveSelectors,
+          minLeft
+        )
+      );
     };
 
     const scheduleMeasure = () => {
@@ -125,7 +151,15 @@ export function LingGoDynamicSkeletonOverlay({
       window.removeEventListener('resize', scheduleMeasure);
       window.removeEventListener('scroll', scheduleMeasure);
     };
-  }, [active, rootRef, excludeTopSelector, bottomNavSelector, surfaceSelectors, waveSelectors]);
+  }, [
+    active,
+    rootRef,
+    excludeTopSelector,
+    excludeLeftSelector,
+    bottomNavSelector,
+    surfaceSelectors,
+    waveSelectors,
+  ]);
 
   if (!active) return null;
 
@@ -136,8 +170,8 @@ export function LingGoDynamicSkeletonOverlay({
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 z-[420] overflow-hidden"
-        style={{ top: topClip, bottom: bottomClip }}
+        className="pointer-events-none fixed right-0 z-[420] overflow-hidden"
+        style={{ top: topClip, left: leftClip, bottom: bottomClip }}
       >
         {surfaces.map((n) => (
           <div
@@ -260,6 +294,8 @@ export interface LingGoDotTransitionShellProps {
   wipeEventName?: string;
   /** 顶部避让导航栏选择器 */
   excludeTopSelector?: string;
+  /** 左侧避让导航栏选择器（可在组件属性或 triggerDotWipe({ excludeLeftSelector }) 时指定） */
+  excludeLeftSelector?: string;
   /** 底部避让导航栏选择器 */
   bottomNavSelector?: string;
   /** 自定义卡片表面选择器 */
@@ -282,6 +318,7 @@ export function LingGoDotTransitionShell({
   enableWipe = true,
   wipeEventName = DOT_WIPE_EVENT,
   excludeTopSelector,
+  excludeLeftSelector,
   bottomNavSelector = '[data-skeleton-nav="true"]',
   surfaceSelectors,
   waveSelectors,
@@ -291,10 +328,14 @@ export function LingGoDotTransitionShell({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [seq, setSeq] = useState(0);
   const [phase, setPhase] = useState<'idle' | 'active' | 'reveal'>('idle');
+  const [activeExcludeLeftSelector, setActiveExcludeLeftSelector] = useState<string | undefined>(
+    excludeLeftSelector
+  );
 
   useIsomorphicLayoutEffect(() => {
     if (prevKeyRef.current === null) {
       prevKeyRef.current = transitionKey;
+      setActiveExcludeLeftSelector(excludeLeftSelector);
       if (animateOnMount) {
         setSeq(1);
         setPhase('active');
@@ -303,19 +344,22 @@ export function LingGoDotTransitionShell({
     }
     if (prevKeyRef.current !== transitionKey) {
       prevKeyRef.current = transitionKey;
+      setActiveExcludeLeftSelector(excludeLeftSelector);
       setSeq((n) => n + 1);
       setPhase('active');
     }
-  }, [transitionKey, animateOnMount]);
+  }, [transitionKey, animateOnMount, excludeLeftSelector]);
 
   useEffect(() => {
-    const onManual = () => {
+    const onManual = (event: Event) => {
+      const detail = (event as CustomEvent<DotWipeTriggerOptions | null>).detail;
+      setActiveExcludeLeftSelector(detail?.excludeLeftSelector ?? excludeLeftSelector);
       setSeq((n) => n + 1);
       setPhase('active');
     };
     window.addEventListener(wipeEventName, onManual);
     return () => window.removeEventListener(wipeEventName, onManual);
-  }, [wipeEventName]);
+  }, [wipeEventName, excludeLeftSelector]);
 
   useIsomorphicLayoutEffect(() => {
     if (seq <= 0) return;
@@ -333,11 +377,29 @@ export function LingGoDotTransitionShell({
   }, [seq, durationMs]);
 
   const isTransitioning = phase === 'active';
+  const keepLeftExcluded = phase !== 'idle' && Boolean(activeExcludeLeftSelector);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!keepLeftExcluded || !activeExcludeLeftSelector) return;
+    const el = document.querySelector<HTMLElement>(activeExcludeLeftSelector);
+    if (!el) return;
+    const hadAttr = el.hasAttribute('data-skeleton-ignore');
+    const prevValue = el.getAttribute('data-skeleton-ignore');
+    el.setAttribute('data-skeleton-ignore', 'true');
+    return () => {
+      if (hadAttr && prevValue !== null) {
+        el.setAttribute('data-skeleton-ignore', prevValue);
+      } else {
+        el.removeAttribute('data-skeleton-ignore');
+      }
+    };
+  }, [keepLeftExcluded, activeExcludeLeftSelector, seq]);
 
   return (
     <DotTransitionProvider isTransitioning={isTransitioning}>
       <div
         data-dot-skeleton={phase === 'idle' ? undefined : phase}
+        data-skeleton-partial={activeExcludeLeftSelector ? 'true' : undefined}
         className="min-h-dvh"
       >
         <div ref={rootRef} data-skeleton-root="true" className="min-h-dvh">
@@ -349,6 +411,7 @@ export function LingGoDotTransitionShell({
           syncLabel={syncLabel}
           showSyncPill={showSyncPill}
           excludeTopSelector={excludeTopSelector}
+          excludeLeftSelector={activeExcludeLeftSelector}
           bottomNavSelector={bottomNavSelector}
           surfaceSelectors={surfaceSelectors}
           waveSelectors={waveSelectors}
@@ -357,6 +420,7 @@ export function LingGoDotTransitionShell({
           <DotWipeOverlay
             triggerKey={seq}
             excludeTopSelector={excludeTopSelector}
+            excludeLeftSelector={activeExcludeLeftSelector}
           />
         )}
       </div>

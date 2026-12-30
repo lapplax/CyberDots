@@ -15,6 +15,7 @@ export {
   DOT_WIPE_EVENT,
   DOT_TRANSITION_MS,
   triggerDotWipe,
+  type DotWipeTriggerOptions,
   type DotWipeOverlayProps,
   type LingGoDotWipeOverlayProps,
 } from '../common/DotWipeOverlay';

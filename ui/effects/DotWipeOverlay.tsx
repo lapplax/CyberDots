@@ -5,10 +5,15 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 export const DOT_WIPE_EVENT = 'cyberdots:dot-wipe';
 export const DOT_TRANSITION_MS = 600;
 
+export interface DotWipeTriggerOptions {
+  /** 本次手动触发扫光时避开左侧栏的 CSS 选择器（例如 '.docs-sidebar'） */
+  excludeLeftSelector?: string;
+}
+
 /** 主动触发一次点阵扫光揭示动效 */
-export function triggerDotWipe() {
+export function triggerDotWipe(options?: DotWipeTriggerOptions) {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(DOT_WIPE_EVENT));
+  window.dispatchEvent(new CustomEvent(DOT_WIPE_EVENT, { detail: options ?? null }));
 }
 
 const DEFAULT_WIPE_STEP = 14;
@@ -26,6 +31,8 @@ export interface DotWipeOverlayProps {
   excludeTopRef?: RefObject<HTMLElement | null>;
   /** 全视口模式下自动避开顶部导航栏的 CSS 选择器 */
   excludeTopSelector?: string;
+  /** 全视口模式下自动避开左侧边栏的 CSS 选择器 */
+  excludeLeftSelector?: string;
   /** 六边形点阵间距（决定单点直径与密度），默认 14（范围 8~32） */
   dotStep?: number;
 }
@@ -37,13 +44,14 @@ export type LingGoDotWipeOverlayProps = DotWipeOverlayProps;
  * 六边形点阵切页揭示动效（CyberDots 框架无关纯视觉组件）：
  * - useLayoutEffect + 同步首帧 frame(t0) 避免切页瞬间露出 1 帧闪烁
  * - contained=true：仅覆盖所在 relative 容器（如后台右侧内容区，不影响左侧菜单）
- * - excludeTopRef / excludeTopSelector：全视口模式下自动避开顶部导航栏
+ * - excludeTopRef / excludeTopSelector / excludeLeftSelector：全视口模式下自动避开顶部或左侧栏
  */
 export function DotWipeOverlay({
   triggerKey,
   contained = false,
   excludeTopRef,
   excludeTopSelector,
+  excludeLeftSelector,
   dotStep = DEFAULT_WIPE_STEP,
 }: DotWipeOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -64,20 +72,33 @@ export function DotWipeOverlay({
     const parent = contained ? canvas.parentElement : null;
     const rect = parent ? parent.getBoundingClientRect() : null;
     let top = 0;
+    let left = 0;
     if (!contained) {
-      const excludedEl =
+      const excludedTopEl =
         excludeTopRef?.current ??
         (excludeTopSelector ? document.querySelector<HTMLElement>(excludeTopSelector) : null);
-      const navBottom = excludedEl?.getBoundingClientRect().bottom ?? 0;
+      const navBottom = excludedTopEl?.getBoundingClientRect().bottom ?? 0;
       top = clamp(Math.ceil(navBottom), 0, Math.max(0, window.innerHeight - 1));
+
+      const excludedLeftEl = excludeLeftSelector
+        ? document.querySelector<HTMLElement>(excludeLeftSelector)
+        : null;
+      if (excludedLeftEl) {
+        const leftRect = excludedLeftEl.getBoundingClientRect();
+        if (leftRect.width > 0 && leftRect.height > 0 && leftRect.right > 0) {
+          left = clamp(Math.ceil(leftRect.right), 0, Math.max(0, window.innerWidth - 1));
+        }
+      }
     }
-    const W = Math.max(1, Math.round(rect ? rect.width : window.innerWidth));
+    const W = Math.max(1, Math.round(rect ? rect.width : window.innerWidth - left));
     const H = Math.max(1, Math.round(rect ? rect.height : window.innerHeight - top));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     if (!contained) {
       canvas.style.top = `${top}px`;
+      canvas.style.left = `${left}px`;
+      canvas.style.width = `${W}px`;
       canvas.style.height = `${H}px`;
     }
     canvas.style.display = 'block';
@@ -149,7 +170,7 @@ export function DotWipeOverlay({
       window.clearTimeout(timer);
       finish();
     };
-  }, [triggerKey, contained, excludeTopRef, excludeTopSelector, dotStep]);
+  }, [triggerKey, contained, excludeTopRef, excludeTopSelector, excludeLeftSelector, dotStep]);
 
   return (
     <canvas
@@ -158,7 +179,7 @@ export function DotWipeOverlay({
       className={
         contained
           ? 'pointer-events-none absolute inset-0 z-[500] hidden h-full w-full'
-          : 'pointer-events-none fixed inset-x-0 top-0 z-[500] hidden w-full'
+          : 'pointer-events-none fixed left-0 top-0 z-[500] hidden'
       }
     />
   );

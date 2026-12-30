@@ -8,6 +8,7 @@ export type DocId =
   | 'buttons'
   | 'cards'
   | 'effects'
+  | 'charts'
   | 'controls'
   | 'core'
   | 'addons';
@@ -273,6 +274,34 @@ export interface ShowcaseCopy {
       readonly perimeterOff: string;
       readonly inlineLoaderLabel: string;
       readonly syncPillLabel: string;
+    };
+    readonly charts: {
+      readonly barTitle: string;
+      readonly barDesc: string;
+      readonly dataset24h: string;
+      readonly dataset30d: string;
+      readonly datasetEmpty: string;
+      readonly valPeak: string;
+      readonly valHover: string;
+      readonly valNonzero: string;
+      readonly valAll: string;
+      readonly valNone: string;
+      readonly toggleAvg: string;
+      readonly toggleGrid: string;
+      readonly toggleYAxis: string;
+      readonly toggleThreshold: string;
+      readonly toggleWave: string;
+      readonly avgLabel: string;
+      readonly statusLoading: string;
+      readonly rangeCountSuffix: string;
+      readonly barReadoutIdle: string;
+      readonly barCardTitle: string;
+      readonly variantsTitle: string;
+      readonly variantsDesc: string;
+      readonly hbarCardTitle: string;
+      readonly hbarReadout: string;
+      readonly stackedCardTitle: string;
+      readonly stackedReadout: string;
     };
     readonly controls: {
       readonly title: string;

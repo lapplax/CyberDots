@@ -24,6 +24,7 @@
 - **目录与清单同步**：
   - `src/components/linggo`、`src/lib/linggo-core` 整目录受控，新增内部子模块无需改 `registry.json`；若在按文件声明的模块（如 `src/lib/linggo-server/`）新增文件，必须同步更新 `registry.json`。
   - 修改受控源码或 UI 后，同步更新 `demo/` 对应副本，避免上游与演示站漂移。
+- **组件回流（Upstream）**：与向下游宿主**同步（`sync`）**成对，指将在下游业务宿主（如 `mt.ai`）中打磨验证好的通用组件/能力沉淀回本仓库受控层。回流标准动作：剥离宿主业务耦合与 `@/` 别名 → 对齐 CyberDots v2.0 令牌（`--cyberdots-*`、黑白/蓝双色系、明暗态）与行数上限 → 落盘受控目录并注册 [registry.json](registry.json) → 同步更新 `demo/` 展厅与文档 → 通过 `make check-lines-strict`、`make test`、`make check` 及 `demo/` 构建验收。
 
 ## 3. 常用验证命令
 

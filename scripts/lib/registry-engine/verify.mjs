@@ -12,6 +12,7 @@ import {
   toStringArray,
 } from './manifest.mjs';
 import { readCombinedLockState } from './lock-and-deps.mjs';
+import { inspectUpstreamReadiness } from './upstream-guard.mjs';
 
 function findNextAppLayouts(baseDir) {
   const found = [];
@@ -90,10 +91,20 @@ function buildRegistryUpstreamResolver(repoRoot, registry, state) {
   };
 }
 
-export function verifyTarget({ repoRoot, targetDir, itemIds = null, preferUiLock = false, profile = null }) {
+export function verifyTarget({
+  repoRoot,
+  targetDir,
+  itemIds = null,
+  preferUiLock = false,
+  profile = null,
+  checkDirs = [],
+}) {
   const targetRoot = realpathSync(targetDir);
   const registry = loadRegistry(repoRoot);
   const state = readCombinedLockState(targetRoot, { preferUiLock });
+  const hostConfig =
+    readJsonIfExists(join(targetRoot, CYBERDOTS_CONFIG_FILENAME)) ||
+    readJsonIfExists(join(targetRoot, LEGACY_CONFIG_FILENAME));
   const errors = [];
   const warnings = [];
 
@@ -253,9 +264,7 @@ export function verifyTarget({ repoRoot, targetDir, itemIds = null, preferUiLock
   }
 
   if (profile === 'production') {
-    const linggoConfig =
-      readJsonIfExists(join(targetRoot, CYBERDOTS_CONFIG_FILENAME)) ||
-      readJsonIfExists(join(targetRoot, LEGACY_CONFIG_FILENAME));
+    const linggoConfig = hostConfig;
 
     if (
       !verifiedItems.includes('server') &&
@@ -325,6 +334,19 @@ export function verifyTarget({ repoRoot, targetDir, itemIds = null, preferUiLock
     }
   }
 
+  const configuredCheckDirs = toStringArray(hostConfig?.upstreamCheckDirs, []);
+  const requestedCheckDirs = Array.from(
+    new Set([...configuredCheckDirs, ...toStringArray(checkDirs, [])])
+  );
+  if (requestedCheckDirs.length > 0) {
+    const upstreamRes = inspectUpstreamReadiness({
+      targetRoot,
+      dirs: requestedCheckDirs,
+    });
+    warnings.push(...upstreamRes.warnings);
+    errors.push(...upstreamRes.errors);
+  }
+
   return {
     ok: errors.length === 0,
     targetRoot,
@@ -335,5 +357,6 @@ export function verifyTarget({ repoRoot, targetDir, itemIds = null, preferUiLock
     mode: lock?.mode,
     customCheckedCount,
     verifiedItems,
+    checkedUpstreamDirs: requestedCheckDirs,
   };
 }

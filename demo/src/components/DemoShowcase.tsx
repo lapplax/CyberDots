@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Box } from '@mantine/core';
 import { triggerDotWipe } from '@/components/common/DotWipeOverlay';
 import LingGoDrawer from '@/components/linggo/LingGoDrawer';
@@ -21,7 +21,7 @@ import { OPEN_LINGGO_EVENT, type DemoStatusResponse } from './showcase/constants
 export default function DemoShowcase({
   initialDoc,
   version,
-  itemCount = 26,
+  itemCount = 27,
 }: {
   initialDoc?: string;
   version: string;
@@ -41,6 +41,8 @@ export default function DemoShowcase({
   const [viewMode, setViewMode] = useState<ViewMode>(validInitialDoc ? 'docs' : 'landing');
   const [activeDoc, setActiveDoc] = useState<DocId>(validInitialDoc ?? 'getting-started');
   const [landingTab, setLandingTab] = useState<LandingTab>('cards');
+  const lastRouteKeyRef = useRef<string | null>(null);
+  const viewModeRef = useRef<ViewMode>(validInitialDoc ? 'docs' : 'landing');
 
   const [skeletonLoading, setSkeletonLoading] = useState(false);
   const [cardActionNotice, setCardActionNotice] = useState<string | null>(null);
@@ -102,8 +104,10 @@ export default function DemoShowcase({
     if (viewMode !== 'landing') {
       triggerDotWipe();
     }
+    viewModeRef.current = 'landing';
     setViewMode('landing');
     if (typeof window !== 'undefined') {
+      lastRouteKeyRef.current = '/';
       if (window.location.search) {
         try {
           const prevState =
@@ -125,13 +129,17 @@ export default function DemoShowcase({
   }, [getScrollStorageKey, viewMode]);
 
   const openDoc = useCallback((id: DocId) => {
-    if (viewMode !== 'docs' || activeDoc !== id) {
+    if (viewMode === 'docs' && activeDoc !== id) {
+      triggerDotWipe({ excludeLeftSelector: '.docs-sidebar' });
+    } else if (viewMode !== 'docs') {
       triggerDotWipe();
     }
     setActiveDoc(id);
+    viewModeRef.current = 'docs';
     setViewMode('docs');
     if (typeof window !== 'undefined') {
       const nextUrl = `/?doc=${encodeURIComponent(id)}`;
+      lastRouteKeyRef.current = nextUrl;
       if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
         try {
           const prevState =
@@ -153,21 +161,43 @@ export default function DemoShowcase({
   }, [activeDoc, getScrollStorageKey, viewMode]);
 
   useEffect(() => {
+    viewModeRef.current = viewMode;
+  }, [viewMode]);
+
+  useEffect(() => {
+    const getRouteKey = () => `${window.location.pathname}${window.location.search}`;
     const syncFromLocation = () => {
+      lastRouteKeyRef.current = getRouteKey();
       const docParam = new URLSearchParams(window.location.search).get('doc');
       if (docParam && VALID_DOC_IDS.has(docParam)) {
         setActiveDoc(docParam as DocId);
+        viewModeRef.current = 'docs';
         setViewMode('docs');
       } else {
+        viewModeRef.current = 'landing';
         setViewMode('landing');
       }
     };
     if (!validInitialDoc) {
       syncFromLocation();
+    } else if (typeof window !== 'undefined') {
+      lastRouteKeyRef.current = getRouteKey();
     }
     const onPopState = () => {
+      const nextKey = getRouteKey();
+      // 同一文档内的 #anchor 跳转或 hash 历史回退不应触发整页扫光与动态骨架屏
+      if (lastRouteKeyRef.current === nextKey) {
+        return;
+      }
+      const wasDocs = viewModeRef.current === 'docs';
+      const docParam = new URLSearchParams(window.location.search).get('doc');
+      const nextIsDocs = Boolean(docParam && VALID_DOC_IDS.has(docParam));
       syncFromLocation();
-      triggerDotWipe();
+      if (wasDocs && nextIsDocs) {
+        triggerDotWipe({ excludeLeftSelector: '.docs-sidebar' });
+      } else {
+        triggerDotWipe();
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -252,7 +282,7 @@ export default function DemoShowcase({
     };
   }, [getScrollStorageKey]);
 
-  const isComponentDoc = ['tokens', 'logo', 'buttons', 'cards', 'effects', 'controls'].includes(activeDoc);
+  const isComponentDoc = ['tokens', 'logo', 'buttons', 'cards', 'effects', 'charts', 'controls'].includes(activeDoc);
   const isAgentDoc = ['core', 'addons'].includes(activeDoc);
 
   return (

@@ -11,8 +11,13 @@ description: 按 CyberDots 2.0 赛博点阵设计系统（极简黑白/极简蓝
 
 1. **禁止手写仿造受控壳层文件**：严禁重新手写 `AdminThemeProvider.tsx`、`AdminThemeToggle.tsx`、`AdminDotArrowIcon.tsx`、`AdminDotButton.tsx`、`CyberDotsMark.tsx`、`globals-custom.css`、`DotMatrixLoading.tsx`、`DotWipeOverlay.tsx` 或任何替代 `<LingGoDrawer />` 的普通 Mantine `<Drawer>`。所有受控文件均登记在根目录 `registry.json`（`ui-tokens`、`ui-mantine`、`ui-base`、`dot-wipe`、`ui-controls`、`starter-lite`、`starter-full`、`core` 等），必须通过 `scripts/cyberdots.mjs`（1.x 宿主亦兼容 `scripts/linggo.mjs`、`scripts/sync-ui.mjs`、`scripts/install.mjs`）从 `CyberDots` 仓库原样安装。
 2. **禁止业务耦合进入上游受控目录**：`ui/`、`src/components/linggo/`、`src/lib/linggo-core/`、`src/lib/linggo-server/`、`addons/` 严禁出现具体业务表名、业务路由或业务权限逻辑；业务差异一律通过 `props`、插槽、`src/lib/linggo-adapter/` 与项目自有路由注入。
-3. **禁止网状互拷（项目 A → 项目 B）**：多项目共用同一套 UI 时，一律走 **星型汇聚（Hub & Spoke）**：任意项目先 `push-back` 回流到 `CyberDots` 仓库唯一源（如 `ui/effects/DotWipeOverlay.tsx`）并打新 Tag，再由其他项目按需 `sync` 升级。
+3. **禁止网状互拷（项目 A → 项目 B）**：多项目共用同一套 UI 时，一律走 **星型汇聚（Hub & Spoke）**：任意项目先 `push-back` **回流（upstream）**到 `CyberDots` 仓库唯一源（如 `ui/effects/DotWipeOverlay.tsx`）并打新 Tag，再由其他项目按需 `sync` 升级。
 4. **接入 Agent 必须使用数据库持久化（禁止内存版）**：只要项目引入了 `<LingGoDrawer />` / `linggo-core`，就**必须**使用真实数据库持久化（MySQL、PostgreSQL 或极轻量 SQLite 均可，严禁使用内存版 `globalThis.__linggoKitStore` 或散落 JSON 文件）。至少持久化模型配置与自定义单价（如 `SystemSetting`）、会话、消息、用量统计及高危待确认单；高危确认接口必须通过数据库条件更新原子认领，防止并发重复执行。
+5. **面向回流的模块化拆分铁律（通用组件 / `CyberDots*` 图表 / 拟回流组件适用）**：在宿主开发或打磨任何通用 UI / `CyberDots*` 图表 / 拟回流到 `CyberDots` 的组件时，**第一天就必须按可回流结构编写**，禁止先写巨型单文件等回流时再返工：
+   - **行数硬上限**：代码文件（`.ts/.tsx/.js/.jsx`）推荐 **200～400 行**、超过 **600 行**预警、**> 800 行**阻断；样式文件（`.css`）超过 **800 行**预警、**> 1000 行**阻断（建议单 CSS 控制在 500 行以内，按 tokens/基础/变体拆分）。
+   - **禁止 `@/` 路径别名**：受控目录及拟回流模块内部一律使用相对路径（`./` / `../`）互相导入，兼容不同 `tsconfig` 下游宿主。
+   - **令牌与主题对齐**：优先用 `var(--cyberdots-*, <fallback>)` 消费 `--cyberdots-*` 令牌，覆盖默认极简黑白与极简蓝（`data-cyberdots-theme="blue"`）× 明暗态（`data-cyberdots-scheme="dark"` / `data-mantine-color-scheme="dark"`），不残留旧前缀。
+   - **宿主持久化强提醒**：运行 `cyberdots add` / `cyberdots sync` 时会自动在目标目录 `AGENTS.md` 写入/原地刷新 `<!-- CYBERDOTS_RULES_START -->` 标记块（可用 `--no-rules` 关闭，规范源码见 [宿主 AGENTS.md 强提醒片段](./HOST_AGENTS_SNIPPET.md)）；建议同时在宿主 `cyberdots.config.json` 配置 `"upstreamCheckDirs"`（或运行 `verify --check-dir`）持续体检。
 
 ## 场景一：新起一个项目（1:1 起盘）
 
@@ -49,21 +54,23 @@ description: 按 CyberDots 2.0 赛博点阵设计系统（极简黑白/极简蓝
 4. **起盘完成前必须运行确定性校验**：
    ```bash
    node <CYBERDOTS_REPO>/scripts/cyberdots.mjs verify --target <TARGET_PROJECT>
+   # 若正在打磨拟回流的通用/CDots 目录，可附加回流就绪体检：
+   node <CYBERDOTS_REPO>/scripts/cyberdots.mjs verify --target <TARGET_PROJECT> --check-dir src/components/cdots
    # 1.x 旧版 UI 校验入口依然可用：
    node <CYBERDOTS_REPO>/scripts/sync-ui.mjs verify <TARGET_PROJECT>
    ```
    校验全部通过后再运行目标项目的 `npm run typecheck`（或 `tsc --noEmit`）与 `npm run build`。
 
-## 场景二：某个项目改进了通用 UI，回流上游（上行）
+## 场景二：某个项目改进了通用 UI，回流上游（上行 · upstream）
 
-1. 先预览宿主项目相对 `CyberDots` 受控唯一源（`ui/`、`src/components/linggo/` 等）的差异（只读，不写入）：
+1. 先预览宿主项目相对 `CyberDots` 受控唯一源（`ui/`、`src/components/linggo/` 等）的差异（只读，不写入；`push-back` 会自动执行行数上限与禁用 `@/` 别名卡点）：
    ```bash
    node <CYBERDOTS_REPO>/scripts/cyberdots.mjs push-back --target <HOST_PROJECT>
    # 或仅回流 UI 底座（ui-base + dot-wipe）：
    node <CYBERDOTS_REPO>/scripts/sync-ui.mjs push-back <HOST_PROJECT>
    ```
    > 若使用 `scripts/sync-from-host.mjs <HOST_PROJECT>` 回流 `src/components/linggo/`，脚本会自动跳过归属 `dot-wipe` 的桥接文件并提示改走 `push-back --items dot-wipe`，杜绝双份重复文件复活。
-2. 人工核对改动不含具体项目业务逻辑后，执行回流：
+2. 人工核对改动不含具体项目业务逻辑且通过回流卡点后，执行回流（若卡点未通过，`--apply` 会自动拦停不写盘）：
    ```bash
    node <CYBERDOTS_REPO>/scripts/cyberdots.mjs push-back --target <HOST_PROJECT> --apply
    ```
@@ -71,7 +78,7 @@ description: 按 CyberDots 2.0 赛博点阵设计系统（极简黑白/极简蓝
 
 ## 场景三：其他项目按需升级到新版 UI / Core（下行）
 
-1. 在目标项目执行安全同步（内置 SHA-256 护栏，自动跳过 `owned` 业务模板）：
+1. 在目标项目执行安全同步（内置 SHA-256 护栏，自动跳过 `owned` 业务模板，并自动同步目标目录 `AGENTS.md` 中的 CyberDots 规范标记块，可用 `--no-rules` 跳过）：
    ```bash
    node <CYBERDOTS_REPO>/scripts/cyberdots.mjs sync --target <TARGET_PROJECT>
    ```

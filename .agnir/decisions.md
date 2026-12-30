@@ -17,3 +17,6 @@
 - **上下文压缩与防失忆策略**：`context-pruner` 保留首条用户消息与首张参考图、对非 JSON 长文本采用头尾截断、对被裁剪轮次默认生成本地交接摘要（`summarizeDroppedTurns`）；`pi-runner` 与 `demo` 对话路由通过 `managePiAgentContext` 接入压缩并默认复用当前配置模型，不引入独立压缩模型环境变量。
 - **基准脚本归属受控外目录**：`vision-hybrid` 基准测试脚本统一放在仓库根目录 `scripts/bench_pixel_match.py`，不放在受控分发目录 `addons/vision-hybrid/` 中，避免随插件分发至宿主项目。
 - **字体缩放隔离边界**：`.cyberdots-linggo-font-scope` 默认声明 `--cyberdots-linggo-fs-scale: 1` 并通过非 `@layer` 规则覆盖 `text-*` 工具类，避免 Mantine 非分层 `font: inherit` 规则在默认 `md` 档下覆盖控件字号。
+- **术语约定「回流（upstream）」**：与上游向下游分发的「同步（`sync`）」成对，专指把在下游业务宿主中试点打磨成熟的通用组件/能力收入 CyberDots 官方受控层并完成去耦合、令牌对齐、清单注册、`demo/` 同步与全量验收。
+- **回流就绪自动卡点与宿主规则同步（`add` / `sync` / `verify` / `push-back`）**：`add` 与 `sync` 自动在宿主 `AGENTS.md` 维护 `<!-- CYBERDOTS_RULES_START -->` 强提醒标记块（保留宿主原有内容，支持 `--dry-run` 与 `--no-rules`）；`verify` 支持 `--check-dir` 与 `cyberdots.config.json` 的 `upstreamCheckDirs` 扫描宿主拟回流目录，`push-back` 同步在回流前检查代码（600/800 行）、CSS（800/1000 行）与禁用 `@/` 相对路径规则，超硬上限或含 `@/` 别名时直接阻断并在 `--apply` 时拦停（除非 `--force`）。
+- **`ui-charts` 回流与命名收口**：从 `mt.ai` 回流的零依赖图表套件不再保留 `CDots` / `cdots` 过渡前缀，全部统一为 `CyberDots*` 组件/类型、`.cyberdots-chart-*` 类名、`--cyberdots-chart-*` 变量、`data-cyberdots-chart-*` 属性与默认目标目录 `src/components/cyberdots-charts`（以 `registry.json` `ui-charts` 为唯一源）；保留现有中性黑白/极简蓝明暗四态、LED 指示灯、聚光灯淡化与悬停微发光机械质感，不强行覆盖语义色（accent/success/warning/danger）。

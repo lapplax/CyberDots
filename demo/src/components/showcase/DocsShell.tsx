@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import CliCopyBar from '@/components/CliCopyBar';
 import type { DocId } from '@/lib/showcase-copy';
 import type { DemoStatusResponse, ShowcaseCopy } from './constants';
+import { DocsCharts } from './DocsCharts';
 import { DocsComponentsAndEffects } from './DocsComponentsAndEffects';
 import { DocsCoreAndAddons } from './DocsCoreAndAddons';
 import { DocsGettingStartedAndMcp } from './DocsGettingStartedAndMcp';
@@ -159,6 +160,8 @@ export function DocsShell({
             />
           )}
 
+          {activeDoc === 'charts' && <DocsCharts copy={copy} />}
+
           {(activeDoc === 'controls' || activeDoc === 'core' || activeDoc === 'addons') && (
             <DocsCoreAndAddons
               activeDoc={activeDoc}
@@ -204,7 +207,33 @@ export function DocsShell({
         <div className="docs-toc" role="navigation" aria-label={copy.docsChrome.tocAria}>
           <div className="docs-toc-title">{copy.docsChrome.tocTitle}</div>
           {currentDoc.toc.map((item) => (
-            <a key={item.id} href={`#${item.id}`} className="docs-toc-link">
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className="docs-toc-link"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                  return;
+                }
+                e.preventDefault();
+                const target = document.getElementById(item.id);
+                if (target) {
+                  const reducedMotion =
+                    typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                  target.scrollIntoView({
+                    behavior: reducedMotion ? 'auto' : 'smooth',
+                    block: 'start',
+                  });
+                }
+                const nextUrl = `${window.location.pathname}${window.location.search}#${item.id}`;
+                try {
+                  window.history.replaceState(window.history.state, '', nextUrl);
+                } catch {
+                  // ignore history errors
+                }
+              }}
+            >
               {item.label}
             </a>
           ))}

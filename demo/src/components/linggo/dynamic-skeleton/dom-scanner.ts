@@ -5,6 +5,7 @@ export const DEFAULT_SURFACE_SELECTORS = [
   '.cyberdots-tj-empty-slot',
   '.mantine-Card-root',
   '.mantine-Paper-root',
+  '.cyberdots-chart-card',
   '[data-skeleton="surface"]',
 ];
 
@@ -49,7 +50,8 @@ export function scanVisibleSkeletonNodes(
   minTop: number,
   maxBottom: number,
   surfaceSelectors: string[],
-  waveSelectors: string[]
+  waveSelectors: string[],
+  minLeft = 0
 ): SkeletonNode[] {
   const vw = window.innerWidth;
   const nodes: SkeletonNode[] = [];
@@ -60,7 +62,7 @@ export function scanVisibleSkeletonNodes(
     r.height >= 4 &&
     r.bottom > minTop &&
     r.top < maxBottom &&
-    r.right > 0 &&
+    r.right > minLeft &&
     r.left < vw;
 
   const walk = (el: Element) => {
@@ -76,7 +78,7 @@ export function scanVisibleSkeletonNodes(
 
     const rect = el.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) return;
-    if (rect.bottom <= minTop || rect.top >= maxBottom) return;
+    if (rect.bottom <= minTop || rect.top >= maxBottom || rect.right <= minLeft) return;
 
     const cls = typeof el.className === 'string' ? el.className : '';
     const radius = style.borderRadius || '6px';
@@ -87,6 +89,22 @@ export function scanVisibleSkeletonNodes(
         nodes.push({
           id: `w-${idx++}`,
           kind: 'wave',
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: Math.min(rect.height, maxBottom - rect.top),
+          radius: radius === '0px' ? '10px' : radius,
+        });
+      }
+      return;
+    }
+
+    // 1b. 显式点阵矩形骨架容器（如点阵图表区，避免内部大量文字/柱体碎块并统一用 fine dot-slot 扫光）
+    if (el.getAttribute('data-skeleton') === 'box') {
+      if (isInViewport(rect)) {
+        nodes.push({
+          id: `b-${idx++}`,
+          kind: 'box',
           top: rect.top,
           left: rect.left,
           width: rect.width,
@@ -114,7 +132,11 @@ export function scanVisibleSkeletonNodes(
     }
 
     // 3. 点状引导线
-    if (cls.includes('linggo-leader') || cls.includes('cyberdots-tj-leader')) {
+    if (
+      cls.includes('linggo-leader') ||
+      cls.includes('cyberdots-tj-leader') ||
+      cls.includes('cyberdots-chart-eyebrow-leader')
+    ) {
       if (isInViewport(rect)) {
         nodes.push({
           id: `ld-${idx++}`,
@@ -130,7 +152,11 @@ export function scanVisibleSkeletonNodes(
     }
 
     // 4. 状态 LED
-    if (cls.includes('linggo-led') || cls.includes('cyberdots-tj-led')) {
+    if (
+      cls.includes('linggo-led') ||
+      cls.includes('cyberdots-tj-led') ||
+      cls.includes('cyberdots-chart-led')
+    ) {
       if (isInViewport(rect)) {
         nodes.push({
           id: `led-${idx++}`,

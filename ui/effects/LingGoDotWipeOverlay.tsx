@@ -6,6 +6,7 @@ export {
   triggerDotWipe,
   DotWipeOverlay,
   LingGoDotWipeOverlay,
+  type DotWipeTriggerOptions,
   type DotWipeOverlayProps,
   type LingGoDotWipeOverlayProps,
 } from '../common/DotWipeOverlay';

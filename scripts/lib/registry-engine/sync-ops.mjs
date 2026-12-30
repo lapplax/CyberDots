@@ -21,6 +21,7 @@ import {
   writeLinggoLock,
   writeUiLock,
 } from './lock-and-deps.mjs';
+import { HOST_RULES_FILENAME, syncHostRules } from './host-rules.mjs';
 
 export function addItems({
   repoRoot,
@@ -29,6 +30,7 @@ export function addItems({
   force = false,
   dryRun = false,
   noLock = false,
+  noRules = false,
   defaultLockFilename = LOCK_FILENAME,
 }) {
   const targetRoot = realpathSync(targetDir);
@@ -95,6 +97,7 @@ export function addItems({
   const depCheck = inspectHostDependencies(registry, targetRoot, resolvedIds);
   const docs = collectItemDocs(registry, itemIds, resolvedIds);
   if (dryRun) {
+    const rulesSync = syncHostRules({ targetRoot, dryRun: true, disabled: noRules });
     return {
       dryRun: true,
       targetRoot,
@@ -102,6 +105,7 @@ export function addItems({
       plannedWrites,
       backupDir: null,
       lockWritten: false,
+      rulesSync,
       depCheck,
       docs,
     };
@@ -165,6 +169,8 @@ export function addItems({
     }
   }
 
+  const rulesSync = syncHostRules({ targetRoot, dryRun: false, disabled: noRules });
+
   return {
     dryRun: false,
     targetRoot,
@@ -174,6 +180,7 @@ export function addItems({
     lockWritten,
     lockFilename,
     uiLockRefreshed,
+    rulesSync,
     depCheck,
     docs,
   };
@@ -186,6 +193,7 @@ export function syncItems({
   force = false,
   dryRun = false,
   noLock = false,
+  noRules = false,
   backupRootName = '.linggo-backup',
   lockMode = 'auto',
   defaultLockFilename = LOCK_FILENAME,
@@ -298,6 +306,7 @@ export function syncItems({
         orphanFiles,
         skippedOwned,
         backupDir: null,
+        rulesSync: { path: HOST_RULES_FILENAME, action: 'skipped', changed: false },
         depCheck,
       };
     }
@@ -310,6 +319,7 @@ export function syncItems({
   }
 
   if (dryRun) {
+    const rulesSync = syncHostRules({ targetRoot, dryRun: true, disabled: noRules });
     return {
       dryRun: true,
       blockedByDirty: false,
@@ -321,6 +331,7 @@ export function syncItems({
       orphanFiles,
       skippedOwned,
       backupDir: null,
+      rulesSync,
       depCheck,
     };
   }
@@ -433,6 +444,8 @@ export function syncItems({
     }
   }
 
+  const rulesSync = syncHostRules({ targetRoot, dryRun: false, disabled: noRules });
+
   return {
     dryRun: false,
     blockedByDirty: false,
@@ -447,6 +460,7 @@ export function syncItems({
     lockWritten,
     lockFilename,
     uiLockRefreshed,
+    rulesSync,
     depCheck,
   };
 }

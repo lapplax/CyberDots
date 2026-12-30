@@ -41,11 +41,11 @@ function printUsage(profile) {
     `用法：node ${profile.scriptRel} <command> [options]`,
     '  list [--json] [--registry <url>]',
     '  init --target <dir> [--profile standard|headless] [--registry <url>] [--force] [--dry-run]',
-    '  add <item...> --target <dir> [--registry <url>] [--force] [--dry-run] [--no-lock]',
-    '  sync --target <dir> [--items <item...>] [--registry <url>] [--force] [--dry-run] [--no-lock]',
+    '  add <item...> --target <dir> [--registry <url>] [--force] [--dry-run] [--no-lock] [--no-rules]',
+    '  sync --target <dir> [--items <item...>] [--registry <url>] [--force] [--dry-run] [--no-lock] [--no-rules]',
     '  diff --target <dir> [--items <item...>] [--registry <url>]',
-    '  push-back --target <dir> [--items <item...>] [--apply]',
-    '  verify --target <dir> [--items <item...>] [--profile production] [--registry <url>]',
+    '  push-back --target <dir> [--items <item...>] [--apply] [--force]',
+    '  verify --target <dir> [--items <item...>] [--profile production] [--check-dir <dir...>] [--registry <url>]',
     '  build-registry [--out <dir>] [--base-url <url>]',
   ];
   if (profile.isCyberDots) {
@@ -61,6 +61,7 @@ export function parseCliArgs(argv) {
     force: false,
     dryRun: false,
     noLock: false,
+    noRules: false,
     apply: false,
     target: null,
     profile: null,
@@ -69,6 +70,7 @@ export function parseCliArgs(argv) {
     baseUrl: null,
     legacyPrefix: null,
     items: [],
+    checkDirs: [],
     positionals: [],
   };
 
@@ -86,6 +88,9 @@ export function parseCliArgs(argv) {
       mode = null;
     } else if (arg === '--no-lock') {
       flags.noLock = true;
+      mode = null;
+    } else if (arg === '--no-rules') {
+      flags.noRules = true;
       mode = null;
     } else if (arg === '--apply') {
       flags.apply = true;
@@ -143,10 +148,21 @@ export function parseCliArgs(argv) {
           .filter(Boolean)
       );
       mode = null;
+    } else if (arg === '--check-dir') {
+      mode = 'checkDirs';
+    } else if (arg.startsWith('--check-dir=')) {
+      flags.checkDirs.push(
+        ...arg
+          .slice('--check-dir='.length)
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      );
+      mode = null;
     } else if (arg.startsWith('-')) {
       throw new EngineError(`未知参数：${arg}`, 1);
-    } else if (mode === 'items') {
-      flags.items.push(
+    } else if (mode === 'items' || mode === 'checkDirs') {
+      flags[mode].push(
         ...arg
           .split(',')
           .map((s) => s.trim())
@@ -292,6 +308,7 @@ export async function runCli({
         force: flags.force,
         dryRun: flags.dryRun,
         noLock: flags.noLock,
+        noRules: flags.noRules,
         defaultLockFilename: profile.defaultLockFilename,
       });
       if (res.dryRun) {
@@ -301,6 +318,9 @@ export async function runCli({
         for (const w of res.plannedWrites) {
           console.log(`  ${w.action === 'overwrite' ? '~' : '+'} ${w.target} (${w.ownership})`);
         }
+        if (res.rulesSync?.changed) {
+          console.log(`  ${res.rulesSync.action === 'create' ? '+' : '~'} ${res.rulesSync.path} (cyberdots rules)`);
+        }
       } else {
         const lockLabel = res.lockFilename || profile.defaultLockFilename;
         console.log(
@@ -308,6 +328,7 @@ export async function runCli({
             (res.backupDir ? `，旧版已备份至 ${res.backupDir}` : '') +
             (res.lockWritten ? `，已更新 ${lockLabel}` : '，--no-lock 未写入锁文件') +
             (res.uiLockRefreshed ? '，已联动刷新 linggo-ui.lock.json' : '') +
+            (res.rulesSync?.changed ? `，已同步 ${res.rulesSync.path} 规范块` : '') +
             '）'
         );
       }
@@ -340,6 +361,7 @@ export async function runCli({
         force: flags.force,
         dryRun: flags.dryRun,
         noLock: flags.noLock,
+        noRules: flags.noRules,
         defaultLockFilename: profile.defaultLockFilename,
       });
 
@@ -351,17 +373,22 @@ export async function runCli({
         if (res.dirtyFiles.length > 0) console.log('  ! 本地修改:', res.dirtyFiles.join(', '));
         for (const u of res.toUpdate) console.log(`  ~ ${u.target} (${u.reason})`);
         for (const o of res.orphanFiles) console.log(`  - ${o.target} (orphan)`);
+        if (res.rulesSync?.changed) {
+          console.log(`  ${res.rulesSync.action === 'create' ? '+' : '~'} ${res.rulesSync.path} (cyberdots rules)`);
+        }
       } else if (res.toUpdate.length === 0 && res.orphanFiles.length === 0) {
         const lockLabel = res.lockFilename || profile.defaultLockFilename;
         console.log(
           `✓ ${res.targetRoot} 的受控项 [${res.targetItemIds.join(', ')}] 已是最新` +
-            (res.lockWritten ? `（已刷新 ${lockLabel}）` : '')
+            (res.lockWritten ? `（已刷新 ${lockLabel}）` : '') +
+            (res.rulesSync?.changed ? `，已同步 ${res.rulesSync.path} 规范块` : '')
         );
       } else {
         console.log(
           `✓ 已同步 [${res.targetItemIds.join(', ')}] 至 ${res.targetRoot}（更新 ${res.toUpdate.length} 个文件，清理 ${res.orphanFiles.length} 个废弃文件` +
             (res.backupDir ? `，旧版已备份至 ${res.backupDir}` : '') +
             (res.uiLockRefreshed ? '，已联动刷新 linggo-ui.lock.json' : '') +
+            (res.rulesSync?.changed ? `，已同步 ${res.rulesSync.path} 规范块` : '') +
             '）'
         );
       }
@@ -410,6 +437,7 @@ export async function runCli({
         targetDir: flags.target,
         itemIds: requestedItems.length > 0 ? requestedItems : null,
         apply: flags.apply,
+        force: flags.force,
       });
 
       for (const skipped of res.skippedForeign) {
@@ -429,6 +457,14 @@ export async function runCli({
       console.log(`检测到 ${totalChanges} 个可回流至 ${profile.brandTitle} 仓库的变更：`);
       for (const f of res.added) console.log(`  + ${f.target}  ->  ${f.source}`);
       for (const f of res.modified) console.log(`  ~ ${f.target}  ->  ${f.source}`);
+      if (res.upstreamCheck?.warnings?.length > 0) {
+        console.log('\n⚠ 回流预警：');
+        for (const w of res.upstreamCheck.warnings) console.log(`  - ${w}`);
+      }
+      if (res.upstreamCheck && !res.upstreamCheck.ok) {
+        console.error('\n✗ 回流卡点（--apply 将被拦停，请先拆分并改用相对路径）：');
+        for (const e of res.upstreamCheck.errors) console.error(`  - ${e}`);
+      }
       if (!flags.apply) {
         console.log('\n（当前为预览模式，未写入任何文件；核对后加 --apply 执行回流）');
       } else {
@@ -452,6 +488,7 @@ export async function runCli({
         targetDir: flags.target,
         itemIds: requestedItems.length > 0 ? requestedItems : null,
         profile: flags.profile,
+        checkDirs: flags.checkDirs,
       });
       if (res.warnings.length > 0) {
         console.log('⚠ 提醒：');

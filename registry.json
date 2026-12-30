@@ -154,6 +154,21 @@
         }
       ]
     },
+    "ui-charts": {
+      "type": "ui:chart",
+      "ownership": "managed",
+      "description": "零外部依赖赛博点阵图表套件（垂直点阵柱图含区间框选/均值参考线/Y轴、横向排行条、堆叠多系列柱图、六边形斜向波浪骨架、仪器卡片与空态）",
+      "docs": "零 Mantine/外部图表库依赖，直接在任意 React 项目中引入 src/components/cyberdots-charts（CyberDotsBarChart、CyberDotsHorizontalBarChart、CyberDotsStackedBarChart、CyberDotsWaveStage、CyberDotsChartCard）；自动兼容 CyberDots 极简黑白/极简蓝与明暗四态。",
+      "registryDependencies": [],
+      "dependencies": [],
+      "files": [
+        {
+          "source": "ui/charts",
+          "target": "src/components/cyberdots-charts",
+          "kind": "dir"
+        }
+      ]
+    },
     "core-runtime": {
       "type": "core",
       "ownership": "managed",
