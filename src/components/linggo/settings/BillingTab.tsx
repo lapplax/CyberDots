@@ -18,13 +18,56 @@ import {
 } from '../LingGoPrimitives';
 import LingGoDotPerimeterOverlay from '../LingGoDotPerimeterOverlay';
 import { useLingGoUiT } from '../i18n-bridge';
-import type { LingGoCurrencyMode } from '../types';
+import type { LingGoCurrencyMode, LingGoUsageDailyPoint } from '../types';
 import {
   formatCompactTokens,
   formatCost,
   formatDurationMs,
 } from './constants';
 import type { UsageDataState } from './useUsageData';
+
+function buildDailyChartSeries(
+  daily: ReadonlyArray<LingGoUsageDailyPoint>,
+  usageDays: '7' | '30' | 'all'
+): LingGoUsageDailyPoint[] {
+  if (daily.length === 0) return [];
+  const byDate = new Map<string, LingGoUsageDailyPoint>();
+  for (const pt of daily) {
+    byDate.set(pt.date, pt);
+  }
+  const latestDataMs = Date.parse(`${daily[daily.length - 1].date}T00:00:00Z`);
+  const earliestDataMs = Date.parse(`${daily[0].date}T00:00:00Z`);
+  if (!Number.isFinite(latestDataMs) || !Number.isFinite(earliestDataMs)) {
+    return [...daily];
+  }
+  const todayUtcMs = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+  const endMs = Math.max(latestDataMs, todayUtcMs);
+  const dayMs = 24 * 60 * 60 * 1000;
+  let startMs: number;
+  if (usageDays === '7' || usageDays === '30') {
+    const span = usageDays === '7' ? 7 : 30;
+    startMs = endMs - (span - 1) * dayMs;
+  } else {
+    const spanDays = Math.floor((endMs - earliestDataMs) / dayMs) + 1;
+    if (spanDays > 90) return [...daily];
+    startMs = spanDays < 7 ? endMs - 6 * dayMs : earliestDataMs;
+  }
+  const result: LingGoUsageDailyPoint[] = [];
+  for (let ms = startMs; ms <= endMs; ms += dayMs) {
+    const date = new Date(ms).toISOString().slice(0, 10);
+    result.push(
+      byDate.get(date) ?? {
+        date,
+        runs: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        totalTokens: 0,
+        estimatedCostUsd: 0,
+      }
+    );
+  }
+  return result;
+}
 
 export function BillingTab({
   usage,
@@ -66,13 +109,18 @@ export function BillingTab({
     loadUsage,
   } = usage;
 
+  const chartDaily = useMemo(
+    () => buildDailyChartSeries(usageDaily, usageDays),
+    [usageDaily, usageDays]
+  );
+
   const maxDailyTokens = useMemo(() => {
     let max = 0;
-    for (const pt of usageDaily) {
+    for (const pt of chartDaily) {
       if (pt.totalTokens > max) max = pt.totalTokens;
     }
     return max;
-  }, [usageDaily]);
+  }, [chartDaily]);
 
   const handleSaveModelPricing = async (model: string, resetToDefault = false) => {
     setSavingPrice(true);
@@ -248,14 +296,14 @@ export function BillingTab({
               </span>
             </div>
 
-            {usageDaily.length === 0 || maxDailyTokens === 0 ? (
+            {chartDaily.length === 0 || maxDailyTokens === 0 ? (
               <div className="py-8 text-center text-xs text-neutral-400 dark:text-neutral-500">
                 {t('settings.noTrend', '当前时间范围内暂无消耗记录')}
               </div>
             ) : (
               <div>
                 <div className="bbg-tj-empty-slot flex h-28 items-end gap-1 rounded-lg px-2 pt-2">
-                  {usageDaily.map((pt) => {
+                  {chartDaily.map((pt) => {
                     const pct =
                       maxDailyTokens > 0
                         ? Math.max(
@@ -266,7 +314,7 @@ export function BillingTab({
                     return (
                       <div
                         key={pt.date}
-                        className="flex h-full flex-1 cursor-default items-end"
+                        className="flex h-full flex-1 cursor-default items-end justify-center"
                       >
                         {pt.totalTokens > 0 ? (
                           <div
@@ -278,12 +326,13 @@ export function BillingTab({
                               usdToCny
                             )}`}
                             style={{ height: `${pct}%` }}
-                            className="w-full rounded-t-sm bg-[var(--bbg-skel-accent)] opacity-85 transition-all hover:opacity-100"
+                            className="mx-auto w-full max-w-[24px] rounded-t-sm bg-[var(--bbg-skel-accent)] opacity-85 transition-all hover:opacity-100"
                           />
                         ) : (
                           <div
+                            title={`${pt.date} · 0 tokens`}
                             style={{ height: `${pct}%` }}
-                            className="w-full rounded-t-sm bg-neutral-200/70 dark:bg-white/[0.08]"
+                            className="mx-auto w-full max-w-[24px] rounded-t-sm bg-neutral-200/70 dark:bg-white/[0.08]"
                           />
                         )}
                       </div>
@@ -291,9 +340,20 @@ export function BillingTab({
                   })}
                 </div>
                 <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
-                  <span>{usageDaily[0]?.date.slice(5)}</span>
-                  <span>{usageDaily[Math.floor(usageDaily.length / 2)]?.date.slice(5)}</span>
-                  <span>{usageDaily[usageDaily.length - 1]?.date.slice(5)}</span>
+                  {chartDaily.length === 1 ? (
+                    <span className="mx-auto">{chartDaily[0]?.date.slice(5)}</span>
+                  ) : chartDaily.length === 2 ? (
+                    <>
+                      <span>{chartDaily[0]?.date.slice(5)}</span>
+                      <span>{chartDaily[1]?.date.slice(5)}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{chartDaily[0]?.date.slice(5)}</span>
+                      <span>{chartDaily[Math.floor(chartDaily.length / 2)]?.date.slice(5)}</span>
+                      <span>{chartDaily[chartDaily.length - 1]?.date.slice(5)}</span>
+                    </>
+                  )}
                 </div>
               </div>
             )}
