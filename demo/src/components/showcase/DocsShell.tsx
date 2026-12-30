@@ -3,7 +3,6 @@
 import { Badge, Box, Text } from '@mantine/core';
 import { ChevronRight } from 'lucide-react';
 import CliCopyBar from '@/components/CliCopyBar';
-import { LingGoDotTransitionShell } from '@/components/linggo/effects';
 import type { DocId } from '@/lib/showcase-copy';
 import type { DemoStatusResponse, ShowcaseCopy } from './constants';
 import { DocsComponentsAndEffects } from './DocsComponentsAndEffects';
@@ -142,43 +141,35 @@ export function DocsShell({
             </Box>
           </header>
 
-          <LingGoDotTransitionShell
-            transitionKey={`${activeDoc}:${skeletonLoading ? 'on' : 'off'}`}
-            durationMs={800}
-            syncLabel={copy.docsChrome.transitionSyncLabel}
-            showSyncPill
-            enableWipe={false}
-          >
-            {(activeDoc === 'getting-started' || activeDoc === 'mcp') && (
-              <DocsGettingStartedAndMcp activeDoc={activeDoc} copy={copy} />
-            )}
+          {(activeDoc === 'getting-started' || activeDoc === 'mcp') && (
+            <DocsGettingStartedAndMcp activeDoc={activeDoc} copy={copy} />
+          )}
 
-            {(activeDoc === 'tokens' || activeDoc === 'logo') && (
-              <DocsTokensAndLogo activeDoc={activeDoc} copy={copy} />
-            )}
+          {(activeDoc === 'tokens' || activeDoc === 'logo') && (
+            <DocsTokensAndLogo activeDoc={activeDoc} copy={copy} />
+          )}
 
-            {(activeDoc === 'buttons' || activeDoc === 'cards' || activeDoc === 'effects') && (
-              <DocsComponentsAndEffects
-                activeDoc={activeDoc}
-                copy={copy}
-                cardActionNotice={cardActionNotice}
-                onActionNotice={onActionNotice}
-                onToggleSkeleton={onToggleSkeleton}
-              />
-            )}
+          {(activeDoc === 'buttons' || activeDoc === 'cards' || activeDoc === 'effects') && (
+            <DocsComponentsAndEffects
+              activeDoc={activeDoc}
+              copy={copy}
+              cardActionNotice={cardActionNotice}
+              onActionNotice={onActionNotice}
+              onToggleSkeleton={onToggleSkeleton}
+            />
+          )}
 
-            {(activeDoc === 'controls' || activeDoc === 'core' || activeDoc === 'addons') && (
-              <DocsCoreAndAddons
-                activeDoc={activeDoc}
-                copy={copy}
-                status={status}
-                savingNote={savingNote}
-                onOpenDrawer={onOpenDrawer}
-                onAddSampleNote={onAddSampleNote}
-                onRefreshStatus={onRefreshStatus}
-              />
-            )}
-          </LingGoDotTransitionShell>
+          {(activeDoc === 'controls' || activeDoc === 'core' || activeDoc === 'addons') && (
+            <DocsCoreAndAddons
+              activeDoc={activeDoc}
+              copy={copy}
+              status={status}
+              savingNote={savingNote}
+              onOpenDrawer={onOpenDrawer}
+              onAddSampleNote={onAddSampleNote}
+              onRefreshStatus={onRefreshStatus}
+            />
+          )}
 
           {/* 文档底部 上一页 / 下一页 */}
           <nav className="docs-pager" aria-label={copy.docsChrome.pagerAria}>

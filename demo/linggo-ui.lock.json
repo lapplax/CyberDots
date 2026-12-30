@@ -2,8 +2,8 @@
   "name": "linggo-ui",
   "version": "2.0.0",
   "tag": "2.0.0",
-  "commit": "dc29a8216f7463715d14059ea483fec980787444",
-  "syncedAt": "2026-12-30T09:03:20.153Z",
+  "commit": "6238182694763f2f978e508a36fa1a87f0cf1470",
+  "syncedAt": "2026-12-30T09:14:14.531Z",
   "sha256": {
     "src/components/linggo/LingGoDotWipeOverlay.tsx": "926df8ae594758a53ba50b146f59098622e045e28c92a5e1bc05d34006d8f090",
     "src/app/tokens.css": "63e496a3c2892bba7065fc563d53fec392117adeb26abdbd907144654bd91d9c",

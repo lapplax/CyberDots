@@ -231,12 +231,14 @@ export default function ChangelogView({
         </div>
       </div>
 
-      <LingGoDrawer
-        apiBasePath="/api/linggo"
-        scopeId={1}
-        scopeName={showcaseCopy.docsChrome.scopeName}
-        openEventName={OPEN_LINGGO_EVENT}
-      />
+      <div data-skeleton-ignore="true">
+        <LingGoDrawer
+          apiBasePath="/api/linggo"
+          scopeId={1}
+          scopeName={showcaseCopy.docsChrome.scopeName}
+          openEventName={OPEN_LINGGO_EVENT}
+        />
+      </div>
     </div>
   );
 }

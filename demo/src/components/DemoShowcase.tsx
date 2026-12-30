@@ -306,13 +306,15 @@ export default function DemoShowcase({
         />
       )}
 
-      {/* 原版零 Mantine LingGoDrawer 全局挂载 */}
-      <LingGoDrawer
-        apiBasePath="/api/linggo"
-        scopeId={1}
-        scopeName={copy.docsChrome.scopeName}
-        openEventName={OPEN_LINGGO_EVENT}
-      />
+      {/* 原版零 Mantine LingGoDrawer 全局挂载（排除全站动态骨架扫描） */}
+      <div data-skeleton-ignore="true">
+        <LingGoDrawer
+          apiBasePath="/api/linggo"
+          scopeId={1}
+          scopeName={copy.docsChrome.scopeName}
+          openEventName={OPEN_LINGGO_EVENT}
+        />
+      </div>
     </Box>
   );
 }

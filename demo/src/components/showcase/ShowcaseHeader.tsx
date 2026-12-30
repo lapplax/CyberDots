@@ -43,7 +43,7 @@ export function ShowcaseHeader({
   );
 
   return (
-    <header className="docs-header">
+    <header className="docs-header" data-skeleton-ignore="true">
       <div className="docs-header-inner">
         <div className="docs-header-left">
           {isStandalonePage ? (

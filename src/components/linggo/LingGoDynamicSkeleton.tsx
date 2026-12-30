@@ -30,6 +30,8 @@ import {
 } from './dynamic-skeleton/dom-scanner';
 
 const REVEAL_MS = 220;
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export {
   DotMatrixInlineLoader,
@@ -115,11 +117,13 @@ export function LingGoDynamicSkeletonOverlay({
     const mo = new MutationObserver(scheduleMeasure);
     mo.observe(root, { childList: true, subtree: true, characterData: true });
     window.addEventListener('resize', scheduleMeasure);
+    window.addEventListener('scroll', scheduleMeasure, { passive: true });
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       mo.disconnect();
       window.removeEventListener('resize', scheduleMeasure);
+      window.removeEventListener('scroll', scheduleMeasure);
     };
   }, [active, rootRef, excludeTopSelector, bottomNavSelector, surfaceSelectors, waveSelectors]);
 
@@ -288,27 +292,32 @@ export function LingGoDotTransitionShell({
   const [seq, setSeq] = useState(0);
   const [phase, setPhase] = useState<'idle' | 'active' | 'reveal'>('idle');
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (prevKeyRef.current === null) {
       prevKeyRef.current = transitionKey;
       if (animateOnMount) {
         setSeq(1);
+        setPhase('active');
       }
       return;
     }
     if (prevKeyRef.current !== transitionKey) {
       prevKeyRef.current = transitionKey;
       setSeq((n) => n + 1);
+      setPhase('active');
     }
   }, [transitionKey, animateOnMount]);
 
   useEffect(() => {
-    const onManual = () => setSeq((n) => n + 1);
+    const onManual = () => {
+      setSeq((n) => n + 1);
+      setPhase('active');
+    };
     window.addEventListener(wipeEventName, onManual);
     return () => window.removeEventListener(wipeEventName, onManual);
   }, [wipeEventName]);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (seq <= 0) return;
     setPhase('active');
     const finishTimer = window.setTimeout(() => {

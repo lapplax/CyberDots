@@ -1,0 +1,8 @@
+:root[data-cyberdots-boot-hide='1'] [data-skeleton-root='true'] {
+  visibility: hidden;
+}
+
+:root[data-cyberdots-boot-hide='1'] [data-skeleton-ignore='true'],
+:root[data-cyberdots-boot-hide='1'] [data-skeleton-ignore='true'] * {
+  visibility: visible;
+}
