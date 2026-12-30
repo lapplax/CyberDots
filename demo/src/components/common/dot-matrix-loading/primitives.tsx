@@ -9,7 +9,7 @@ import React, {
   type RefObject,
 } from 'react';
 import { usePathname } from 'next/navigation';
-import { DotWipeOverlay, triggerDotWipe } from '../DotWipeOverlay';
+import { DOT_WIPE_EVENT, DotWipeOverlay, triggerDotWipe } from '../DotWipeOverlay';
 import { useUiT } from './i18n-bridge';
 
 const DotTransitionContext = createContext<boolean>(false);
@@ -272,10 +272,23 @@ export function DotMatrixInlineLoader({
   );
 }
 
+export interface RouteDotWipeProps {
+  /** 手动触发扫光的自定义事件名（默认 DOT_WIPE_EVENT） */
+  wipeEventName?: string;
+  /** 顶部避让导航栏 CSS 选择器 */
+  excludeTopSelector?: string;
+  /** 点阵间距（默认 14） */
+  dotStep?: number;
+}
+
 /**
- * 路由切换自动触发的六边形点阵揭示遮罩（供服务端 layout 直接挂载）
+ * 路由切换自动触发的六边形点阵揭示遮罩（供服务端 layout 直接挂载，同时响应手动 triggerDotWipe 事件）
  */
-export function RouteDotWipe() {
+export function RouteDotWipe({
+  wipeEventName = DOT_WIPE_EVENT,
+  excludeTopSelector,
+  dotStep,
+}: RouteDotWipeProps = {}) {
   const pathname = usePathname();
   const prevRef = useRef<string | null>(null);
   const [seq, setSeq] = useState(0);
@@ -292,5 +305,18 @@ export function RouteDotWipe() {
     }
   }, [pathname]);
 
-  return <DotWipeOverlay triggerKey={seq} />;
+  useEffect(() => {
+    if (!wipeEventName) return;
+    const onManual = () => setSeq((n) => n + 1);
+    window.addEventListener(wipeEventName, onManual);
+    return () => window.removeEventListener(wipeEventName, onManual);
+  }, [wipeEventName]);
+
+  return (
+    <DotWipeOverlay
+      triggerKey={seq}
+      excludeTopSelector={excludeTopSelector}
+      dotStep={dotStep}
+    />
+  );
 }

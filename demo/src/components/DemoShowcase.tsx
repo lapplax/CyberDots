@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Box } from '@mantine/core';
+import { triggerDotWipe } from '@/components/common/DotWipeOverlay';
 import LingGoDrawer from '@/components/linggo/LingGoDrawer';
 import { getLandingCopy } from '@/lib/landing-copy';
 import { useLingGoLocale } from '@/lib/linggo-i18n';
@@ -98,6 +99,9 @@ export default function DemoShowcase({
     if (typeof window !== 'undefined') {
       document.documentElement.removeAttribute('data-linggo-initial-doc');
     }
+    if (viewMode !== 'landing') {
+      triggerDotWipe();
+    }
     setViewMode('landing');
     if (typeof window !== 'undefined') {
       if (window.location.search) {
@@ -118,9 +122,12 @@ export default function DemoShowcase({
       }
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [getScrollStorageKey]);
+  }, [getScrollStorageKey, viewMode]);
 
   const openDoc = useCallback((id: DocId) => {
+    if (viewMode !== 'docs' || activeDoc !== id) {
+      triggerDotWipe();
+    }
     setActiveDoc(id);
     setViewMode('docs');
     if (typeof window !== 'undefined') {
@@ -143,7 +150,7 @@ export default function DemoShowcase({
       }
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [getScrollStorageKey]);
+  }, [activeDoc, getScrollStorageKey, viewMode]);
 
   useEffect(() => {
     const syncFromLocation = () => {
@@ -158,8 +165,12 @@ export default function DemoShowcase({
     if (!validInitialDoc) {
       syncFromLocation();
     }
-    window.addEventListener('popstate', syncFromLocation);
-    return () => window.removeEventListener('popstate', syncFromLocation);
+    const onPopState = () => {
+      syncFromLocation();
+      triggerDotWipe();
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, [validInitialDoc]);
 
   useEffect(() => {
@@ -280,7 +291,10 @@ export default function DemoShowcase({
           activeDoc={activeDoc}
           copy={copy}
           skeletonLoading={skeletonLoading}
-          onToggleSkeleton={() => setSkeletonLoading((v) => !v)}
+          onToggleSkeleton={() => {
+            triggerDotWipe();
+            setSkeletonLoading((v) => !v);
+          }}
           cardActionNotice={cardActionNotice}
           onActionNotice={setCardActionNotice}
           status={status}

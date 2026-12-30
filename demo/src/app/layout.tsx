@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ColorSchemeScript } from '@mantine/core';
 import AdminThemeProvider from '@/components/admin/AdminThemeProvider';
+import { RouteDotWipe } from '@/components/common/DotMatrixLoading';
 import { LingGoLocaleProvider } from '@/lib/linggo-i18n/context';
 import { LANDING_COPY } from '@/lib/landing-copy';
 import './globals.css';
@@ -29,6 +30,7 @@ export default function RootLayout({
         <AdminThemeProvider>
           <LingGoLocaleProvider>
             {children}
+            <RouteDotWipe />
           </LingGoLocaleProvider>
         </AdminThemeProvider>
       </body>

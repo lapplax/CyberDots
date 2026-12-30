@@ -147,6 +147,7 @@ export function DocsShell({
             durationMs={800}
             syncLabel={copy.docsChrome.transitionSyncLabel}
             showSyncPill
+            enableWipe={false}
           >
             {(activeDoc === 'getting-started' || activeDoc === 'mcp') && (
               <DocsGettingStartedAndMcp activeDoc={activeDoc} copy={copy} />

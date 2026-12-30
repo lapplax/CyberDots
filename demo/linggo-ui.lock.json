@@ -2,8 +2,8 @@
   "name": "linggo-ui",
   "version": "2.0.0",
   "tag": "2.0.0",
-  "commit": "d8e9396e13f1318f626e8d7d58d7982751ff037c",
-  "syncedAt": "2026-12-30T08:53:42.693Z",
+  "commit": "dc29a8216f7463715d14059ea483fec980787444",
+  "syncedAt": "2026-12-30T09:03:20.153Z",
   "sha256": {
     "src/components/linggo/LingGoDotWipeOverlay.tsx": "926df8ae594758a53ba50b146f59098622e045e28c92a5e1bc05d34006d8f090",
     "src/app/tokens.css": "63e496a3c2892bba7065fc563d53fec392117adeb26abdbd907144654bd91d9c",
@@ -22,7 +22,7 @@
     "src/components/common/dot-matrix-loading/i18n-bridge.ts": "e990ae3aac7e98e60fb51391b97a0d4e344d248d5093c7475174d7840ff3ef6d",
     "src/components/common/dot-matrix-loading/PageSkeleton.tsx": "937a35bf9a94b5a6bdf0cc8646d9d8feea223d4844ff169aac4b67a7e8b0f771",
     "src/components/common/dot-matrix-loading/presets.ts": "8b03d5cae3003fae273073c77b01404f04051db0e6c17a5e223dde36b5b9ce40",
-    "src/components/common/dot-matrix-loading/primitives.tsx": "a0b3e8a6f65cc00b36be0e843818cbeeae0319914ac436ef09a09197bcd4d8c7",
+    "src/components/common/dot-matrix-loading/primitives.tsx": "abcdd179e1931778d50fddd8970465fa3e6d95f1b6bd0e34cd609cbea271fdf1",
     "src/components/common/dot-matrix-loading/table-and-wave.tsx": "3120433f891558b03f07f8a233be85c7627f20506d86ac351f40d8a28547ee77",
     "src/components/common/CyberDotsMark.tsx": "591ba25f6779fde43cd55487c3b996f70f3b0fb62da0cad4fca11c1dda615661"
   }
