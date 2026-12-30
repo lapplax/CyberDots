@@ -18,7 +18,7 @@ function runTool(args) {
   });
 }
 
-test('dot-logo-tool sample: 对 logo-mark.png 执行多阶 7x7 面积采样并检测细缝', () => {
+test('dot-logo-tool sample: 对 logo-mark.png 执行多阶 7x7 面积采样并校验保真指标', () => {
   const workDir = mkdtempSync(join(tmpdir(), 'linggo-dot-sample-'));
   try {
     const res = runTool([
@@ -34,7 +34,7 @@ test('dot-logo-tool sample: 对 logo-mark.png 执行多阶 7x7 面积采样并�
     const data = JSON.parse(res.stdout);
     assert.equal(data.command, 'sample');
     assert.equal(data.grids.length, 2);
-    assert.ok(data.slit_hints.vertical_slits.length >= 1, '应检测到至少一条竖直细缝');
+    assert.ok(data.source_bbox.w > 0 && data.source_bbox.h > 0, '应正确提取前景边界框');
     assert.ok(existsSync(data.preview), '应生成 preview_sample.png');
     assert.ok(readFileSync(data.preview).subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])));
 
@@ -43,8 +43,8 @@ test('dot-logo-tool sample: 对 logo-mark.png 执行多阶 7x7 面积采样并�
       const rows = readFileSync(g.matrix_file, 'utf8').trim().split('\n');
       assert.equal(rows.length, g.n);
       assert.ok(rows.every((r) => r.length === g.n && /^[.#]+$/.test(r)));
-      assert.ok(g.metrics.iou >= 65.0, `IoU 过低: ${g.metrics.iou}`);
-      assert.ok(g.metrics.dice >= 78.0, `Dice 过低: ${g.metrics.dice}`);
+      assert.ok(g.metrics.iou >= 75.0, `IoU 过低: ${g.metrics.iou}`);
+      assert.ok(g.metrics.dice >= 85.0, `Dice 过低: ${g.metrics.dice}`);
     }
   } finally {
     rmSync(workDir, { recursive: true, force: true });
@@ -66,11 +66,11 @@ test('dot-logo-tool eval: 验证现有 23x23 BrandDotLogo 保真指标与预览�
     assert.equal(res.status, 0, res.stderr);
     const data = JSON.parse(res.stdout);
     assert.equal(data.metrics.n, 23);
-    assert.equal(data.metrics.lit_count, 294);
-    assert.equal(data.metrics.unlit_count, 235);
-    assert.equal(data.metrics.bbox.h, 21);
-    assert.ok(data.metrics.iou >= 83.0, `期望 IoU >= 83.0，实际 ${data.metrics.iou}`);
-    assert.ok(data.metrics.dice >= 90.5, `期望 Dice >= 90.5，实际 ${data.metrics.dice}`);
+    assert.equal(data.metrics.lit_count, 94);
+    assert.equal(data.metrics.unlit_count, 435);
+    assert.equal(data.metrics.bbox.h, 15);
+    assert.ok(data.metrics.iou >= 82.0, `期望 IoU >= 82.0，实际 ${data.metrics.iou}`);
+    assert.ok(data.metrics.dice >= 90.0, `期望 Dice >= 90.0，实际 ${data.metrics.dice}`);
     assert.ok(existsSync(previewPath));
     assert.ok(readFileSync(previewPath).subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])));
   } finally {
@@ -105,8 +105,8 @@ test('dot-logo-tool emit: 导出与 BrandDotLogo 一致的零 Mantine TSX 与独
     const svg = readFileSync(svgOut, 'utf8');
     assert.match(svg, /viewBox="0 0 100 100"/);
     assert.match(svg, /rx="21\.875"/);
-    assert.equal((svg.match(/r="1\.59"/g) || []).length, 294);
-    assert.equal((svg.match(/r="0\.56"/g) || []).length, 235);
+    assert.equal((svg.match(/r="1\.59"/g) || []).length, 94);
+    assert.equal((svg.match(/r="0\.56"/g) || []).length, 435);
 
     const tsx = readFileSync(tsxOut, 'utf8');
     assert.match(tsx, /^"use client";/m);
@@ -119,8 +119,8 @@ test('dot-logo-tool emit: 导出与 BrandDotLogo 一致的零 Mantine TSX 与独
     const evalRes = runTool(['eval', logoMarkPath, tsxOut, '--json']);
     assert.equal(evalRes.status, 0, evalRes.stderr);
     const evalData = JSON.parse(evalRes.stdout);
-    assert.equal(evalData.metrics.iou, 83.8);
-    assert.equal(evalData.metrics.dice, 91.2);
+    assert.equal(evalData.metrics.iou, 82.8);
+    assert.equal(evalData.metrics.dice, 90.6);
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

@@ -83,10 +83,13 @@ def load_matrix(path: Path) -> list[str]:
 
     # 支持直接从包含 DOT_MATRIX / B_MATRIX 字符串数组的 .tsx 文件中提取矩阵
     if path.suffix.lower() in {".tsx", ".ts", ".jsx", ".js"}:
-        quoted = re.findall(r'"([.#]{5,})"', text)
+        quoted = re.findall(r'"([.#+~*^]{5,})"', text)
         if not quoted:
-            raise ValueError(f"未能从 TSX/TS 文件中提取到由 '.' 和 '#' 组成的矩阵行: {path}")
-        rows = quoted
+            raise ValueError(f"未能从 TSX/TS 文件中提取到由 '.', '#', '+', '~', '*', '^' 组成的矩阵行: {path}")
+        rows = [
+            "".join("#" if ch in {"#", "+", "~", "*", "^"} else "." for ch in row)
+            for row in quoted
+        ]
     else:
         rows = []
         for raw_line in text.splitlines():
