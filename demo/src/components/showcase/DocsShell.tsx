@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Box, Stack, Text } from '@mantine/core';
+import { Badge, Box, Text } from '@mantine/core';
 import { ChevronRight } from 'lucide-react';
 import CliCopyBar from '@/components/CliCopyBar';
 import { LingGoDotTransitionShell } from '@/components/linggo/effects';
@@ -81,10 +81,13 @@ export function DocsShell({
             return (
               <div key={grp.id} className="docs-nav-group">
                 <div className="docs-nav-group-title">
-                  <span>{grp.title}</span>
+                  <span className="docs-nav-group-heading">
+                    <span className="docs-nav-group-dot" aria-hidden="true" />
+                    <span>{grp.title}</span>
+                  </span>
                   {grp.tag && <span className="docs-nav-group-tag">{grp.tag}</span>}
                 </div>
-                <Stack gap={2}>
+                <div className="docs-nav-items">
                   {items.map((p) => (
                     <button
                       key={p.id}
@@ -101,7 +104,7 @@ export function DocsShell({
                       )}
                     </button>
                   ))}
-                </Stack>
+                </div>
               </div>
             );
           })}

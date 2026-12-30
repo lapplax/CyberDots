@@ -17,6 +17,12 @@ import {
 } from '@mantine/core';
 import { Check, Copy, Download, RotateCcw, Sparkles, Upload } from 'lucide-react';
 import { useLingGoLocale } from '@/lib/linggo-i18n';
+import {
+  AccentColorControl,
+  DEFAULT_CUSTOM_ACCENT,
+  normalizeHexColor,
+  type DotAccentMode,
+} from './dot-logo/AccentColorControl';
 import { DOT_WB_COPY } from './dot-logo/copy';
 import { DotPreviewSvg } from './dot-logo/DotPreviewSvg';
 import { buildSvgString, buildTsxString } from './dot-logo/emitters';
@@ -41,7 +47,8 @@ export default function DotLogoWorkbench() {
   const [marginCells, setMarginCells] = useState<number>(1.0);
   const [preserveSlits, setPreserveSlits] = useState<boolean>(true);
   const [framed, setFramed] = useState<boolean>(true);
-  const [accent, setAccent] = useState<'mono' | 'gold'>('mono');
+  const [accent, setAccent] = useState<DotAccentMode>('mono');
+  const [customColor, setCustomColor] = useState<string>(DEFAULT_CUSTOM_ACCENT);
   const [componentName, setComponentName] = useState<string>('CustomDotLogo');
 
   const [autoRows, setAutoRows] = useState<string[]>([]);
@@ -164,13 +171,35 @@ export default function DotLogoWorkbench() {
     URL.revokeObjectURL(url);
   };
 
+  const normalizedCustomColor = normalizeHexColor(customColor);
+  const isCustomOrGold = accent === 'gold' || accent === 'custom';
+  const canvasFrameFill = isCustomOrGold ? '#141413' : 'var(--cyberdots-surface, #ffffff)';
+  const canvasFrameStroke = isCustomOrGold ? '#2e2e2b' : 'var(--cyberdots-border, #e5e5e2)';
+  const canvasLitFill =
+    accent === 'custom'
+      ? normalizedCustomColor
+      : accent === 'gold'
+        ? '#f6ce18'
+        : 'var(--cyberdots-text, #171716)';
+  const canvasUnlitFill = isCustomOrGold ? '#3a3a36' : 'var(--cyberdots-border, #d4d4d1)';
+
   const svgText = useMemo(
-    () => (rows.length ? buildSvgString(rows, geom, framed, accent) : ''),
-    [rows, geom, framed, accent]
+    () => (rows.length ? buildSvgString(rows, geom, framed, accent, normalizedCustomColor) : ''),
+    [rows, geom, framed, accent, normalizedCustomColor]
   );
   const tsxText = useMemo(
-    () => (rows.length ? buildTsxString(rows, geom, componentName, `${componentName} Logo`) : ''),
-    [rows, geom, componentName]
+    () =>
+      rows.length
+        ? buildTsxString(
+            rows,
+            geom,
+            componentName,
+            `${componentName} Logo`,
+            accent,
+            normalizedCustomColor
+          )
+        : '',
+    [rows, geom, componentName, accent, normalizedCustomColor]
   );
 
   return (
@@ -384,13 +413,7 @@ export default function DotLogoWorkbench() {
             </Group>
           </Group>
 
-          <Box
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              padding: '8px 0',
-            }}
-          >
+          <Box style={{ display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
             <svg
               viewBox="0 0 100 100"
               style={{
@@ -408,8 +431,8 @@ export default function DotLogoWorkbench() {
                 width="93.75"
                 height="93.75"
                 rx="21.875"
-                fill={accent === 'gold' ? '#141413' : 'var(--cyberdots-surface, #ffffff)'}
-                stroke={accent === 'gold' ? '#2e2e2b' : 'var(--cyberdots-border, #e5e5e2)'}
+                fill={canvasFrameFill}
+                stroke={canvasFrameStroke}
                 strokeWidth="4.6875"
               />
               {rows.map((row, gy) =>
@@ -418,26 +441,9 @@ export default function DotLogoWorkbench() {
                   const cy = Math.round((geom.pad + gy * geom.step) * 100) / 100;
                   const isLit = ch === '#';
                   return (
-                    <g
-                      key={`${gy}-${gx}`}
-                      onClick={() => toggleCell(gy, gx)}
-                      style={{ cursor: 'pointer' }}
-                    >
+                    <g key={`${gy}-${gx}`} onClick={() => toggleCell(gy, gx)} style={{ cursor: 'pointer' }}>
                       <circle cx={cx} cy={cy} r={geom.step * 0.49} fill="transparent" />
-                      <circle
-                        cx={cx}
-                        cy={cy}
-                        r={isLit ? geom.rLit : geom.rUnlit}
-                        fill={
-                          isLit
-                            ? accent === 'gold'
-                              ? '#f6ce18'
-                              : 'var(--cyberdots-text, #171716)'
-                            : accent === 'gold'
-                              ? '#3a3a36'
-                              : 'var(--cyberdots-border, #d4d4d1)'
-                        }
-                      />
+                      <circle cx={cx} cy={cy} r={isLit ? geom.rLit : geom.rUnlit} fill={isLit ? canvasLitFill : canvasUnlitFill} />
                     </g>
                   );
                 })
@@ -468,21 +474,23 @@ export default function DotLogoWorkbench() {
           >
             <Group justify="space-between" mb="sm" wrap="wrap" gap="xs">
               <Text size="xs" fw={600}>{c.dualBgTitle}</Text>
-              <Group gap="sm">
+              <Group gap="sm" wrap="wrap">
                 <Switch
                   size="xs"
                   checked={framed}
                   onChange={(e) => setFramed(e.currentTarget.checked)}
                   label={c.framedLabel}
                 />
-                <SegmentedControl
-                  size="xs"
-                  value={accent}
-                  onChange={(v) => setAccent(v as 'mono' | 'gold')}
-                  data={[
-                    { label: c.accentMono, value: 'mono' },
-                    { label: c.accentGold, value: 'gold' },
-                  ]}
+                <AccentColorControl
+                  accent={accent}
+                  customColor={customColor}
+                  monoLabel={c.accentMono}
+                  goldLabel={c.accentGold}
+                  customLabel={c.accentCustom}
+                  pickerAriaLabel={c.customColorLabel}
+                  hexInputLabel={c.customHexInputLabel}
+                  onAccentChange={setAccent}
+                  onCustomColorChange={setCustomColor}
                 />
               </Group>
             </Group>
@@ -513,6 +521,7 @@ export default function DotLogoWorkbench() {
                             geom={geom}
                             framed={framed}
                             accent={accent}
+                            customColor={normalizedCustomColor}
                             size={sz}
                             onDarkBg={panel.onDarkBg}
                           />

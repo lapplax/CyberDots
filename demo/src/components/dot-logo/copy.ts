@@ -29,6 +29,9 @@ export interface DotLogoWbCopy {
   framedLabel: string;
   accentMono: string;
   accentGold: string;
+  accentCustom: string;
+  customColorLabel: string;
+  customHexInputLabel: string;
   lightPanelPrefix: string;
   darkPanelPrefix: string;
   componentNameLabel: string;
@@ -69,6 +72,9 @@ export const DOT_WB_COPY: Record<SiteLocale, DotLogoWbCopy> = {
     framedLabel: '有框',
     accentMono: '黑白',
     accentGold: '金色',
+    accentCustom: '自定义',
+    customColorLabel: '点阵亮色取色器',
+    customHexInputLabel: '十六进制色值',
     lightPanelPrefix: '浅底 #fafaf9',
     darkPanelPrefix: '深底 #10100f',
     componentNameLabel: '导出组件名（PascalCase）',
@@ -107,6 +113,9 @@ export const DOT_WB_COPY: Record<SiteLocale, DotLogoWbCopy> = {
     framedLabel: '有框',
     accentMono: '黑白',
     accentGold: '金色',
+    accentCustom: '自訂',
+    customColorLabel: '點陣亮色取色器',
+    customHexInputLabel: '十六進位色值',
     lightPanelPrefix: '淺底 #fafaf9',
     darkPanelPrefix: '深底 #10100f',
     componentNameLabel: '匯出元件名（PascalCase）',
@@ -145,6 +154,9 @@ export const DOT_WB_COPY: Record<SiteLocale, DotLogoWbCopy> = {
     framedLabel: 'Framed',
     accentMono: 'Mono',
     accentGold: 'Gold',
+    accentCustom: 'Custom',
+    customColorLabel: 'Dot Accent Color Picker',
+    customHexInputLabel: 'Hex Color',
     lightPanelPrefix: 'Light #fafaf9',
     darkPanelPrefix: 'Dark #10100f',
     componentNameLabel: 'Component Name (PascalCase)',
@@ -183,6 +195,9 @@ export const DOT_WB_COPY: Record<SiteLocale, DotLogoWbCopy> = {
     framedLabel: '枠あり',
     accentMono: 'モノクロ',
     accentGold: 'ゴールド',
+    accentCustom: 'カスタム',
+    customColorLabel: 'ドットカラーピッカー',
+    customHexInputLabel: '16進カラーコード',
     lightPanelPrefix: '明背景 #fafaf9',
     darkPanelPrefix: '暗背景 #10100f',
     componentNameLabel: '出力コンポーネント名（PascalCase）',
@@ -221,6 +236,9 @@ export const DOT_WB_COPY: Record<SiteLocale, DotLogoWbCopy> = {
     framedLabel: '프레임',
     accentMono: '흑백',
     accentGold: '골드',
+    accentCustom: '사용자 지정',
+    customColorLabel: '도트 색상 선택기',
+    customHexInputLabel: 'Hex 색상 코드',
     lightPanelPrefix: '밝은 배경 #fafaf9',
     darkPanelPrefix: '어두운 배경 #10100f',
     componentNameLabel: '내보낼 컴포넌트명 (PascalCase)',

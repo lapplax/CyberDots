@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizeHexColor, type DotAccentMode } from './AccentColorControl';
 import type { GeometrySpec } from './sampler';
 
 export function DotPreviewSvg({
@@ -7,21 +8,31 @@ export function DotPreviewSvg({
   geom,
   framed,
   accent,
+  customColor,
   size,
   onDarkBg,
 }: {
   rows: string[];
   geom: GeometrySpec;
   framed: boolean;
-  accent: 'mono' | 'gold';
+  accent: DotAccentMode;
+  customColor?: string;
   size: number;
   onDarkBg: boolean;
 }) {
-  const isGold = accent === 'gold';
-  const litFill = isGold ? '#f6ce18' : onDarkBg ? '#f5f5f3' : '#171716';
-  const unlitFill = isGold && framed ? '#30302d' : onDarkBg ? '#30302d' : '#d4d4d1';
-  const frameFill = isGold ? '#141413' : onDarkBg ? '#141413' : '#ffffff';
-  const frameStroke = isGold ? '#2e2e2b' : onDarkBg ? '#2e2e2b' : '#e5e5e2';
+  const isCustom = accent === 'custom';
+  const isAccented = accent === 'gold' || isCustom;
+  const resolvedCustom = normalizeHexColor(customColor);
+  const litFill = isCustom
+    ? resolvedCustom
+    : accent === 'gold'
+      ? '#f6ce18'
+      : onDarkBg
+        ? '#f5f5f3'
+        : '#171716';
+  const unlitFill = isAccented && framed ? '#30302d' : onDarkBg ? '#30302d' : '#d4d4d1';
+  const frameFill = isAccented ? '#141413' : onDarkBg ? '#141413' : '#ffffff';
+  const frameStroke = isAccented ? '#2e2e2b' : onDarkBg ? '#2e2e2b' : '#e5e5e2';
 
   return (
     <svg

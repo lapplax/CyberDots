@@ -1,12 +1,23 @@
+import {
+  DEFAULT_CUSTOM_ACCENT,
+  normalizeHexColor,
+  type DotAccentMode,
+} from './AccentColorControl';
 import { fmtNum, type GeometrySpec } from './sampler';
 
 export function buildSvgString(
   rows: string[],
   geom: GeometrySpec,
   framed: boolean,
-  accent: 'mono' | 'gold'
+  accent: DotAccentMode,
+  customColor?: string
 ): string {
-  const litColor = accent === 'gold' ? '#f6ce18' : '#f5f5f3';
+  const litColor =
+    accent === 'custom'
+      ? normalizeHexColor(customColor)
+      : accent === 'gold'
+        ? '#f6ce18'
+        : '#f5f5f3';
   const unlitColor = '#30302d';
   const unlitCircles: string[] = [];
   const litCircles: string[] = [];
@@ -52,19 +63,22 @@ export function buildTsxString(
   rows: string[],
   geom: GeometrySpec,
   rawName: string,
-  label: string
+  label: string,
+  accent: DotAccentMode = 'mono',
+  customColor: string = DEFAULT_CUSTOM_ACCENT
 ): string {
   const safeName = /^[A-Z][A-Za-z0-9]*$/.test(rawName.trim()) ? rawName.trim() : 'CustomDotLogo';
   const matrixLines = rows.map((r) => `  "${r}",`).join('\n');
   const labelEscaped = (label.trim() || `${safeName} Logo`).replace(/"/g, '\\"');
+  const resolvedCustom = normalizeHexColor(customColor);
   return `"use client";
 
 import React from "react";
 
 /**
- * ${rows.length}×${rows.length} 极简黑白点阵品牌标识组件（由 CyberDots 点阵 Logo 工作台生成）
+ * ${rows.length}×${rows.length} 极简点阵品牌标识组件（由 CyberDots 点阵 Logo 工作台生成）
  * - 对齐 CyberDotsMark / LingGoMark 视觉语言：#141413 深炭底、#2e2e2b 描边、#f5f5f3 亮白点、#30302d 微暗底纹点
- * - 零 Mantine 依赖，支持 framed / unframed 浅深自适应与 accent 切换
+ * - 零 Mantine 依赖，支持 framed / unframed 浅深自适应与 accent（含自定义色）切换
  */
 const DOT_MATRIX: readonly string[] = [
 ${matrixLines}
@@ -103,21 +117,28 @@ const UNLIT_DOTS: readonly DotCoord[] = [];
 export interface ${safeName}Props {
   className?: string;
   framed?: boolean;
-  accent?: "mono" | "gold";
+  accent?: "mono" | "gold" | "custom";
+  customColor?: string;
   label?: string;
 }
 
 export default function ${safeName}({
   className = "h-10 w-10 shrink-0",
   framed = true,
-  accent = "mono",
+  accent = "${accent}",
+  customColor = "${resolvedCustom}",
   label = "${labelEscaped}",
 }: ${safeName}Props) {
-  const isGold = accent === "gold";
-  const litFill = isGold ? "#f6ce18" : "var(--cyberdots-text, #171716)";
-  const unlitFill = isGold && framed ? "#30302d" : "var(--cyberdots-border, #d4d4d1)";
-  const frameFill = isGold ? "#141413" : "var(--cyberdots-surface, #ffffff)";
-  const frameStroke = isGold ? "#2e2e2b" : "var(--cyberdots-border, #e5e5e2)";
+  const isCustom = accent === "custom";
+  const isAccented = accent === "gold" || isCustom;
+  const litFill = isCustom
+    ? customColor
+    : accent === "gold"
+      ? "#f6ce18"
+      : "var(--cyberdots-text, #171716)";
+  const unlitFill = isAccented && framed ? "#30302d" : "var(--cyberdots-border, #d4d4d1)";
+  const frameFill = isAccented ? "#141413" : "var(--cyberdots-surface, #ffffff)";
+  const frameStroke = isAccented ? "#2e2e2b" : "var(--cyberdots-border, #e5e5e2)";
 
   return (
     <svg viewBox="0 0 100 100" fill="none" role="img" aria-label={label} className={className}>

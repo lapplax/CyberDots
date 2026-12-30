@@ -1,0 +1,102 @@
+/* 左侧文档导航分组层级增强（独立文件以保持 demo.css 存量基线不反弹） */
+
+.docs-sidebar .docs-nav-group {
+  margin-bottom: 0;
+}
+
+.docs-sidebar .docs-nav-group + .docs-nav-group {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--cyberdots-border-strong, rgba(161, 161, 170, 0.28));
+}
+
+.docs-sidebar .docs-nav-group-title {
+  padding: 0 8px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cyberdots-text-muted, #8c8c86);
+  opacity: 0.95;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.docs-nav-group-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.docs-nav-group-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 1.5px;
+  flex-shrink: 0;
+  background: var(--cyberdots-text-muted, #73736e);
+  opacity: 0.72;
+}
+
+:root[data-admin-theme="blue"] .docs-nav-group-dot {
+  background: #2563eb;
+  opacity: 0.85;
+}
+
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .docs-nav-group-dot {
+  background: #60a5fa;
+}
+
+.docs-sidebar .docs-nav-group-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--cyberdots-border, rgba(161, 161, 170, 0.22));
+  background: var(--cyberdots-surface-subtle, rgba(161, 161, 170, 0.08));
+  color: var(--cyberdots-text-muted, #8c8c86);
+  flex-shrink: 0;
+}
+
+.docs-nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 10px;
+  padding-left: 8px;
+  border-left: 1px solid var(--cyberdots-border, rgba(161, 161, 170, 0.16));
+}
+
+.docs-sidebar .docs-nav-item {
+  position: relative;
+  padding: 6px 10px;
+  font-size: 13.5px;
+}
+
+.docs-sidebar .docs-nav-item[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--cyberdots-text, #171716);
+}
+
+:root[data-cyberdots-scheme="dark"] .docs-sidebar .docs-nav-item[data-active="true"]::before,
+[data-mantine-color-scheme="dark"] .docs-sidebar .docs-nav-item[data-active="true"]::before {
+  background: #f5f5f3;
+}
+
+:root[data-admin-theme="blue"] .docs-sidebar .docs-nav-item[data-active="true"]::before {
+  background: #2563eb;
+}
+
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .docs-sidebar .docs-nav-item[data-active="true"]::before {
+  background: #60a5fa;
+}
