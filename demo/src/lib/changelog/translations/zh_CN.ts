@@ -1,6 +1,31 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_ZH_CN: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.1.0': {
+    summary: ['新增零依赖点阵图表与 28 枚点阵图标套件，全面升级动态点阵骨架与展厅交互体验（共 28 个源码模块）。'],
+    sections: [
+      {
+        bullets: [
+          {
+            lead: '零依赖点阵图表套件（ui-charts）',
+            text: '新增垂直框选柱图、横向排行条、堆叠多系列柱图与六边形波浪骨架，零外部图表库依赖并自适应四态主题。',
+          },
+          {
+            lead: '零依赖点阵图标套件（ui-icons）',
+            text: '首发 28 枚 24×24 点阵 SVG 图标，支持 Lucide 风格按需导入、点密度调节与 SVG 字符串导出。',
+          },
+          {
+            lead: '全站动态骨架与扫屏动效升级',
+            text: '上线滚动重测动态骨架屏、斜向波浪扫光与 bloom 变体，优化全屏扫屏点距配置与首屏防闪屏体验。',
+          },
+          {
+            lead: 'AI 助手与 11 插件文档重构',
+            text: '新增图表/图标交互实验室与 Logo 取色器，将 AI 助手与工具插件页重构为紧凑检视与 11 插件筛选工作台。',
+          },
+        ],
+      },
+    ],
+  },
   '2.0.0': {
     summary: ['全仓升级为 CyberDots 2.0，灵构（LingGo）专注作为内置 AI 助手套件，并提供双轨零中断迁移能力。'],
     sections: [

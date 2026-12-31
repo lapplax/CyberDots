@@ -1,6 +1,33 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_EN_US: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.1.0': {
+    summary: [
+      'Added zero-dependency dot-matrix chart and 28-icon kits, upgraded dynamic dot skeletons and wave sweeps, and redesigned the agent docs (28 distributable modules).',
+    ],
+    sections: [
+      {
+        bullets: [
+          {
+            lead: 'Zero-dependency dot-matrix charts (ui-charts)',
+            text: 'Added vertical brushed bar charts, horizontal rankings, stacked multi-series bars, and hex wave skeletons adapting to all 4 theme states.',
+          },
+          {
+            lead: 'Zero-dependency dot-matrix icons (ui-icons)',
+            text: 'Shipped 28 curated 24×24 SVG dot icons with Lucide-style named exports, adjustable dot density, and SVG string serialization.',
+          },
+          {
+            lead: 'Dynamic skeletons & wipe transitions',
+            text: 'Enabled scroll-aware dynamic page skeletons, aligned wave sweeps with bloom variants, configurable dotStep, and flash-free route wipes.',
+          },
+          {
+            lead: 'Redesigned AI Assistant & 11-Addon docs',
+            text: 'Added interactive chart/icon labs and custom logo color picker, plus compact tabbed AI Assistant and 11-addon filterable workbench pages.',
+          },
+        ],
+      },
+    ],
+  },
   '2.0.0': {
     summary: [
       'Upgraded to CyberDots 2.0 with LingGo focused as the built-in AI assistant suite and dual-track zero-breakage compatibility.',

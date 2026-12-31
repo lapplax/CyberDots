@@ -494,7 +494,7 @@ export const SHOWCASE_COPY_KO_KR: ShowcaseCopy = {
         { label: '끄기', value: 'none' },
       ],
       versionOptions: [
-        { value: 'v20', label: 'v2.0.0 (CyberDots)' },
+        { value: 'v20', label: 'v2.1.0 (CyberDots)' },
         { value: 'v18', label: 'v1.8.0 (공통 기반)' },
       ],
       menuTrigger: '메뉴',

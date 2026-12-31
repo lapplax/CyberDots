@@ -494,7 +494,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
         { label: 'オフ', value: 'none' },
       ],
       versionOptions: [
-        { value: 'v20', label: 'v2.0.0（CyberDots）' },
+        { value: 'v20', label: 'v2.1.0（CyberDots）' },
         { value: 'v18', label: 'v1.8.0（非依存基盤）' },
       ],
       menuTrigger: 'メニュー',

@@ -1,6 +1,33 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_JA_JP: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.1.0': {
+    summary: [
+      '外部ライブラリ非依存のドットチャート・28 種ドットアイコンを追加し、動的ドットスケルトンとドキュメント体験を刷新しました（全 28 モジュール）。',
+    ],
+    sections: [
+      {
+        bullets: [
+          {
+            lead: '非依存ドットチャート（ui-charts）',
+            text: '範囲選択付き縦棒・横ランキング・積み上げ棒・六角波スケルトンを追加し、4 テーマ状態へ自動追従します。',
+          },
+          {
+            lead: '非依存ドットアイコン（ui-icons）',
+            text: '24×24 ドット SVG アイコン 28 種を新規追加し、Lucide 風エクスポート・ドット密度調整・SVG 出力に対応しました。',
+          },
+          {
+            lead: '動的スケルトンとワイプ演出強化',
+            text: 'スクロール再計測型ページスケルトン、bloom 変体を含む波状スイープ、dotStep 設定、初回ちらつき防止を実装しました。',
+          },
+          {
+            lead: 'AI 助手・11 アドオン頁の再設計',
+            text: 'チャート/アイコン実験室とロゴ色ピッカーに加え、コンパクトな AI 助手タブ検視と 11 アドオン一覧台へ刷新しました。',
+          },
+        ],
+      },
+    ],
+  },
   '2.0.0': {
     summary: [
       'CyberDots 2.0 へ刷新し、LingGo を内蔵 AI アシスタントスイートとして特化させ、二重互換の無停止移行に対応しました。',

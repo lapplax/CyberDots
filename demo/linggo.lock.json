@@ -1,9 +1,9 @@
 {
   "name": "linggo",
-  "version": "2.0.0",
-  "tag": "2.0.0",
-  "commit": "457a70167a31eb680d992475dba271cfaf44605d",
-  "syncedAt": "2026-12-31T02:39:02.908Z",
+  "version": "2.1.0",
+  "tag": "2.1.0",
+  "commit": "bc9f48c59587109300505090ce1997385d15e69b",
+  "syncedAt": "2026-12-31T03:16:08.880Z",
   "items": [
     "dot-wipe",
     "ui-tokens",

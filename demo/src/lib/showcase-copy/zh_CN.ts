@@ -492,7 +492,7 @@ export const SHOWCASE_COPY_ZH_CN: ShowcaseCopy = {
         { label: '关闭', value: 'none' },
       ],
       versionOptions: [
-        { value: 'v20', label: 'v2.0.0（CyberDots）' },
+        { value: 'v20', label: 'v2.1.0（CyberDots）' },
         { value: 'v18', label: 'v1.8.0（跨框架底座）' },
       ],
       menuTrigger: '下拉菜单',

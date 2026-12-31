@@ -1,6 +1,33 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_KO_KR: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.1.0': {
+    summary: [
+      '무의존 도트 차트·28종 도트 아이콘 키트를 추가하고 동적 도트 스켈레톤과 에이전트 문서 경험을 전면 개선했습니다(총 28개 모듈).',
+    ],
+    sections: [
+      {
+        bullets: [
+          {
+            lead: '무의존 도트 차트 키트 (ui-charts)',
+            text: '구간 선택 세로 막대·가로 랭킹·누적 막대·육각 물결 스켈레톤을 추가했으며 4가지 테마 상태에 자동 대응합니다.',
+          },
+          {
+            lead: '무의존 도트 아이콘 키트 (ui-icons)',
+            text: '24×24 도트 SVG 아이콘 28종을 출시하고 Lucide 스타일 내보내기, 도트 밀도 조절, SVG 문자열 직렬화를 지원합니다.',
+          },
+          {
+            lead: '동적 스켈레톤 및 와이프 모션 고도화',
+            text: '스크롤 재측정 동적 스켈레톤, bloom 변형이 포함된 물결 스캔, dotStep 설정 및 초기 깜빡임 방지를 적용했습니다.',
+          },
+          {
+            lead: 'AI 어시스턴트·11 애드온 문서 개편',
+            text: '차트/아이콘 실험실과 로고 색상 피커를 추가하고 AI 어시스턴트와 도구 애드온 페이지를 컴팩트하게 재구성했습니다.',
+          },
+        ],
+      },
+    ],
+  },
   '2.0.0': {
     summary: [
       'CyberDots 2.0으로 업그레이드하며 LingGo를 내장 AI 어시스턴트 스위트로 특화하고 이중 트랙 무중단 호환을 지원합니다.',

@@ -44,12 +44,12 @@ function runCli(scriptPath, args, cwd = REPO_ROOT) {
   });
 }
 
-test('cyberdots CLI: list --json 返回 v2.0.0 与 28 项（含 starter-full/starter-lite/ui-charts/ui-icons 与 CyberDotsMark）', () => {
+test('cyberdots CLI: list --json 返回 v2.1.0 与 28 项（含 starter-full/starter-lite/ui-charts/ui-icons 与 CyberDotsMark）', () => {
   const res = runCli(CYBERDOTS_CLI, ['list', '--json']);
   assert.equal(res.status, 0, res.stderr);
   const reg = JSON.parse(res.stdout);
   assert.equal(reg.name, 'cyberdots');
-  assert.equal(reg.version, '2.0.0');
+  assert.equal(reg.version, '2.1.0');
   assert.equal(Object.keys(reg.items).length, 28);
   assert.equal(reg.items['ui-charts'].type, 'ui:chart');
   assert.equal(reg.items['ui-icons'].type, 'ui:icon');
@@ -108,7 +108,7 @@ test('cyberdots CLI: init / add starter-lite / 互斥拒绝 starter-full / diff 
 
     const lock = JSON.parse(readFileSync(join(host, 'cyberdots.lock.json'), 'utf8'));
     assert.equal(lock.name, 'cyberdots');
-    assert.equal(lock.version, '2.0.0');
+    assert.equal(lock.version, '2.1.0');
     assert.ok(lock.items.includes('starter-lite'));
 
     assert.ok(existsSync(join(host, 'src/components/common/CyberDotsMark.tsx')));
@@ -241,7 +241,7 @@ test('cyberdots-mcp stdio 握手、工具清单与 cyberdots_add_items 写入 cy
       params: { protocolVersion: '2024-11-05' },
     });
     assert.equal(initRes.result.serverInfo.name, 'cyberdots-mcp');
-    assert.equal(initRes.result.serverInfo.version, '2.0.0');
+    assert.equal(initRes.result.serverInfo.version, '2.1.0');
 
     const listToolsRes = handle({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     assert.deepEqual(
@@ -344,7 +344,7 @@ test('回流就绪卡点：pushBackItems 对超限或含 @/ 别名的回流文�
       join(miniRepo, 'registry.json'),
       JSON.stringify({
         name: 'cyberdots',
-        version: '2.0.0',
+        version: '2.1.0',
         items: {
           demo: {
             type: 'ui:component',

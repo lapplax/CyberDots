@@ -26,7 +26,7 @@ export interface LandingCopyEntry {
 }
 
 export const LANDING_COPY = {
-  reviewedForMinor: '2.0',
+  reviewedForMinor: '2.1',
   siteTitle: 'CyberDots · 赛博点阵设计与灵构 LingGo AI Agent 套件',
   siteDescription:
     'CyberDots 赛博点阵视觉体系、点阵动效、内置灵构（LingGo）零 UI Agent 内核、多租户生产服务端与整套 Preset 交互展厅',
@@ -48,8 +48,8 @@ export const LANDING_COPY = {
       docId: 'tokens' as const,
       badge: '跨框架通用',
       badgeColor: 'teal' as const,
-      title: 'CyberDots 点阵视觉与动效',
-      desc: '统一维护 --cyberdots-* 语义令牌、三套主题、CyberDotsMark、DotWipeOverlay 与点阵按钮，shadcn/ui、Mantine 或 Tailwind 均可零改造接入。',
+      title: 'CyberDots 点阵视觉、图表与图标',
+      desc: '统一维护 --cyberdots-* 语义令牌、三套主题、28 枚点阵图标、点阵图表、DotWipeOverlay 与点阵按钮，shadcn/ui、Mantine 或 Tailwind 均可零改造接入。',
     },
     {
       docId: 'core' as const,
@@ -89,8 +89,8 @@ export const LANDING_COPY_BY_LOCALE: Record<SiteLocale, LandingCopyEntry> = {
         docId: 'tokens',
         badge: '跨框架通用',
         badgeColor: 'teal',
-        title: 'CyberDots 點陣視覺與動效',
-        desc: '統一維護 --cyberdots-* 語義令牌、三套主題、CyberDotsMark、DotWipeOverlay 與點陣按鈕，shadcn/ui、Mantine 或 Tailwind 皆可零改造接入。',
+        title: 'CyberDots 點陣視覺、圖表與圖示',
+        desc: '統一維護 --cyberdots-* 語義令牌、三套主題、28 枚點陣圖示、點陣圖表、DotWipeOverlay 與點陣按鈕，shadcn/ui、Mantine 或 Tailwind 皆可零改造接入。',
       },
       {
         docId: 'core',
@@ -127,8 +127,8 @@ export const LANDING_COPY_BY_LOCALE: Record<SiteLocale, LandingCopyEntry> = {
         docId: 'tokens',
         badge: 'Framework-agnostic',
         badgeColor: 'teal',
-        title: 'CyberDots Tokens & Dot Effects',
-        desc: 'Unified --cyberdots-* semantic tokens, 3 themes, CyberDotsMark, DotWipeOverlay, and dot-matrix buttons for shadcn/ui, Mantine, or Tailwind.',
+        title: 'CyberDots Tokens, Charts & Icons',
+        desc: 'Unified --cyberdots-* semantic tokens, 3 themes, 28 dot icons, zero-dep dot charts, DotWipeOverlay, and dot buttons for shadcn/ui, Mantine, or Tailwind.',
       },
       {
         docId: 'core',
@@ -165,8 +165,8 @@ export const LANDING_COPY_BY_LOCALE: Record<SiteLocale, LandingCopyEntry> = {
         docId: 'tokens',
         badge: 'フレームワーク非依存',
         badgeColor: 'teal',
-        title: 'CyberDots トークンとドット演出',
-        desc: '--cyberdots-* トークン・3 テーマ・CyberDotsMark・DotWipeOverlay を独立管理。shadcn/ui / Mantine / Tailwind にそのまま導入可能。',
+        title: 'CyberDots トークン・図表・アイコン',
+        desc: '--cyberdots-* トークン・3 テーマ・28 種ドットアイコン・非依存ドット図表・DotWipeOverlay を独立管理。shadcn/ui / Mantine / Tailwind にそのまま導入可能。',
       },
       {
         docId: 'core',
@@ -203,8 +203,8 @@ export const LANDING_COPY_BY_LOCALE: Record<SiteLocale, LandingCopyEntry> = {
         docId: 'tokens',
         badge: '프레임워크 공통',
         badgeColor: 'teal',
-        title: 'CyberDots 토큰 & 도트 모션',
-        desc: '--cyberdots-* 시맨틱 토큰, 3가지 테마, CyberDotsMark, DotWipeOverlay를 독립 관리해 shadcn/ui·Mantine·Tailwind에 바로 적용합니다.',
+        title: 'CyberDots 토큰 · 차트 · 아이콘',
+        desc: '--cyberdots-* 시맨틱 토큰, 3가지 테마, 28종 도트 아이콘, 무의존 도트 차트, DotWipeOverlay를 독립 관리해 shadcn/ui·Mantine·Tailwind에 바로 적용합니다.',
       },
       {
         docId: 'core',

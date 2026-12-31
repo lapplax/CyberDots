@@ -1,6 +1,13 @@
-# 当前状态 · 2026-12-30
+# 当前状态 · 2026-12-31
 
-**CyberDots v2.0.0**（含内置 **灵构 LingGo** AI Agent 套件）全仓品牌升级、GitHub 改名（`https://github.com/lapplax/CyberDots`）与 Cloudflare 双域名部署（`https://cyberdots.lapplax.com` + 兼容 `https://linggo.lapplax.com`）已就绪，默认分支 `refs/heads/main`。
+**CyberDots v2.1.0**（含内置 **灵构 LingGo** AI Agent 套件）已发布并同步至 `refs/heads/main` 与 Tag `v2.1.0`（`https://github.com/lapplax/CyberDots`），Cloudflare 双域名部署（`https://cyberdots.lapplax.com` + 兼容 `https://linggo.lapplax.com`）代理引用已同步指向 `v2.1.0`。
+
+- **v2.1.0 核心新增与升级（28 个可分发模块）**：
+  - 回流零依赖赛博点阵图表套件 **`ui-charts`**（[`ui/charts/`](../ui/charts/)，15 个模块化文件，支持区间框选垂直柱图、横向排行条、堆叠多系列柱图、六边形斜向波浪骨架与空态）。
+  - 新增零依赖赛博点阵图标套件 **`ui-icons`**（[`ui/icons/`](../ui/icons/)，28 枚 24×24 SVG 点阵图标，支持 Lucide 风格按需导出、`dotScale` 点密度与 SVG 字符串序列化）。
+  - 升级全站动态点阵骨架屏（`PageSkeleton` / `DotWave` 滚动重测与首屏防闪屏）、波浪扫光 `bloom` 变体与裁切定位、`DotWipeOverlay` `dotStep` 调优及 `RouteDotWipe` 手动扫光修复。
+  - `demo/` 展厅与开发体验升级：新增 `charts` / `icons` 交互实验室与 Logo 自定义取色器，重构「AI 助手（Core）」与「工具插件（Addons）」为紧凑标签检视与 11 插件筛选工作台；`demo/linggo*.lock.json` 与 5 语种更新日志已同步至 `2.1.0`（`reviewedForMinor: '2.1'`），并纳入 `demo/next.config.ts` / `demo/package.json` 构建内存优化。
+  - `deploy/`（`cf-site` / `cf-registry-worker`）已同步更新为 `lapplax/CyberDots@v2.1.0`，[`registry.json`](../registry.json)、[`package.deps.json`](../package.deps.json) 与 [`CHANGELOG.md`](../CHANGELOG.md) 已升至 `2.1.0`。
 
 - **品牌分层与视觉体系（v2.0.0）**：
   - 顶层设计系统与全栈分发工程正式命名为 **CyberDots**（`package.deps.json`、`registry.json`、`demo/package.json` 均升级至 `2.0.0`），主标志为 7×7 **Orbit C-Dot** [`CyberDotsMark`](../ui/components/CyberDotsMark.tsx)（默认极简蓝 `#2563eb` 核心圆点高亮，支持 `blue` / `mono` / `cyan`）。
