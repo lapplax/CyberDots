@@ -1,4 +1,4 @@
-.PHONY: bridge bridge-dev bridge-demo test check check-lines check-lines-strict install-hooks
+.PHONY: bridge bridge-dev bridge-demo test check check-lines check-lines-strict check-agnir-reminder install-hooks
 
 bridge:
 	node scripts/runtime-bridge.mjs
@@ -15,12 +15,16 @@ test:
 check:
 	node scripts/check-file-lines.mjs --strict
 	node scripts/check-consumer.mjs
+	node scripts/check-agnir-reminder.mjs
 
 check-lines:
 	node scripts/check-file-lines.mjs
 
 check-lines-strict:
 	node scripts/check-file-lines.mjs --strict
+
+check-agnir-reminder:
+	node scripts/check-agnir-reminder.mjs
 
 install-hooks:
 	git config core.hooksPath .githooks
