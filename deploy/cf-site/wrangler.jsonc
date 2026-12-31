@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "linggo",
+  "name": "cyberdots",
   "main": "./worker.mjs",
   "compatibility_date": "2026-12-25",
   "account_id": "e55adaac9673c6bd73961f11af30c134",
