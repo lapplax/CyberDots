@@ -153,6 +153,7 @@ export default function LingGoDotPerimeterOverlay({
   const [canvasMounted, setCanvasMounted] = useState<boolean>(
     () => !hoverOnly || (!disabled && active)
   );
+  const shouldMountCanvas = canvasMounted || !hoverOnly || (!disabled && active);
   const activeRef = useRef(active);
   const disabledRef = useRef(disabled);
   const glintRef = useRef(glint);
@@ -163,15 +164,12 @@ export default function LingGoDotPerimeterOverlay({
     activeRef.current = active;
     disabledRef.current = disabled;
     glintRef.current = glint;
-    if (!hoverOnly || (!disabled && active)) {
-      setCanvasMounted(true);
-    }
     kickRef.current?.();
-  }, [active, disabled, glint, hoverOnly]);
+  }, [active, disabled, glint]);
 
   // hoverOnly 且未激活时：零 Canvas / 零 ResizeObserver 常驻，仅在首次 pointerenter 时懒挂载
   useEffect(() => {
-    if (canvasMounted) return;
+    if (shouldMountCanvas) return;
     const host = anchorRef.current?.parentElement;
     if (!host) return;
 
@@ -185,10 +183,10 @@ export default function LingGoDotPerimeterOverlay({
     return () => {
       host.removeEventListener('pointerenter', handleFirstEnter);
     };
-  }, [canvasMounted]);
+  }, [shouldMountCanvas]);
 
   useEffect(() => {
-    if (!canvasMounted) return;
+    if (!shouldMountCanvas) return;
     const cv = canvasRef.current;
     const host = cv?.parentElement;
     if (!cv || !host) return;
@@ -390,9 +388,9 @@ export default function LingGoDotPerimeterOverlay({
       unsubscribeTheme();
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, [canvasMounted, radius, spacing, hoverOnly, tone, barSelector]);
+  }, [shouldMountCanvas, radius, spacing, hoverOnly, tone, barSelector]);
 
-  if (!canvasMounted) {
+  if (!shouldMountCanvas) {
     return <span ref={anchorRef} aria-hidden="true" className="hidden" />;
   }
 

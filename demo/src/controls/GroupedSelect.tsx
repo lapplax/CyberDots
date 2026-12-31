@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ActionIcon, Badge, Popover, Tabs, TextInput } from '@mantine/core';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useControlsT } from './i18n-bridge';
@@ -98,12 +98,9 @@ export function GroupedSelect(props: GroupedSelectProps) {
 
   const effectiveTabs = tabs.length > 0 ? tabs : [{ code: 'all', name: t('select.allTab', '全部') }];
   const [activeTab, setActiveTab] = useState<string | null>(effectiveTabs[0]?.code ?? 'all');
-
-  useEffect(() => {
-    if (effectiveTabs.length > 0 && !effectiveTabs.some((t) => t.code === activeTab)) {
-      setActiveTab(effectiveTabs[0].code);
-    }
-  }, [effectiveTabs, activeTab]);
+  const resolvedActiveTab = effectiveTabs.some((tab) => tab.code === activeTab)
+    ? activeTab
+    : (effectiveTabs[0]?.code ?? 'all');
 
   const labelByValue = useMemo(() => new Map(options.map((o) => [o.value, o.label])), [options]);
   const displayLabel =
@@ -213,7 +210,7 @@ export function GroupedSelect(props: GroupedSelectProps) {
             </div>
 
             {options.length > 0 ? (
-              <Tabs value={activeTab} onChange={setActiveTab} variant="default" className="min-w-0 max-w-full">
+              <Tabs value={resolvedActiveTab} onChange={setActiveTab} variant="default" className="min-w-0 max-w-full">
                 <Tabs.List style={{ flexWrap: 'nowrap', overflowX: 'auto', maxWidth: '100%', paddingBottom: 4 }}>
                   {effectiveTabs.map((tab) => {
                     const tabOpts = options.filter((o) => tab.code === 'all' || o.groupCode === tab.code);

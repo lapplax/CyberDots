@@ -33,7 +33,7 @@ export function createBrandedMcpHandler(repoRoot = DEFAULT_MCP_REPO_ROOT, option
     try {
       return loadRegistry(repoRoot).version;
     } catch {
-      return '2.1.0';
+      return '2.1.1';
     }
   }
   const localVersion = loadInitialVersion();
@@ -71,7 +71,7 @@ export function createBrandedMcpHandler(repoRoot = DEFAULT_MCP_REPO_ROOT, option
             },
             serverInfo: {
               name: serverName,
-              version: localVersion || '2.1.0',
+              version: localVersion || '2.1.1',
             },
           },
         };
@@ -94,7 +94,7 @@ export function createBrandedMcpHandler(repoRoot = DEFAULT_MCP_REPO_ROOT, option
               },
               serverInfo: {
                 name: serverName,
-                version: remote.registry.version || '2.1.0',
+                version: remote.registry.version || '2.1.1',
               },
             },
           };
@@ -109,7 +109,7 @@ export function createBrandedMcpHandler(repoRoot = DEFAULT_MCP_REPO_ROOT, option
               },
               serverInfo: {
                 name: serverName,
-                version: '2.1.0',
+                version: '2.1.1',
               },
             },
           };

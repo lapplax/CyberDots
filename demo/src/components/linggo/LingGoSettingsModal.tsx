@@ -67,17 +67,31 @@ export default function LingGoSettingsModal({
   const { t } = useLingGoUiT();
   const baseApi = apiBasePath.replace(/\/+$/, '');
   const [activeTab, setActiveTab] = useState<LingGoSettingsTab>(initialTab);
+  const [prevSyncKey, setPrevSyncKey] = useState(() => ({ opened, initialTab }));
+  if (opened !== prevSyncKey.opened || initialTab !== prevSyncKey.initialTab) {
+    setPrevSyncKey({ opened, initialTab });
+    if (opened) {
+      setActiveTab(initialTab);
+    }
+  }
   const [currencyMode, setCurrencyMode] = useState<LingGoCurrencyMode>('cny');
 
   useEffect(() => {
-    try {
-      const saved =
-        window.localStorage.getItem(CURRENCY_STORAGE_KEY) ||
-        window.localStorage.getItem('cyberdots_admin_agent_currency_v1');
-      if (saved === 'cny' || saved === 'usd') setCurrencyMode(saved);
-    } catch {
-      // ignore
-    }
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const saved =
+          window.localStorage.getItem(CURRENCY_STORAGE_KEY) ||
+          window.localStorage.getItem('cyberdots_admin_agent_currency_v1');
+        if (saved === 'cny' || saved === 'usd') setCurrencyMode(saved);
+      } catch {
+        // ignore
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleChangeCurrency = (next: LingGoCurrencyMode) => {
@@ -88,12 +102,6 @@ export default function LingGoSettingsModal({
       // ignore
     }
   };
-
-  useEffect(() => {
-    if (opened) {
-      setActiveTab(initialTab);
-    }
-  }, [opened, initialTab]);
 
   const modelConfig = useModelConfig({
     opened,

@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -191,11 +192,6 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
     streamControlRef,
   });
 
-  layout.onRestoreOpenedSessionRef.current = () => {
-    session.setLoadingConvList(true);
-    session.setLoadingConv(true);
-  };
-
   const stream = useDrawerStream({
     baseApi,
     scopeId,
@@ -225,12 +221,40 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
     onConfirmSideEffect,
   });
 
-  streamControlRef.current = {
-    isStreaming: () => stream.streamingRef.current,
-    attachToActiveRun: (convId, startedAt) => stream.attachToActiveRunRef.current(convId, startedAt),
-    detachLocalStreamForSwitch: stream.detachLocalStreamForSwitch,
-    resetForScopeChange: stream.resetForScopeChange,
-  };
+  const {
+    onRestoreOpenedSessionRef,
+    clearSelectionPopover,
+    updateDrawerOpened,
+  } = layout;
+  const { setLoadingConvList, setLoadingConv, setAttachments } = session;
+  const {
+    streamingRef,
+    attachToActiveRunRef,
+    detachLocalStreamForSwitch,
+    resetForScopeChange,
+    handleSend,
+  } = stream;
+
+  useLayoutEffect(() => {
+    onRestoreOpenedSessionRef.current = () => {
+      setLoadingConvList(true);
+      setLoadingConv(true);
+    };
+    streamControlRef.current = {
+      isStreaming: () => streamingRef.current,
+      attachToActiveRun: (convId, startedAt) => attachToActiveRunRef.current(convId, startedAt),
+      detachLocalStreamForSwitch,
+      resetForScopeChange,
+    };
+  }, [
+    onRestoreOpenedSessionRef,
+    setLoadingConvList,
+    setLoadingConv,
+    streamingRef,
+    attachToActiveRunRef,
+    detachLocalStreamForSwitch,
+    resetForScopeChange,
+  ]);
 
   const isConfigured = session.configStatus ? session.configStatus.configured : true;
   const showChatSkeleton = session.showChatSkeletonRaw && !stream.streaming;
@@ -240,8 +264,8 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
   }, [isConfigured, stream.streaming, onStateChange]);
 
   useEffect(() => {
-    layout.clearSelectionPopover();
-  }, [scopeId, session.activeConvId, layout.clearSelectionPopover]);
+    clearSelectionPopover();
+  }, [scopeId, session.activeConvId, clearSelectionPopover]);
 
   useDrawerScrollSync({
     opened: layout.opened,
@@ -260,12 +284,12 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
   useImperativeHandle(
     ref,
     () => ({
-      sendMessage: (text: string, atts?: AgentAttachment[]) => stream.handleSend(text, atts),
+      sendMessage: (text: string, atts?: AgentAttachment[]) => handleSend(text, atts),
       setInput: setInputValue,
-      setAttachments: session.setAttachments,
-      openDrawer: () => layout.updateDrawerOpened(true),
+      setAttachments,
+      openDrawer: () => updateDrawerOpened(true),
     }),
-    [stream.handleSend, session.setAttachments, layout.updateDrawerOpened]
+    [handleSend, setAttachments, updateDrawerOpened]
   );
 
   const handlePreviewMediaStable = useCallback((media: PreviewMediaItem) => {
@@ -276,9 +300,9 @@ const LingGoDrawer = forwardRef<LingGoDrawerHandle, LingGoDrawerProps>(function 
   }, []);
   const handleRemoveAttachment = useCallback(
     (idx: number) => {
-      session.setAttachments((prev) => prev.filter((_, i) => i !== idx));
+      setAttachments((prev) => prev.filter((_, i) => i !== idx));
     },
-    [session.setAttachments]
+    [setAttachments]
   );
 
   const filteredConversations = useMemo(() => {

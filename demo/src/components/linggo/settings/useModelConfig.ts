@@ -107,7 +107,13 @@ export function useModelConfig({
 
   useEffect(() => {
     if (!opened) return;
-    void loadConfig();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void loadConfig();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [opened, loadConfig]);
 
   const handleTestConfig = useCallback(async () => {

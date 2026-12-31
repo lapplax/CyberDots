@@ -1,5 +1,13 @@
 # CyberDots 变更记录
 
+## 2.1.1 · 2026-12-31
+
+修复流式重连与高吞吐输出背压丢字缺陷，完成全量 React Compiler ESLint 兼容治理，并新增流式与 React 规则自动化守卫。
+
+- **修复 `createRunNdjsonResponse` 背压丢帧（`run-manager.ts`）**：为 `ReadableStream` 显式配置 4 MiB `ByteLengthQueuingStrategy`（替代默认 `highWaterMark = 1`），彻底移除静默丢弃 `text_delta` / `thinking_delta` 的逻辑；仅在实时流积压超 8 MiB 硬上限时主动断开慢订阅供客户端按 `afterSeq` 重连。
+- **React Compiler ESLint 全量清零**：修复 `src/components/linggo/` 与 `ui/` 下全部 37 处 `eslint-plugin-react-hooks` v7 Error 及 4 处 Warning（覆盖 `refs`、`purity`、`set-state-in-effect` 与 `exhaustive-deps`），并同步更新 `demo/` 受控副本。
+- **防复发测试与门禁**：在 `scripts/phase3-runtime-vision.test.mjs` 新增回放、突发流与慢订阅断开 3 项回归测试；新增 `scripts/check-react-compiler.mjs`（流式背压静态守卫 + `eslint-plugin-react-hooks >= 7` 检查）并接入 `make check`。
+
 ## 2.1.0 · 2026-12-31
 
 新增零依赖点阵图表与点阵图标两套视觉套件，升级全站动态点阵骨架屏与扫屏转场细节，并重构展厅交互文档（可分发模块增至 **28 项**）。

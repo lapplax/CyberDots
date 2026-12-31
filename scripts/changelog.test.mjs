@@ -88,10 +88,10 @@ test('CHANGELOG.md 解析去重完整且无空条目', () => {
   const raw = fs.readFileSync(path.join(repoRoot, 'CHANGELOG.md'), 'utf8');
   const releases = parserMod.parseChangelogMarkdown(raw);
 
-  assert.equal(releases.length, 16);
-  assert.equal(releases[0].version, '2.1.0');
+  assert.equal(releases.length, 17);
+  assert.equal(releases[0].version, '2.1.1');
   assert.equal(releases[0].isLatest, true);
-  assert.equal(releases[0].kind, 'major-minor');
+  assert.equal(releases[0].kind, 'patch');
   assert.equal(releases[releases.length - 1].version, '1.1.0-rc.1');
 
   const uniqueVersions = new Set(releases.map((r) => r.version));
@@ -106,7 +106,7 @@ test('CHANGELOG.md 解析去重完整且无空条目', () => {
   }
 });
 
-test('5 语言 UI 文案与 16 个历史版本精简亮点全覆盖，且未知新版自动精简并回退简体', () => {
+test('5 语言 UI 文案与 17 个历史版本精简亮点全覆盖，且未知新版自动精简并回退简体', () => {
   const raw = fs.readFileSync(path.join(repoRoot, 'CHANGELOG.md'), 'utf8');
   const releases = parserMod.parseChangelogMarkdown(raw);
   const locales = ['zh_CN', 'zh_HK', 'en_US', 'ja_JP', 'ko_KR'];

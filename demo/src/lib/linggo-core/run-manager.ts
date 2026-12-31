@@ -404,95 +404,103 @@ export function createRunNdjsonResponse(
   let cleanupListeners = () => {};
   let closed = false;
 
-  const stream = new ReadableStream<Uint8Array>({
-    start(controller) {
-      const cleanup = () => {
+  const stream = new ReadableStream<Uint8Array>(
+    {
+      start(controller) {
+        let replaying = true;
+
+        const cleanup = () => {
+          if (heartbeatTimer) {
+            clearInterval(heartbeatTimer);
+            heartbeatTimer = null;
+          }
+          cleanupListeners();
+          unsubscribe();
+        };
+
+        const closeStream = () => {
+          if (closed) return;
+          closed = true;
+          cleanup();
+          try {
+            controller.close();
+          } catch {
+            // ignore already closed
+          }
+        };
+
+        const onClientDisconnect = () => {
+          // 仅断开当前 HTTP 订阅，不中止后台正在执行的 Agent 任务
+          closeStream();
+        };
+
+        cleanupListeners = () => {
+          requestSignal.removeEventListener('abort', onClientDisconnect);
+        };
+
+        if (requestSignal.aborted) {
+          closeStream();
+          return;
+        }
+
+        requestSignal.addEventListener('abort', onClientDisconnect, { once: true });
+
+        heartbeatTimer = setInterval(() => {
+          if (closed) return;
+          if (controller.desiredSize !== null && controller.desiredSize <= 0) {
+            return;
+          }
+          try {
+            controller.enqueue(HEARTBEAT_BYTES);
+          } catch {
+            closeStream();
+          }
+        }, HEARTBEAT_INTERVAL_MS);
+        heartbeatTimer.unref?.();
+
+        unsubscribe = subscribeToRun(
+          run,
+          {
+            onEvent(event, encoded) {
+              if (closed) return;
+              // 慢客户端硬上限保护：绝不静默丢弃 text_delta / thinking_delta 造成残缺输出；
+              // 仅在实时推送阶段且队列积压超过 8 MiB（2 × MAX_EVENT_ENTRIES_BYTES）时主动断开，由客户端按 afterSeq 重连
+              if (
+                !replaying &&
+                controller.desiredSize !== null &&
+                controller.desiredSize <= -MAX_EVENT_ENTRIES_BYTES
+              ) {
+                closeStream();
+                return;
+              }
+              try {
+                controller.enqueue(
+                  encoded ?? sharedTextEncoder.encode(`${JSON.stringify(event)}\n`)
+                );
+              } catch {
+                closeStream();
+              }
+            },
+            onEnd() {
+              closeStream();
+            },
+          },
+          options
+        );
+        replaying = false;
+      },
+      cancel() {
+        closed = true;
         if (heartbeatTimer) {
           clearInterval(heartbeatTimer);
           heartbeatTimer = null;
         }
         cleanupListeners();
         unsubscribe();
-      };
-
-      const closeStream = () => {
-        if (closed) return;
-        closed = true;
-        cleanup();
-        try {
-          controller.close();
-        } catch {
-          // ignore already closed
-        }
-      };
-
-      const onClientDisconnect = () => {
-        // 仅断开当前 HTTP 订阅，不中止后台正在执行的 Agent 任务
-        closeStream();
-      };
-
-      cleanupListeners = () => {
-        requestSignal.removeEventListener('abort', onClientDisconnect);
-      };
-
-      if (requestSignal.aborted) {
-        closeStream();
-        return;
-      }
-
-      requestSignal.addEventListener('abort', onClientDisconnect, { once: true });
-
-      heartbeatTimer = setInterval(() => {
-        if (closed) return;
-        if (controller.desiredSize !== null && controller.desiredSize <= 0) {
-          return;
-        }
-        try {
-          controller.enqueue(HEARTBEAT_BYTES);
-        } catch {
-          closeStream();
-        }
-      }, HEARTBEAT_INTERVAL_MS);
-      heartbeatTimer.unref?.();
-
-      unsubscribe = subscribeToRun(
-        run,
-        {
-          onEvent(event, encoded) {
-            if (closed) return;
-            if (
-              controller.desiredSize !== null &&
-              controller.desiredSize <= 0 &&
-              (event.type === 'text_delta' || event.type === 'thinking_delta')
-            ) {
-              // 慢客户端背压保护：跳过非关键增量，避免节点内存堆积
-              return;
-            }
-            try {
-              controller.enqueue(
-                encoded ?? sharedTextEncoder.encode(`${JSON.stringify(event)}\n`)
-              );
-            } catch {
-              closeStream();
-            }
-          },
-          onEnd() {
-            closeStream();
-          },
-        },
-        options
-      );
+      },
     },
-    cancel() {
-      closed = true;
-      if (heartbeatTimer) {
-        clearInterval(heartbeatTimer);
-        heartbeatTimer = null;
-      }
-      cleanupListeners();
-      unsubscribe();
-    },
-  });
+    new ByteLengthQueuingStrategy({ highWaterMark: MAX_EVENT_ENTRIES_BYTES })
+  );
 
   return new Response(stream, {
     headers: {

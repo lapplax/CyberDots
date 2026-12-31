@@ -1,6 +1,11 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_KO_KR: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.1.1': {
+    summary: [
+      'run-manager 백프레셔 글자 누락 버그를 수정하고 React Compiler 엄격 규칙 완전 호환과 회귀 테스트·정적 가드를 추가했습니다.',
+    ],
+  },
   '2.1.0': {
     summary: [
       '무의존 도트 차트·28종 도트 아이콘 키트를 추가하고 동적 도트 스켈레톤과 에이전트 문서 경험을 전면 개선했습니다(총 28개 모듈).',

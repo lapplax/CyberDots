@@ -1,9 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { Eye, EyeOff, Loader2, X } from 'lucide-react';
 import { useLingGoUiT } from './i18n-bridge';
+
+const emptySubscribe = () => () => {};
+const useIsClient = () => useSyncExternalStore(emptySubscribe, () => true, () => false);
 
 export type LgTone = 'blue' | 'teal' | 'yellow' | 'orange' | 'red' | 'gray';
 
@@ -474,11 +477,7 @@ export function LgModal({
   children: React.ReactNode;
 }) {
   const { t } = useLingGoUiT();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   useEffect(() => {
     if (!opened) return;
@@ -548,11 +547,7 @@ export function LgDrawer({
   children: React.ReactNode;
 }) {
   const { t } = useLingGoUiT();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   useEffect(() => {
     if (!opened) return;

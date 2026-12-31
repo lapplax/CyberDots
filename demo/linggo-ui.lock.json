@@ -1,9 +1,9 @@
 {
   "name": "linggo-ui",
-  "version": "2.1.0",
-  "tag": "2.1.0",
-  "commit": "bc9f48c59587109300505090ce1997385d15e69b",
-  "syncedAt": "2026-12-31T03:16:08.897Z",
+  "version": "2.1.1",
+  "tag": "2.1.1",
+  "commit": "8566fca04de7381f803f4b4e2b0a782d37a0518e",
+  "syncedAt": "2026-12-31T05:38:10.655Z",
   "sha256": {
     "src/components/linggo/LingGoDotWipeOverlay.tsx": "76a702d08ad3648a9bcddd8e89b2fda1ff1498a0ce224d6ca022408358cc33a9",
     "src/app/tokens.css": "63e496a3c2892bba7065fc563d53fec392117adeb26abdbd907144654bd91d9c",
@@ -13,8 +13,8 @@
     "public/images/common/logo-mark.png": "15a61519877ab01646f2d2144e9734b8cb2710a008e6c3ea2df0b94cb5329430",
     "src/app/mantine-overrides.css": "53c7918035fa1a0014b1737e0212068d40ddd51ffb7ebf4340b4f2f9f71e2ebd",
     "src/app/globals-custom.css": "d9f0dfd1579353190d9f1781cf8a28ceaee10fe26d4655fa5e361bd6fef03e58",
-    "src/components/admin/AdminThemeProvider.tsx": "f2992cc376e9cd346e7500d00184391ed460455fe4b71bb36f8132f6c3bab1a5",
-    "src/components/admin/AdminThemeToggle.tsx": "30b2fcf7a18df8a5ca88861a0aecfa3ff5d44898dcb160463971fae6260b68e6",
+    "src/components/admin/AdminThemeProvider.tsx": "9c0db1397b052cff24fb27d069b514e9a1ba299f3e306cf0a438024a09b068cf",
+    "src/components/admin/AdminThemeToggle.tsx": "d45bf7c83775781879d8a25bd572b7764a1693604173820dd87b64dc15f77569",
     "src/components/common/BrandDotLogo.tsx": "e85b1b2a9f7f8e75d858f4ac79c95ff6df5428d3c892dc9a329fd7fa03b95f46",
     "public/images/common/brand-dot-logo.svg": "2a61549d13e3d77aba2122efc0a345421726d4021af4f049b97a1dbc35263d6a",
     "src/components/common/DotWipeOverlay.tsx": "fa6e330ec9191d71259567534c4dab98f8d342b83ec0a4e5e7f7c7fe8d6576d2",
@@ -22,7 +22,7 @@
     "src/components/common/dot-matrix-loading/i18n-bridge.ts": "e990ae3aac7e98e60fb51391b97a0d4e344d248d5093c7475174d7840ff3ef6d",
     "src/components/common/dot-matrix-loading/PageSkeleton.tsx": "937a35bf9a94b5a6bdf0cc8646d9d8feea223d4844ff169aac4b67a7e8b0f771",
     "src/components/common/dot-matrix-loading/presets.ts": "8b03d5cae3003fae273073c77b01404f04051db0e6c17a5e223dde36b5b9ce40",
-    "src/components/common/dot-matrix-loading/primitives.tsx": "abcdd179e1931778d50fddd8970465fa3e6d95f1b6bd0e34cd609cbea271fdf1",
+    "src/components/common/dot-matrix-loading/primitives.tsx": "43cd3898c61abdbb9c01978c8261a245c61f19c193fde88f468c8114434a56c7",
     "src/components/common/dot-matrix-loading/table-and-wave.tsx": "e55811f51683d4b6faa043714ba02cbdec38e08ce3eda71b05d16e3399a72c2f",
     "src/components/common/CyberDotsMark.tsx": "591ba25f6779fde43cd55487c3b996f70f3b0fb62da0cad4fca11c1dda615661"
   }

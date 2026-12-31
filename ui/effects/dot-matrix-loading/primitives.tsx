@@ -45,26 +45,29 @@ export function useDotMatrixLoadingState(
   delayShowMs = 120
 ): boolean {
   const isRouteTransitioning = useContext(DotTransitionContext);
-  const shownAtRef = useRef<number>(
-    rawLoading && (delayShowMs <= 0 || isRouteTransitioning) ? Date.now() : 0
-  );
+  const shownAtRef = useRef<number>(0);
   const prevRawLoadingRef = useRef<boolean>(rawLoading);
   const [holdLoading, setHoldLoading] = useState<boolean>(
     rawLoading && (delayShowMs <= 0 || isRouteTransitioning)
   );
 
   useEffect(() => {
+    let cancelled = false;
     const wasLoading = prevRawLoadingRef.current;
     prevRawLoadingRef.current = rawLoading;
 
     if (rawLoading) {
       if (isRouteTransitioning || delayShowMs <= 0) {
         if (!shownAtRef.current) shownAtRef.current = Date.now();
-        setHoldLoading(true);
+        queueMicrotask(() => {
+          if (!cancelled) setHoldLoading(true);
+        });
         if (triggerWipe && !wasLoading && !isRouteTransitioning) {
           triggerDotWipe();
         }
-        return;
+        return () => {
+          cancelled = true;
+        };
       }
 
       if (holdLoading) return;
@@ -76,27 +79,41 @@ export function useDotMatrixLoadingState(
           triggerDotWipe();
         }
       }, delayShowMs);
-      return () => window.clearTimeout(delayTimer);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(delayTimer);
+      };
     }
 
     if (!shownAtRef.current) {
-      setHoldLoading(false);
-      return;
+      queueMicrotask(() => {
+        if (!cancelled) setHoldLoading(false);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
     const elapsed = Date.now() - shownAtRef.current;
     const remaining = Math.max(0, minInitialMs - elapsed);
     if (remaining <= 0) {
       shownAtRef.current = 0;
-      setHoldLoading(false);
-      return;
+      queueMicrotask(() => {
+        if (!cancelled) setHoldLoading(false);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
     const timer = window.setTimeout(() => {
       shownAtRef.current = 0;
       setHoldLoading(false);
     }, remaining);
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [
     rawLoading,
     minInitialMs,
@@ -143,16 +160,22 @@ export function useRememberedHeight(
   const [rememberedHeight, setRememberedHeight] = useState<number | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+    let nextHeight: number | null = null;
     try {
       const raw = Number(window.sessionStorage.getItem(storageKey));
       if (Number.isFinite(raw) && raw >= 60 && raw <= 4000) {
-        setRememberedHeight(Math.round(raw));
-      } else {
-        setRememberedHeight(null);
+        nextHeight = Math.round(raw);
       }
     } catch {
-      setRememberedHeight(null);
+      nextHeight = null;
     }
+    queueMicrotask(() => {
+      if (!cancelled) setRememberedHeight(nextHeight);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [storageKey]);
 
   useEffect(() => {
@@ -191,14 +214,22 @@ export function FloatingDotSyncPill({ label }: { label?: string }) {
   const [step, setStep] = useState(4);
 
   useEffect(() => {
+    let cancelled = false;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setStep(12);
-      return;
+      queueMicrotask(() => {
+        if (!cancelled) setStep(12);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
     const timer = window.setInterval(() => {
       setStep((prev) => (prev >= CELLS ? 2 : prev + 1));
     }, 65);
-    return () => window.clearInterval(timer);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
   }, []);
 
   return (
@@ -242,14 +273,22 @@ export function DotMatrixInlineLoader({
   const [step, setStep] = useState(4);
 
   useEffect(() => {
+    let cancelled = false;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setStep(6);
-      return;
+      queueMicrotask(() => {
+        if (!cancelled) setStep(6);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
     const timer = window.setInterval(() => {
       setStep((prev) => (prev >= CELLS ? 2 : prev + 1));
     }, 70);
-    return () => window.clearInterval(timer);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
   }, []);
 
   return (

@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
+
+const emptySubscribe = () => () => {};
 
 function CyberDotSunIcon({ className }: { className?: string }) {
   return (
@@ -133,13 +135,13 @@ export default function AdminThemeToggle({ fullWidth = false }: AdminThemeToggle
   const { setColorScheme } = useMantineColorScheme();
   const computedScheme = useComputedColorScheme('light', { getInitialValueInEffect: true });
   const t = useUiT();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const thumbRef = useRef<HTMLSpanElement | null>(null);
   const prevSchemeRef = useRef<'light' | 'dark' | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!mounted) return;

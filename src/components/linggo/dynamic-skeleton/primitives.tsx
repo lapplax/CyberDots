@@ -74,6 +74,13 @@ export function useDotMatrixLoadingState(
 ): boolean {
   const { isTransitioning, hasProvider } = useContext(DotTransitionContext);
   const [holdLoading, setHoldLoading] = useState(rawLoading);
+  const [prevRawLoading, setPrevRawLoading] = useState(rawLoading);
+  if (rawLoading !== prevRawLoading) {
+    setPrevRawLoading(rawLoading);
+    if (rawLoading) {
+      setHoldLoading(true);
+    }
+  }
   const triggeredWipeRef = useRef(false);
 
   useEffect(() => {
@@ -82,7 +89,6 @@ export function useDotMatrixLoadingState(
       triggeredWipeRef.current = true;
       triggerDotWipe();
     }
-    setHoldLoading(true);
   }, [rawLoading, triggerWipe, hasProvider]);
 
   useEffect(() => {

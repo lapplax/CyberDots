@@ -89,7 +89,13 @@ export function useUsageData({
   useEffect(() => {
     if (!opened) return;
     if (activeTab === 'billing' || activeTab === 'history') {
-      void loadUsage();
+      let cancelled = false;
+      queueMicrotask(() => {
+        if (!cancelled) void loadUsage();
+      });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [opened, activeTab, loadUsage]);
 

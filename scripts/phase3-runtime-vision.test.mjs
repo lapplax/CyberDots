@@ -134,6 +134,114 @@ test('Phase 3: run-manager Ring Buffer retains tail 2000 events, enforces 4 MiB 
   }
 });
 
+test('Phase 3: createRunNdjsonResponse does not drop text_delta/thinking_delta during replay, burst, or slow-consumer disconnect', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'linggo-p3-ndjson-'));
+  try {
+    copyAndRewriteTs(path.join(REPO_ROOT, 'src/lib/linggo-core'), path.join(tmpDir, 'core'));
+    const rm = await import(pathToFileURL(path.join(tmpDir, 'core/run-manager.ts')).href);
+
+    const parseNdjson = (text) =>
+      text
+        .trim()
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => JSON.parse(line));
+
+    // 1. 已结束 run 的 afterSeq 同步回放不丢帧（seq=2..7 共 6 条连续 thinking_delta / text_delta / done）
+    const replayRun = rm.createActiveRun({
+      runId: 'p3-ndjson-replay',
+      conversationId: 903,
+      ownerSub: 'u-p3',
+      siteId: 0,
+      userMessageId: 10,
+    });
+    rm.emitRunEvent(replayRun, {
+      type: 'meta',
+      conversationId: 903,
+      title: 'Replay Test',
+      userMessageId: 10,
+      runId: 'p3-ndjson-replay',
+    });
+    rm.emitRunEvent(replayRun, { type: 'thinking_delta', delta: 't1-' });
+    rm.emitRunEvent(replayRun, { type: 'thinking_delta', delta: 't2' });
+    rm.emitRunEvent(replayRun, { type: 'text_delta', delta: 'a1-' });
+    rm.emitRunEvent(replayRun, { type: 'text_delta', delta: 'a2-' });
+    rm.emitRunEvent(replayRun, { type: 'text_delta', delta: 'a3' });
+    rm.emitRunEvent(replayRun, { type: 'done', message: { id: 11, role: 'assistant', content: 'a1-a2-a3' } });
+    rm.finishRun(replayRun, 'completed');
+
+    const replayAc = new AbortController();
+    const replayRes = rm.createRunNdjsonResponse(replayRun, replayAc.signal, { afterSeq: 1 });
+    const replayEvents = parseNdjson(await replayRes.text());
+    assert.deepEqual(
+      replayEvents.map((e) => e.seq),
+      [2, 3, 4, 5, 6, 7]
+    );
+    assert.equal(
+      replayEvents.filter((e) => e.type === 'thinking_delta').map((e) => e.delta).join(''),
+      't1-t2'
+    );
+    assert.equal(
+      replayEvents.filter((e) => e.type === 'text_delta').map((e) => e.delta).join(''),
+      'a1-a2-a3'
+    );
+
+    // 2. 运行中订阅后连续同步发射 10 条 text_delta / thinking_delta（远超默认 highWaterMark=1），一条不丢
+    const burstRun = rm.createActiveRun({
+      runId: 'p3-ndjson-burst',
+      conversationId: 904,
+      ownerSub: 'u-p3',
+      siteId: 0,
+      userMessageId: 11,
+    });
+    const burstAc = new AbortController();
+    const burstRes = rm.createRunNdjsonResponse(burstRun, burstAc.signal);
+    for (let i = 0; i < 5; i += 1) {
+      rm.emitRunEvent(burstRun, { type: 'thinking_delta', delta: `th${i}` });
+      rm.emitRunEvent(burstRun, { type: 'text_delta', delta: `tx${i}` });
+    }
+    rm.finishRun(burstRun, 'completed');
+
+    const burstEvents = parseNdjson(await burstRes.text());
+    assert.deepEqual(
+      burstEvents.map((e) => e.seq),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    );
+    assert.equal(
+      burstEvents.filter((e) => e.type === 'text_delta').map((e) => e.delta).join(','),
+      'tx0,tx1,tx2,tx3,tx4'
+    );
+
+    // 3. 慢客户端超硬上限（> 8 MiB 未消费）时直接断开而非静默丢字，已到达的 seq 严格连续
+    const slowRun = rm.createActiveRun({
+      runId: 'p3-ndjson-slow',
+      conversationId: 905,
+      ownerSub: 'u-p3',
+      siteId: 0,
+      userMessageId: 12,
+    });
+    const slowAc = new AbortController();
+    const slowRes = rm.createRunNdjsonResponse(slowRun, slowAc.signal);
+    const bigDelta = 'M'.repeat(512 * 1024);
+    for (let i = 0; i < 20; i += 1) {
+      rm.emitRunEvent(slowRun, { type: 'text_delta', delta: bigDelta });
+    }
+    rm.finishRun(slowRun, 'completed');
+
+    const slowEvents = parseNdjson(await slowRes.text());
+    assert.ok(slowEvents.length >= 1 && slowEvents.length < 20, `expected early disconnect, got ${slowEvents.length}`);
+    for (let i = 0; i < slowEvents.length; i += 1) {
+      assert.equal(slowEvents[i].seq, i + 1);
+    }
+
+    rm.clearActiveRun(903);
+    rm.clearActiveRun(904);
+    rm.clearActiveRun(905);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test('Phase 3: vision-locate persistent worker pool reuses threads across batches and handles concurrency', async (t) => {
   const nm = findConsumerNodeModules(['sharp']);
   if (!nm) {

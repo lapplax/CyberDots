@@ -103,10 +103,7 @@ export function LingGoDynamicSkeletonOverlay({
   );
 
   useLayoutEffect(() => {
-    if (!active) {
-      setNodes([]);
-      return;
-    }
+    if (!active) return;
     const root = rootRef.current;
     if (!root) return;
 

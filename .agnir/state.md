@@ -1,6 +1,11 @@
 # 当前状态 · 2026-12-31
 
-**CyberDots v2.1.0**（含内置 **灵构 LingGo** AI Agent 套件）已发布并同步至 `refs/heads/main`（`8325c6a`）与 Tag `v2.1.0`（`https://github.com/lapplax/CyberDots`），并已由 **Cloudflare Workers 原生 Git 自动构建**同步上线至 `https://cyberdots.lapplax.com` 与兼容域名 `https://linggo.lapplax.com`（实测 `/healthz` 返回 `ref: "v2.1.0"`、`/index.json` 为 `2.1.0` / `28` 模块）。
+**CyberDots v2.1.1**（含内置 **灵构 LingGo** AI Agent 套件）已完成发版准备，将在本轮提交并打 Tag `v2.1.1` 推送至 `refs/heads/main`（`https://github.com/lapplax/CyberDots`），由 **Cloudflare Workers 原生 Git 自动构建**同步上线至 `https://cyberdots.lapplax.com` 与兼容域名 `https://linggo.lapplax.com`（上一在线基线为 `v2.1.0` / `8325c6a`）。
+
+- **v2.1.1 补丁修复与质量守卫（在 `v2.1.0` 28 模块基线上）**：
+  - 修复 `run-manager.ts` `createRunNdjsonResponse` 背压丢字缺陷（4 MiB `ByteLengthQueuingStrategy`、移除静默丢弃 `text_delta`/`thinking_delta`、仅实时积压超 8 MiB 时断开重连），并补齐 3 项回归测试。
+  - 清零 `src/components/linggo/` 与 `ui/` 下 37 处 `eslint-plugin-react-hooks@7.1.1` Error 与 4 处 Warning；新增 `scripts/check-react-compiler.mjs` 并接入 `make check`。
+  - `registry.json`、`package.deps.json`、`README.md`、`CHANGELOG.md`、`deploy/`（`cf-site` / `cf-registry-worker`）、`scripts/lib/`、`demo/linggo*.lock.json` 与 5 语种更新日志已同步升至 `2.1.1`（`v2.1.1`）。
 
 - **v2.1.0 核心新增与升级（28 个可分发模块）**：
   - 回流零依赖赛博点阵图表套件 **`ui-charts`**（[`ui/charts/`](../ui/charts/)，15 个模块化文件，支持区间框选垂直柱图、横向排行条、堆叠多系列柱图、六边形斜向波浪骨架与空态）。
@@ -29,5 +34,9 @@
 - **Agnir Git 提交门禁与防漂移双层约束（取代 `b33523e` 非阻断提醒）**：
   - [`.githooks/pre-commit`](../.githooks/pre-commit) 调用 [`scripts/check-agnir-reminder.mjs`](../scripts/check-agnir-reminder.mjs) `--staged --strict` 实施硬门禁：当暂存区包含实质性改动（`src/`、`ui/`、`addons/`、`templates/`、`scripts/`、`skills/`、`examples/`、`demo/`、`deploy/`、`registry.json`、`package.deps.json`、`Makefile`、`CHANGELOG.md`、`AGNIR.yaml`）且未同步更新 `.agnir/` 时直接阻断提交；同步更新 `.agnir/`、纯文档/钩子维护、通过 `git rev-parse --git-path` 检测到的合并/拣选/变基收尾状态或显式 `AGNIR_NOOP=1` 放行。
   - [`AGENTS.md`](../AGENTS.md) 已新增第 3 节精简硬触发规则（启动必读、同提交评估、`AGNIR_NOOP=1` 唯一逃生通道、严禁 `--no-verify` 与伪造 `.agnir/`、推送后 `git ls-remote` 核验，及 `make install-hooks` 初始化入口）；同一脚本继续在无 `--strict` 模式下服务于 `make check` 工作区巡检。
+- **`run-manager` 流式背压修复与 React Compiler 全量兼容（`8325c6a` 之后）**：
+  - 修复 [`run-manager.ts`](../src/lib/linggo-core/run-manager.ts) `createRunNdjsonResponse` 未设 `queuingStrategy`（默认 `highWaterMark = 1`）导致同步回放与快流丢弃 `text_delta` / `thinking_delta` 的缺陷：显式传入 `ByteLengthQueuingStrategy({ highWaterMark: MAX_EVENT_ENTRIES_BYTES })`（4 MiB），彻底移除静默丢帧逻辑，仅在实时流阶段积压超硬上限（8 MiB）时主动断开慢订阅供客户端按 `afterSeq` 重连，并在 [`phase3-runtime-vision.test.mjs`](../scripts/phase3-runtime-vision.test.mjs) 补齐回放/突发/慢订阅断开 3 项回归测试。
+  - 清零 `src/components/linggo/` 与 `ui/` 下全部 37 处 `eslint-plugin-react-hooks@7.1.1` Error 与 4 处 Warning（`refs` / `purity` / `set-state-in-effect` / `exhaustive-deps`），并已同步至 `demo/`。
+  - 新增 [`scripts/check-react-compiler.mjs`](../scripts/check-react-compiler.mjs)（含流式背压静态守卫 + `eslint-plugin-react-hooks >= 7` 检查）并接入 `Makefile` `check` 目标。
 
 [关键决策](decisions.md) · [下一步](next-actions.md) · [初始化依据](evidence/2026-12-29-initialization.md) · [v2.0.0 重塑依据](evidence/2026-12-30-cyberdots-v2-rebrand.md) · [v2.1.0 发版依据](evidence/2026-12-31-cyberdots-v2.1.0-release.md)

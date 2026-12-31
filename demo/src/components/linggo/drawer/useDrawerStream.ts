@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { translateLingGoUi } from '../i18n-bridge';
 import { LingGoStreamingStore } from '../streaming-store';
 import type { TimelineEntry } from '../LingGoTimelineBlocks';
@@ -96,11 +96,7 @@ export function useDrawerStream({
   const [confirmingActionId, setConfirmingActionId] = useState<number | null>(null);
   const [rewindingMessageId, setRewindingMessageId] = useState<number | null>(null);
 
-  const streamingStoreRef = useRef<LingGoStreamingStore | null>(null);
-  if (!streamingStoreRef.current) {
-    streamingStoreRef.current = new LingGoStreamingStore();
-  }
-  const streamingStore = streamingStoreRef.current;
+  const [streamingStore] = useState(() => new LingGoStreamingStore());
 
   const lastEventSeqRef = useRef<number>(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -113,9 +109,6 @@ export function useDrawerStream({
   const onClientVerifyRequestRef = useRef(onClientVerifyRequest);
   const onDoneSideEffectRef = useRef(onDoneSideEffect);
   const onConfirmSideEffectRef = useRef(onConfirmSideEffect);
-  onClientVerifyRequestRef.current = onClientVerifyRequest;
-  onDoneSideEffectRef.current = onDoneSideEffect;
-  onConfirmSideEffectRef.current = onConfirmSideEffect;
 
   useEffect(() => {
     return () => {
@@ -499,13 +492,19 @@ export function useDrawerStream({
   };
 
   const handleSendRef = useRef(handleSend);
-  handleSendRef.current = handleSend;
   const handleRewindRef = useRef(handleRewindAndEdit);
-  handleRewindRef.current = handleRewindAndEdit;
   const handlePendingDecisionRef = useRef(handlePendingDecision);
-  handlePendingDecisionRef.current = handlePendingDecision;
   const attachToActiveRunRef = useRef(attachToActiveRun);
-  attachToActiveRunRef.current = attachToActiveRun;
+
+  useLayoutEffect(() => {
+    onClientVerifyRequestRef.current = onClientVerifyRequest;
+    onDoneSideEffectRef.current = onDoneSideEffect;
+    onConfirmSideEffectRef.current = onConfirmSideEffect;
+    handleSendRef.current = handleSend;
+    handleRewindRef.current = handleRewindAndEdit;
+    handlePendingDecisionRef.current = handlePendingDecision;
+    attachToActiveRunRef.current = attachToActiveRun;
+  });
 
   const handleSendStable = useCallback((prompt: string) => {
     void handleSendRef.current(prompt);

@@ -1,6 +1,9 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_ZH_CN: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.1.1': {
+    summary: ['修复 run-manager 流式背压丢字缺陷，完成 React Compiler 严格规则全量兼容，并补齐回归测试与守卫。'],
+  },
   '2.1.0': {
     summary: ['新增零依赖点阵图表与 28 枚点阵图标套件，全面升级动态点阵骨架与展厅交互体验（共 28 个源码模块）。'],
     sections: [

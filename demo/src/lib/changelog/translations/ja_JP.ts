@@ -1,6 +1,11 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_JA_JP: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.1.1': {
+    summary: [
+      'run-manager の背圧による文字欠落を修正し、React Compiler 厳格ルールへの完全準拠と回帰テスト・静的ガードを追加しました。',
+    ],
+  },
   '2.1.0': {
     summary: [
       '外部ライブラリ非依存のドットチャート・28 種ドットアイコンを追加し、動的ドットスケルトンとドキュメント体験を刷新しました（全 28 モジュール）。',

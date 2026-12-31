@@ -316,7 +316,11 @@ export function CyberDotsBarChart<TMeta = unknown>({
                 onFocus={() => updateHover(idx)}
                 onBlur={() => updateHover(null)}
                 onClick={
-                  onSelect && !didDragMoveRef.current ? () => onSelect(datum, idx, ctx) : undefined
+                  onSelect
+                    ? () => {
+                        if (!didDragMoveRef.current) onSelect(datum, idx, ctx);
+                      }
+                    : undefined
                 }
                 onKeyDown={(e) => handleKeyDown(e, idx)}
               >

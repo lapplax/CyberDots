@@ -75,7 +75,7 @@ node scripts/cyberdots.mjs add core-starter --target /path/to/project
 ```text
 ./
 ├── registry.json                    # 统一分发清单（28 个 Item、starter-full / starter-lite 预设、ui-icons、ui-charts、拓扑依赖、managed/owned 边界）
-├── package.deps.json                # 核心必填与可选依赖版本参考清单（cyberdots@2.1.0）
+├── package.deps.json                # 核心必填与可选依赖版本参考清单（cyberdots@2.1.1）
 ├── ui/                              # 【UI 层】视觉底座、点阵动效、零依赖图标/图表与通用后台表单控件（全仓唯一源）
 │   ├── styles/                      # tokens.css、mantine-overrides.css 与兼容入口 globals-custom.css
 │   ├── components/                  # CyberDotsMark / AdminThemeProvider / AdminThemeToggle / AdminDotArrowIcon / AdminDotButton / BrandDotLogo

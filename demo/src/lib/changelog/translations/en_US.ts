@@ -1,6 +1,11 @@
 import type { ChangelogReleaseTranslation } from '../types';
 
 export const CHANGELOG_TRANSLATIONS_EN_US: Readonly<Record<string, ChangelogReleaseTranslation>> = {
+  '2.1.1': {
+    summary: [
+      'Fixed run-manager streaming backpressure frame drops, achieved full React Compiler ESLint compatibility, and added regression tests & static guards.',
+    ],
+  },
   '2.1.0': {
     summary: [
       'Added zero-dependency dot-matrix chart and 28-icon kits, upgraded dynamic dot skeletons and wave sweeps, and redesigned the agent docs (28 distributable modules).',

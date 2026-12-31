@@ -7,7 +7,7 @@
   "workers_dev": true,
   "vars": {
     "GITHUB_REPO": "lapplax/CyberDots",
-    "GITHUB_REF": "v2.1.0",
+    "GITHUB_REF": "v2.1.1",
     "BASE_URL": "https://cyberdots.lapplax.com"
   },
   "routes": [

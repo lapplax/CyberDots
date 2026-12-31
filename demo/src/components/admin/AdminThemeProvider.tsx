@@ -258,16 +258,22 @@ export default function AdminThemeProvider({
   const [siteTheme, setSiteThemeState] = useState<AdminSiteThemeKey>('mtai');
 
   useEffect(() => {
+    let cancelled = false;
+    let resolved: AdminSiteThemeKey = 'mtai';
     try {
       const saved = window.localStorage.getItem(ADMIN_THEME_STORAGE_KEY);
-      const resolved: AdminSiteThemeKey = saved === 'blue' ? 'blue' : 'mtai';
-      setSiteThemeState(resolved);
-      document.documentElement.setAttribute('data-admin-theme', resolved);
-      document.documentElement.setAttribute('data-cyberdots-theme', resolved);
+      resolved = saved === 'blue' ? 'blue' : 'mtai';
     } catch {
-      document.documentElement.setAttribute('data-admin-theme', 'mtai');
-      document.documentElement.setAttribute('data-cyberdots-theme', 'mtai');
+      resolved = 'mtai';
     }
+    document.documentElement.setAttribute('data-admin-theme', resolved);
+    document.documentElement.setAttribute('data-cyberdots-theme', resolved);
+    queueMicrotask(() => {
+      if (!cancelled) setSiteThemeState(resolved);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const setSiteTheme = useCallback((next: AdminSiteThemeKey) => {

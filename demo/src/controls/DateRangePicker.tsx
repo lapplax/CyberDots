@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActionIcon, Button, Popover } from '@mantine/core';
 import { Calendar, X } from 'lucide-react';
 import { DateCalendar } from './DateCalendar';
@@ -34,9 +34,16 @@ export function DateRangePicker({
   const { locale, t } = useControlsT();
   const resolvedLabel = label === undefined ? t('range.label', '时间范围') : label;
   const [opened, setOpened] = useState(false);
+  const [prevRange, setPrevRange] = useState(() => ({ startValue, endValue }));
   const [draftStart, setDraftStart] = useState(startValue);
   const [draftEnd, setDraftEnd] = useState(endValue);
   const [selectingEnd, setSelectingEnd] = useState(false);
+
+  if (startValue !== prevRange.startValue || endValue !== prevRange.endValue) {
+    setPrevRange({ startValue, endValue });
+    setDraftStart(startValue);
+    setDraftEnd(endValue);
+  }
 
   const presets = useMemo(() => {
     void locale;
@@ -48,11 +55,6 @@ export function DateRangePicker({
   const initialView = startDate ?? new Date();
   const [viewYear, setViewYear] = useState(initialView.getFullYear());
   const [viewMonth, setViewMonth] = useState(initialView.getMonth());
-
-  useEffect(() => {
-    setDraftStart(startValue);
-    setDraftEnd(endValue);
-  }, [startValue, endValue]);
 
   const handleSelectDay = (day: Date) => {
     if (!selectingEnd) {

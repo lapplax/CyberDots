@@ -3,12 +3,12 @@
  *
  * Serves on `https://cyberdots.lapplax.com` (with legacy alias `https://linggo.lapplax.com`).
  * Serves the exact static registry JSON contract expected by `scripts/lib/remote-registry.mjs`
- * and `scripts/cyberdots-mcp.mjs`, backed by public GitHub tag `lapplax/CyberDots@v2.1.0`
+ * and `scripts/cyberdots-mcp.mjs`, backed by public GitHub tag `lapplax/CyberDots@v2.1.1`
  * and cached in Cloudflare Edge Cache (`caches.default`).
  */
 
 const DEFAULT_REPO = 'lapplax/CyberDots';
-const DEFAULT_REF = 'v2.1.0';
+const DEFAULT_REF = 'v2.1.1';
 const DEFAULT_BASE_URL = 'https://cyberdots.lapplax.com';
 const BINARY_EXT_RE = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|eot|pdf|zip)$/i;
 const IGNORED_NAMES = new Set(['.DS_Store', '__pycache__']);
@@ -267,7 +267,7 @@ function buildIndexPayload(registry, treePaths, baseUrl) {
 
   return {
     name: registry.name || 'cyberdots',
-    version: registry.version || '2.1.0',
+    version: registry.version || '2.1.1',
     generatedAt: new Date().toISOString(),
     baseUrl,
     items,
@@ -276,7 +276,7 @@ function buildIndexPayload(registry, treePaths, baseUrl) {
 
 function buildLlmsTxt(registry, baseUrl, repo = DEFAULT_REPO) {
   const lines = [
-    `# CyberDots Registry v${registry.version || '2.1.0'}`,
+    `# CyberDots Registry v${registry.version || '2.1.1'}`,
     '',
     'CyberDots 官网与模块清单索引（含内置灵构 LingGo AI Agent 套件）。AI Agent 请直接按下方流程替用户完成评估、安装、MCP 配置与校验，不要把底层命令或路径占位符抛给用户手动拼接。',
     `Website: ${baseUrl}`,
@@ -352,7 +352,7 @@ async function buildItemPayload(id, repo, ref, registry, treePaths) {
 
   return {
     id,
-    version: registry.version || '2.1.0',
+    version: registry.version || '2.1.1',
     type: item.type,
     ownership: item.ownership || 'managed',
     description: item.description || '',

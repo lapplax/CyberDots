@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActionIcon, Button, Popover, TextInput } from '@mantine/core';
 import { Calendar, X } from 'lucide-react';
 import { DateCalendar } from './DateCalendar';
@@ -39,19 +39,21 @@ export function DatePicker({
 }: DatePickerProps) {
   const { t } = useControlsT();
   const [opened, setOpened] = useState(false);
+  const [prevValue, setPrevValue] = useState(value);
   const [draft, setDraft] = useState<string>(value ?? '');
   const parsed = useMemo(() => parseDateTimeString(draft || value), [draft, value]);
   const [viewYear, setViewYear] = useState(() => (parsed ?? new Date()).getFullYear());
   const [viewMonth, setViewMonth] = useState(() => (parsed ?? new Date()).getMonth());
 
-  useEffect(() => {
+  if (value !== prevValue) {
+    setPrevValue(value);
     setDraft(value ?? '');
     const p = parseDateTimeString(value);
     if (p) {
       setViewYear(p.getFullYear());
       setViewMonth(p.getMonth());
     }
-  }, [value]);
+  }
 
   const timeBase = parsed ?? new Date();
 

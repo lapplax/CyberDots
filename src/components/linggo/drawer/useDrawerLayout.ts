@@ -74,6 +74,7 @@ export function useDrawerLayout({
   const updateDrawerOpened = useCallback(
     (next: boolean) => {
       if (!next) {
+        setSelectionPopover(null);
         const el = scrollViewportRef.current;
         if (el) {
           savedScrollTopRef.current = el.scrollTop;
@@ -93,35 +94,39 @@ export function useDrawerLayout({
   );
 
   useLayoutEffect(() => {
-    try {
-      if (window.sessionStorage.getItem(AGENT_DRAWER_OPEN_SESSION_KEY) === '1') {
-        setSuppressDrawerTransition(true);
-        onRestoreOpenedSessionRef.current();
-        setOpened(true);
-        onOpenedChange?.(true);
-      }
-      const savedSidebar = window.localStorage.getItem(AGENT_SIDEBAR_OPEN_STORAGE_KEY);
-      if (savedSidebar === '0') {
-        setSidebarOpen(false);
-      }
-      const saved = window.localStorage.getItem(AGENT_THEME_STORAGE_KEY);
-      if (saved === 'mtai' || saved === 'blue' || saved === 'teal' || saved === 'gold') {
-        setAgentThemeKey(saved);
-      }
-      const savedFont = window.localStorage.getItem(AGENT_FONT_SIZE_STORAGE_KEY);
-      if (savedFont === 'sm' || savedFont === 'md' || savedFont === 'lg' || savedFont === 'xl') {
-        setAgentFontSize(savedFont);
-      }
-      const savedWidth = Number(window.localStorage.getItem(AGENT_DRAWER_WIDTH_STORAGE_KEY));
-      if (Number.isFinite(savedWidth) && savedWidth >= DRAG_DRAWER_MIN_WIDTH) {
-        hasCustomWidthRef.current = true;
-        setDrawerWidth(clampDrawerWidth(savedWidth));
-      } else {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        if (window.sessionStorage.getItem(AGENT_DRAWER_OPEN_SESSION_KEY) === '1') {
+          setSuppressDrawerTransition(true);
+          onRestoreOpenedSessionRef.current();
+          setOpened(true);
+          onOpenedChange?.(true);
+        }
+        const savedSidebar = window.localStorage.getItem(AGENT_SIDEBAR_OPEN_STORAGE_KEY);
+        if (savedSidebar === '0') {
+          setSidebarOpen(false);
+        }
+        const saved = window.localStorage.getItem(AGENT_THEME_STORAGE_KEY);
+        if (saved === 'mtai' || saved === 'blue' || saved === 'teal' || saved === 'gold') {
+          setAgentThemeKey(saved);
+        }
+        const savedFont = window.localStorage.getItem(AGENT_FONT_SIZE_STORAGE_KEY);
+        if (savedFont === 'sm' || savedFont === 'md' || savedFont === 'lg' || savedFont === 'xl') {
+          setAgentFontSize(savedFont);
+        }
+        const savedWidth = Number(window.localStorage.getItem(AGENT_DRAWER_WIDTH_STORAGE_KEY));
+        if (Number.isFinite(savedWidth) && savedWidth >= DRAG_DRAWER_MIN_WIDTH) {
+          hasCustomWidthRef.current = true;
+          setDrawerWidth(clampDrawerWidth(savedWidth));
+        } else {
+          setDrawerWidth(getDefaultDrawerWidth());
+        }
+      } catch {
         setDrawerWidth(getDefaultDrawerWidth());
       }
-    } catch {
-      setDrawerWidth(getDefaultDrawerWidth());
-    }
+    });
 
     const onWindowResize = () => {
       if (!hasCustomWidthRef.current) {
@@ -131,7 +136,10 @@ export function useDrawerLayout({
       }
     };
     window.addEventListener('resize', onWindowResize);
-    return () => window.removeEventListener('resize', onWindowResize);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', onWindowResize);
+    };
   }, [onOpenedChange]);
 
   const handleResetDrawerWidth = useCallback(() => {
@@ -290,10 +298,7 @@ export function useDrawerLayout({
   }, []);
 
   useEffect(() => {
-    if (!opened) {
-      setSelectionPopover(null);
-      return;
-    }
+    if (!opened) return;
     const handleSelectionChange = () => {
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || !sel.toString().trim()) {
@@ -365,7 +370,7 @@ export function useDrawerLayout({
     showLeftSidebar,
     sidebarSearch,
     setSidebarSearch,
-    selectionPopover,
+    selectionPopover: opened ? selectionPopover : null,
     clearSelectionPopover,
     scrollViewportRef,
     messageAreaRef,
