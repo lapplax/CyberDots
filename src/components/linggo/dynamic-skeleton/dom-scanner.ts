@@ -1,3 +1,5 @@
+import type { HexDotWaveVariant } from './primitives';
+
 export const DEFAULT_SURFACE_SELECTORS = [
   '.glass-card',
   '[data-slot="card"]',
@@ -32,6 +34,7 @@ export interface SkeletonNode {
   width: number;
   height: number;
   radius: string;
+  waveVariant?: HexDotWaveVariant;
 }
 
 function matchesAny(el: Element, selectors: string[]): boolean {
@@ -86,14 +89,16 @@ export function scanVisibleSkeletonNodes(
     // 1. 图表或波浪舞台 -> 六边形点阵波浪画布
     if (matchesAny(el, waveSelectors)) {
       if (isInViewport(rect)) {
+        const rawWaveVariant = el.getAttribute('data-skeleton-wave');
         nodes.push({
           id: `w-${idx++}`,
           kind: 'wave',
           top: rect.top,
           left: rect.left,
           width: rect.width,
-          height: Math.min(rect.height, maxBottom - rect.top),
+          height: rect.height,
           radius: radius === '0px' ? '10px' : radius,
+          waveVariant: rawWaveVariant === 'bloom' ? 'bloom' : 'sweep',
         });
       }
       return;
@@ -108,7 +113,7 @@ export function scanVisibleSkeletonNodes(
           top: rect.top,
           left: rect.left,
           width: rect.width,
-          height: Math.min(rect.height, maxBottom - rect.top),
+          height: rect.height,
           radius: radius === '0px' ? '10px' : radius,
         });
       }

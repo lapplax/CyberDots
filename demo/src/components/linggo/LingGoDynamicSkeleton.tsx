@@ -3,6 +3,7 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -22,6 +23,8 @@ import {
   HexDotWaveCanvas,
   useDotMatrixLoadingState,
   useDotTransition,
+  type HexDotWaveCanvasProps,
+  type HexDotWaveVariant,
 } from './dynamic-skeleton/primitives';
 import {
   DEFAULT_SURFACE_SELECTORS,
@@ -42,6 +45,8 @@ export {
   HexDotWaveCanvas,
   useDotMatrixLoadingState,
   useDotTransition,
+  type HexDotWaveCanvasProps,
+  type HexDotWaveVariant,
 };
 
 export interface LingGoDynamicSkeletonOverlayProps {
@@ -86,6 +91,17 @@ export function LingGoDynamicSkeletonOverlay({
   const [leftClip, setLeftClip] = useState(0);
   const [bottomClip, setBottomClip] = useState(0);
 
+  const surfaceKey = surfaceSelectors.join('\0');
+  const waveKey = waveSelectors.join('\0');
+  const stableSurfaceSelectors = useMemo(
+    () => (surfaceKey ? surfaceKey.split('\0') : []),
+    [surfaceKey]
+  );
+  const stableWaveSelectors = useMemo(
+    () => (waveKey ? waveKey.split('\0') : []),
+    [waveKey]
+  );
+
   useLayoutEffect(() => {
     if (!active) {
       setNodes([]);
@@ -127,8 +143,8 @@ export function LingGoDynamicSkeletonOverlay({
           root,
           minTop,
           maxBottom,
-          surfaceSelectors,
-          waveSelectors,
+          stableSurfaceSelectors,
+          stableWaveSelectors,
           minLeft
         )
       );
@@ -142,14 +158,17 @@ export function LingGoDynamicSkeletonOverlay({
     measure();
     const mo = new MutationObserver(scheduleMeasure);
     mo.observe(root, { childList: true, subtree: true, characterData: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleMeasure) : null;
+    ro?.observe(root);
     window.addEventListener('resize', scheduleMeasure);
-    window.addEventListener('scroll', scheduleMeasure, { passive: true });
+    window.addEventListener('scroll', scheduleMeasure, { passive: true, capture: true });
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       mo.disconnect();
+      ro?.disconnect();
       window.removeEventListener('resize', scheduleMeasure);
-      window.removeEventListener('scroll', scheduleMeasure);
+      window.removeEventListener('scroll', scheduleMeasure, { capture: true });
     };
   }, [
     active,
@@ -157,8 +176,8 @@ export function LingGoDynamicSkeletonOverlay({
     excludeTopSelector,
     excludeLeftSelector,
     bottomNavSelector,
-    surfaceSelectors,
-    waveSelectors,
+    stableSurfaceSelectors,
+    stableWaveSelectors,
   ]);
 
   if (!active) return null;
@@ -177,9 +196,9 @@ export function LingGoDynamicSkeletonOverlay({
           <div
             key={n.id}
             style={{
-              position: 'fixed',
-              top: n.top,
-              left: n.left,
+              position: 'absolute',
+              top: n.top - topClip,
+              left: n.left - leftClip,
               width: n.width,
               height: n.height,
               borderRadius: n.radius,
@@ -190,21 +209,34 @@ export function LingGoDynamicSkeletonOverlay({
         ))}
 
         {details.map((n) => {
+          const absTop = n.top - topClip;
+          const absLeft = n.left - leftClip;
+
           if (n.kind === 'wave') {
             return (
               <div
                 key={n.id}
-                className="overflow-hidden"
+                className="linggo-wave-stage overflow-hidden"
                 style={{
-                  position: 'fixed',
-                  top: n.top,
-                  left: n.left,
+                  position: 'absolute',
+                  top: absTop,
+                  left: absLeft,
                   width: n.width,
                   height: n.height,
                   borderRadius: n.radius,
                 }}
               >
-                <HexDotWaveCanvas height={Math.max(80, Math.round(n.height))} />
+                <div className="linggo-wave-gridlines" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <HexDotWaveCanvas
+                  height="100%"
+                  variant={n.waveVariant ?? 'sweep'}
+                  className="relative"
+                />
               </div>
             );
           }
@@ -214,9 +246,9 @@ export function LingGoDynamicSkeletonOverlay({
                 key={n.id}
                 className="cyberdots-tj-ruler linggo-ruler opacity-70"
                 style={{
-                  position: 'fixed',
-                  top: n.top,
-                  left: n.left,
+                  position: 'absolute',
+                  top: absTop,
+                  left: absLeft,
                   width: n.width,
                   height: n.height,
                 }}
@@ -229,9 +261,9 @@ export function LingGoDynamicSkeletonOverlay({
                 key={n.id}
                 className="cyberdots-tj-leader linggo-leader opacity-50"
                 style={{
-                  position: 'fixed',
-                  top: n.top,
-                  left: n.left,
+                  position: 'absolute',
+                  top: absTop,
+                  left: absLeft,
                   width: n.width,
                   height: n.height,
                 }}
@@ -244,9 +276,9 @@ export function LingGoDynamicSkeletonOverlay({
                 key={n.id}
                 className="linggo-dot-led"
                 style={{
-                  position: 'fixed',
-                  top: n.top,
-                  left: n.left,
+                  position: 'absolute',
+                  top: absTop,
+                  left: absLeft,
                 }}
               />
             );
@@ -255,9 +287,9 @@ export function LingGoDynamicSkeletonOverlay({
             <DotSkeletonBox
               key={n.id}
               style={{
-                position: 'fixed',
-                top: n.top,
-                left: n.left,
+                position: 'absolute',
+                top: absTop,
+                left: absLeft,
                 width: n.width,
                 height: n.height,
                 borderRadius: n.radius,

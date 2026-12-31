@@ -121,6 +121,25 @@ export function Example() {
 // 在路由跳转或主题切换时触发全屏六边形点阵扫屏
 triggerDotWipe();`,
 
+  waveVariants: `import { HexDotWaveCanvas } from '@/components/linggo/effects';
+
+{/* 图表 / 数据区（默认细密斜向横扫） */}
+<div className="linggo-wave-stage h-36 rounded-lg overflow-hidden">
+  <div className="linggo-wave-gridlines" aria-hidden="true">
+    <span /><span /><span /><span />
+  </div>
+  <HexDotWaveCanvas height="100%" variant="sweep" className="relative" />
+</div>
+
+{/* 生图 / 媒体生成过渡（大颗对角脉冲波纹） */}
+<div className="linggo-wave-stage h-36 rounded-lg overflow-hidden">
+  <HexDotWaveCanvas height="100%" variant="bloom" className="relative" />
+</div>
+
+{/* 动态骨架屏按节点声明变体 */}
+<div data-skeleton="wave" />
+<div data-skeleton="wave" data-skeleton-wave="bloom" />`,
+
   coreMount: `import LingGoDrawer from '@/components/linggo/LingGoDrawer';
 
 // 零 Mantine 依赖，可直接挂载在 shadcn / Next.js / Vite 任意 React 宿主中

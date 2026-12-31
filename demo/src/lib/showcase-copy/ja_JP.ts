@@ -241,6 +241,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       toc: [
         { id: 'dot-wipe', label: '全画面ドットワイプ' },
         { id: 'transition-shell', label: '局所シェルとスケルトン' },
+        { id: 'wave-variants', label: '波紋バリアント' },
         { id: 'perimeter-loader', label: '外周フロー光と読込表示' },
       ],
     },

@@ -25,6 +25,8 @@ export {
   DotMatrixInlineLoader,
   type LingGoDynamicSkeletonOverlayProps,
   type LingGoDotTransitionShellProps,
+  type HexDotWaveVariant,
+  type HexDotWaveCanvasProps,
 } from './LingGoDynamicSkeleton';
 export { default as LingGoInlineQuoteInput } from './LingGoInlineQuoteInput';
 export type { LingGoInlineQuoteInputHandle } from './LingGoInlineQuoteInput';

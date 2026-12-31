@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import {
   Accordion,
+  Badge,
   Box,
   Button,
   Group,
@@ -10,6 +11,7 @@ import {
   Modal,
   SegmentedControl,
   Select,
+  SimpleGrid,
   Stack,
   Switch,
   Text,
@@ -22,9 +24,12 @@ import AdminDotButton from '@/components/admin/AdminDotButton';
 import {
   DotMatrixInlineLoader,
   FloatingDotSyncPill,
+  HexDotWaveCanvas,
   LingGoDotPerimeterOverlay,
   triggerDotWipe,
 } from '@/components/linggo/effects';
+import { useLingGoLocale } from '@/lib/linggo-i18n';
+import { getWaveVariantsCopy } from '@/lib/showcase-copy/wave-variants';
 import { CODE_SNIPPETS, type ShowcaseCopy } from './constants';
 import { StatusCardsGrid } from './ShowcaseShared';
 
@@ -47,6 +52,8 @@ export function DocsComponentsAndEffects({
   const [versionPreset, setVersionPreset] = useState<string>('v20');
   const [modalOpen, setModalOpen] = useState(false);
   const [perimeterActive, setPerimeterActive] = useState(true);
+  const { locale } = useLingGoLocale();
+  const waveCopy = getWaveVariantsCopy(locale);
 
   if (activeDoc === 'buttons') {
     return (
@@ -260,6 +267,81 @@ export function DocsComponentsAndEffects({
               {copy.docs.effects.transitionReplayBtn}
             </Button>
           </Group>
+        </DocPreview>
+      </DocSection>
+
+      <DocSection
+        id="wave-variants"
+        title={waveCopy.sectionTitle}
+        description={waveCopy.sectionDesc}
+      >
+        <DocPreview code={CODE_SNIPPETS.waveVariants} align="stretch">
+          <Stack gap="md">
+            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+              <Stack gap="xs">
+                <Group justify="space-between" align="center" gap="xs" wrap="nowrap">
+                  <Text fw={600} size="xs" style={{ fontFamily: 'var(--cyberdots-font-mono)' }}>
+                    {waveCopy.sweepTitle}
+                  </Text>
+                  <Badge size="xs" variant="light" color="blue">
+                    {waveCopy.sweepBadge}
+                  </Badge>
+                </Group>
+                <div
+                  data-skeleton="wave"
+                  className="linggo-wave-stage overflow-hidden rounded-lg"
+                  style={{ height: 148 }}
+                >
+                  <div className="linggo-wave-gridlines" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <HexDotWaveCanvas height="100%" variant="sweep" className="relative" />
+                </div>
+                <Text size="xs" c="dimmed">
+                  {waveCopy.sweepDesc}
+                </Text>
+              </Stack>
+
+              <Stack gap="xs">
+                <Group justify="space-between" align="center" gap="xs" wrap="nowrap">
+                  <Text fw={600} size="xs" style={{ fontFamily: 'var(--cyberdots-font-mono)' }}>
+                    {waveCopy.bloomTitle}
+                  </Text>
+                  <Badge size="xs" variant="light" color="gray">
+                    {waveCopy.bloomBadge}
+                  </Badge>
+                </Group>
+                <div
+                  data-skeleton="wave"
+                  data-skeleton-wave="bloom"
+                  className="linggo-wave-stage overflow-hidden rounded-lg"
+                  style={{ height: 148 }}
+                >
+                  <HexDotWaveCanvas height="100%" variant="bloom" className="relative" />
+                </div>
+                <Text size="xs" c="dimmed">
+                  {waveCopy.bloomDesc}
+                </Text>
+              </Stack>
+            </SimpleGrid>
+
+            <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+              <Text size="xs" c="dimmed">
+                {waveCopy.skeletonHint}
+              </Text>
+              <Button
+                size="xs"
+                variant="default"
+                leftSection={<RefreshCw size={13} />}
+                onClick={onToggleSkeleton}
+              >
+                {waveCopy.replaySkeletonBtn}
+              </Button>
+            </Group>
+          </Stack>
         </DocPreview>
       </DocSection>
 

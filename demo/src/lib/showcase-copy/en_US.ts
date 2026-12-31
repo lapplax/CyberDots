@@ -241,6 +241,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       toc: [
         { id: 'dot-wipe', label: 'Full-Screen Dot Wipe' },
         { id: 'transition-shell', label: 'Transition Shell & Skeleton' },
+        { id: 'wave-variants', label: 'Wave Canvas Variants' },
         { id: 'perimeter-loader', label: 'Perimeter Glow & Loader' },
       ],
     },

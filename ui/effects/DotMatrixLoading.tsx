@@ -20,6 +20,8 @@ export {
 export {
   DotMatrixStagePlaceholder,
   HexDotWaveCanvas,
+  type HexDotWaveCanvasProps,
+  type HexDotWaveVariant,
 } from './dot-matrix-loading/table-and-wave';
 
 export {

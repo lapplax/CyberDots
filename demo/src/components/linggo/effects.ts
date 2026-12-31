@@ -32,6 +32,8 @@ export {
   DotMatrixInlineLoader,
   type LingGoDynamicSkeletonOverlayProps,
   type LingGoDotTransitionShellProps,
+  type HexDotWaveVariant,
+  type HexDotWaveCanvasProps,
 } from './LingGoDynamicSkeleton';
 
 export { default as LingGoMark } from './LingGoMark';

@@ -240,6 +240,7 @@ export const SHOWCASE_COPY_ZH_HK: ShowcaseCopy = {
       toc: [
         { id: 'dot-wipe', label: '全螢幕六邊形點陣掃屏' },
         { id: 'transition-shell', label: '局部過渡殼與骨架屏' },
+        { id: 'wave-variants', label: '點陣波浪變體' },
         { id: 'perimeter-loader', label: '圍邊流光與點陣載入' },
       ],
     },

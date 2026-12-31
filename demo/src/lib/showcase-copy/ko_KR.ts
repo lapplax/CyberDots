@@ -241,6 +241,7 @@ export const SHOWCASE_COPY_KO_KR: ShowcaseCopy = {
       toc: [
         { id: 'dot-wipe', label: '전체 화면 도트 와이프' },
         { id: 'transition-shell', label: '국소 셸 & 스켈레톤' },
+        { id: 'wave-variants', label: '도트 웨이브 변형' },
         { id: 'perimeter-loader', label: '외곽 발광 & 로더' },
       ],
     },

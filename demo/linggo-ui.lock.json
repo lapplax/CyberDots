@@ -2,14 +2,14 @@
   "name": "linggo-ui",
   "version": "2.0.0",
   "tag": "2.0.0",
-  "commit": "a1c89fd45477d20c4529068a33d30d3400a37d93",
-  "syncedAt": "2026-12-31T01:53:05.927Z",
+  "commit": "457a70167a31eb680d992475dba271cfaf44605d",
+  "syncedAt": "2026-12-31T02:39:02.928Z",
   "sha256": {
     "src/components/linggo/LingGoDotWipeOverlay.tsx": "76a702d08ad3648a9bcddd8e89b2fda1ff1498a0ce224d6ca022408358cc33a9",
     "src/app/tokens.css": "63e496a3c2892bba7065fc563d53fec392117adeb26abdbd907144654bd91d9c",
     "src/components/admin/AdminDotArrowIcon.tsx": "6425bcb64fbff62a4c6bc9f5f16833b2fa62724a52c76b1595441789a493ace8",
     "src/components/admin/AdminDotButton.tsx": "168f37b95f1031f333b0e2901b172ca59e7db76559a0c704852160b9f29c6afc",
-    "src/components/common/DotMatrixLoading.tsx": "ccc8dc404547915c00ab04623bb7dbd077f65a69a8cb4b58a69e73c83afd8e18",
+    "src/components/common/DotMatrixLoading.tsx": "ea396b01464a05afdae690bfde5e98460908acabf6fea8a011aff63a54421c71",
     "public/images/common/logo-mark.png": "15a61519877ab01646f2d2144e9734b8cb2710a008e6c3ea2df0b94cb5329430",
     "src/app/mantine-overrides.css": "53c7918035fa1a0014b1737e0212068d40ddd51ffb7ebf4340b4f2f9f71e2ebd",
     "src/app/globals-custom.css": "d9f0dfd1579353190d9f1781cf8a28ceaee10fe26d4655fa5e361bd6fef03e58",
@@ -23,7 +23,7 @@
     "src/components/common/dot-matrix-loading/PageSkeleton.tsx": "937a35bf9a94b5a6bdf0cc8646d9d8feea223d4844ff169aac4b67a7e8b0f771",
     "src/components/common/dot-matrix-loading/presets.ts": "8b03d5cae3003fae273073c77b01404f04051db0e6c17a5e223dde36b5b9ce40",
     "src/components/common/dot-matrix-loading/primitives.tsx": "abcdd179e1931778d50fddd8970465fa3e6d95f1b6bd0e34cd609cbea271fdf1",
-    "src/components/common/dot-matrix-loading/table-and-wave.tsx": "3120433f891558b03f07f8a233be85c7627f20506d86ac351f40d8a28547ee77",
+    "src/components/common/dot-matrix-loading/table-and-wave.tsx": "e55811f51683d4b6faa043714ba02cbdec38e08ce3eda71b05d16e3399a72c2f",
     "src/components/common/CyberDotsMark.tsx": "591ba25f6779fde43cd55487c3b996f70f3b0fb62da0cad4fca11c1dda615661"
   }
 }
