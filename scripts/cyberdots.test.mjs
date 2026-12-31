@@ -44,14 +44,15 @@ function runCli(scriptPath, args, cwd = REPO_ROOT) {
   });
 }
 
-test('cyberdots CLI: list --json 返回 v2.0.0 与 27 项（含 starter-full/starter-lite/ui-charts 与 CyberDotsMark）', () => {
+test('cyberdots CLI: list --json 返回 v2.0.0 与 28 项（含 starter-full/starter-lite/ui-charts/ui-icons 与 CyberDotsMark）', () => {
   const res = runCli(CYBERDOTS_CLI, ['list', '--json']);
   assert.equal(res.status, 0, res.stderr);
   const reg = JSON.parse(res.stdout);
   assert.equal(reg.name, 'cyberdots');
   assert.equal(reg.version, '2.0.0');
-  assert.equal(Object.keys(reg.items).length, 27);
+  assert.equal(Object.keys(reg.items).length, 28);
   assert.equal(reg.items['ui-charts'].type, 'ui:chart');
+  assert.equal(reg.items['ui-icons'].type, 'ui:icon');
   assert.equal(reg.items['starter-full'].type, 'preset');
   assert.equal(reg.items['starter-lite'].type, 'preset');
   assert.ok(
@@ -448,4 +449,25 @@ test('ui-charts: add ui-charts 零依赖写入 src/components/cyberdots-charts �
     ]);
     assert.equal(verifyRes.status, 0, verifyRes.stderr);
     assert.match(verifyRes.stdout, /CyberDots 校验通过.*\[ui-charts\]/);
+  }));
+
+test('ui-icons: add ui-icons 零依赖写入 src/components/cyberdots-icons 并通过 verify 与回流检查', () =>
+  withHost((host) => {
+    writeFileSync(join(host, 'package.json'), JSON.stringify({ dependencies: { react: '^19.0.0' } }));
+    const addRes = runCli(CYBERDOTS_CLI, ['add', 'ui-icons', '--target', host]);
+    assert.equal(addRes.status, 0, addRes.stderr);
+    assert.ok(existsSync(join(host, 'src/components/cyberdots-icons/index.ts')));
+    assert.ok(existsSync(join(host, 'src/components/cyberdots-icons/components.ts')));
+    assert.ok(existsSync(join(host, 'src/components/cyberdots-icons/definitions-core.ts')));
+    assert.ok(existsSync(join(host, 'src/components/cyberdots-icons/definitions-ui.ts')));
+
+    const verifyRes = runCli(CYBERDOTS_CLI, [
+      'verify',
+      '--target',
+      host,
+      '--check-dir',
+      'src/components/cyberdots-icons',
+    ]);
+    assert.equal(verifyRes.status, 0, verifyRes.stderr);
+    assert.match(verifyRes.stdout, /CyberDots 校验通过.*\[ui-icons\]/);
   }));

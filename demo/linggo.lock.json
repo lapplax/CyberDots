@@ -2,8 +2,8 @@
   "name": "linggo",
   "version": "2.0.0",
   "tag": "2.0.0",
-  "commit": "6c46a308b19c5ad1c57199d852a0bf790cb7efa3",
-  "syncedAt": "2026-12-30T10:54:08.159Z",
+  "commit": "a1c89fd45477d20c4529068a33d30d3400a37d93",
+  "syncedAt": "2026-12-31T01:53:05.600Z",
   "items": [
     "dot-wipe",
     "ui-tokens",
@@ -12,7 +12,8 @@
     "ui-controls",
     "core-runtime",
     "core",
-    "ui-charts"
+    "ui-charts",
+    "ui-icons"
   ],
   "sha256": {
     "src/components/linggo/LingGoDotWipeOverlay.tsx": "76a702d08ad3648a9bcddd8e89b2fda1ff1498a0ce224d6ca022408358cc33a9",
@@ -123,6 +124,12 @@
     "src/components/cyberdots-charts/index.ts": "b04ef54c23333ed222ebdec5e65d52b0570b84fe9ab04c48be13578e8b8a822d",
     "src/components/cyberdots-charts/types.ts": "9b6dca2ca88a81a33633238a21f3129e1023a3e624bbd6ba0b864bb89e280814",
     "src/components/cyberdots-charts/useCyberDotsRangeBrush.ts": "72930f8f2804e142a5bb5a330e620263bf160d01837994d7016651c412b8b2a9",
-    "src/components/cyberdots-charts/utils.ts": "1ddd190a519ac0539e710e0d6bb409ad545cc7b7ae31d64cbb24857255c5f231"
+    "src/components/cyberdots-charts/utils.ts": "1ddd190a519ac0539e710e0d6bb409ad545cc7b7ae31d64cbb24857255c5f231",
+    "src/components/cyberdots-icons/components.ts": "6a1e5a283186fc681e5c98b6b558cc17bcc534d680f03e07bd40189197cc1666",
+    "src/components/cyberdots-icons/createCyberDotsIcon.tsx": "314eccf6fcb67f3ecc195e711bcbce42c29494b8f8f1344d8b7ae4e4283e4a07",
+    "src/components/cyberdots-icons/definitions-core.ts": "3f52236ccb4639b726824608fc1a856101fa7c57dd34661147c200bb3fbc73c3",
+    "src/components/cyberdots-icons/definitions-ui.ts": "93f3af01fa69181483530cea6febb530a8fcca0d931ca27dd546b724f8157227",
+    "src/components/cyberdots-icons/index.ts": "fd2ff14abaa16875427ac150ab5cf62e6cc9033bf132d27d7bafd46062a2742f",
+    "src/components/cyberdots-icons/types.ts": "17a7699275e4be51321262b5ac4a5f5a75a0da775aea58d517ba8461299ed309"
   }
 }

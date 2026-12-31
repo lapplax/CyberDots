@@ -169,6 +169,21 @@
         }
       ]
     },
+    "ui-icons": {
+      "type": "ui:icon",
+      "ownership": "managed",
+      "description": "零外部依赖赛博点阵图标套件（28 枚 24×24 点阵 SVG 图标，含地球/太阳/月亮/GitHub/方向/操作/状态/系统，Lucide 风格命名导出与点密度调节）",
+      "docs": "零 Mantine/外部图标库依赖，直接从 src/components/cyberdots-icons 按需引入（如 CyberDotsGlobeIcon、CyberDotsSunIcon、CyberDotsSearchIcon）；支持 size、color、dotScale 与标准 SVG Props。",
+      "registryDependencies": [],
+      "dependencies": [],
+      "files": [
+        {
+          "source": "ui/icons",
+          "target": "src/components/cyberdots-icons",
+          "kind": "dir"
+        }
+      ]
+    },
     "core-runtime": {
       "type": "core",
       "ownership": "managed",

@@ -9,7 +9,7 @@ description: 按 CyberDots 2.0 赛博点阵设计系统（极简黑白/极简蓝
 
 ## 铁律（禁止破坏）
 
-1. **禁止手写仿造受控壳层文件**：严禁重新手写 `AdminThemeProvider.tsx`、`AdminThemeToggle.tsx`、`AdminDotArrowIcon.tsx`、`AdminDotButton.tsx`、`CyberDotsMark.tsx`、`globals-custom.css`、`DotMatrixLoading.tsx`、`DotWipeOverlay.tsx` 或任何替代 `<LingGoDrawer />` 的普通 Mantine `<Drawer>`。所有受控文件均登记在根目录 `registry.json`（`ui-tokens`、`ui-mantine`、`ui-base`、`dot-wipe`、`ui-controls`、`starter-lite`、`starter-full`、`core` 等），必须通过 `scripts/cyberdots.mjs`（1.x 宿主亦兼容 `scripts/linggo.mjs`、`scripts/sync-ui.mjs`、`scripts/install.mjs`）从 `CyberDots` 仓库原样安装。
+1. **禁止手写仿造受控壳层文件**：严禁重新手写 `AdminThemeProvider.tsx`、`AdminThemeToggle.tsx`、`AdminDotArrowIcon.tsx`、`AdminDotButton.tsx`、`CyberDotsMark.tsx`、`globals-custom.css`、`DotMatrixLoading.tsx`、`DotWipeOverlay.tsx` 或任何替代 `<LingGoDrawer />` 的普通 Mantine `<Drawer>`。所有受控文件均登记在根目录 `registry.json`（`ui-tokens`、`ui-icons`、`ui-charts`、`ui-mantine`、`ui-base`、`dot-wipe`、`ui-controls`、`starter-lite`、`starter-full`、`core` 等），必须通过 `scripts/cyberdots.mjs`（1.x 宿主亦兼容 `scripts/linggo.mjs`、`scripts/sync-ui.mjs`、`scripts/install.mjs`）从 `CyberDots` 仓库原样安装。
 2. **禁止业务耦合进入上游受控目录**：`ui/`、`src/components/linggo/`、`src/lib/linggo-core/`、`src/lib/linggo-server/`、`addons/` 严禁出现具体业务表名、业务路由或业务权限逻辑；业务差异一律通过 `props`、插槽、`src/lib/linggo-adapter/` 与项目自有路由注入。
 3. **禁止网状互拷（项目 A → 项目 B）**：多项目共用同一套 UI 时，一律走 **星型汇聚（Hub & Spoke）**：任意项目先 `push-back` **回流（upstream）**到 `CyberDots` 仓库唯一源（如 `ui/effects/DotWipeOverlay.tsx`）并打新 Tag，再由其他项目按需 `sync` 升级。
 4. **接入 Agent 必须使用数据库持久化（禁止内存版）**：只要项目引入了 `<LingGoDrawer />` / `linggo-core`，就**必须**使用真实数据库持久化（MySQL、PostgreSQL 或极轻量 SQLite 均可，严禁使用内存版 `globalThis.__linggoKitStore` 或散落 JSON 文件）。至少持久化模型配置与自定义单价（如 `SystemSetting`）、会话、消息、用量统计及高危待确认单；高危确认接口必须通过数据库条件更新原子认领，防止并发重复执行。

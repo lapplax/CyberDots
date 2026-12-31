@@ -5,6 +5,7 @@ export type DocId =
   | 'mcp'
   | 'tokens'
   | 'logo'
+  | 'icons'
   | 'buttons'
   | 'cards'
   | 'effects'
@@ -222,6 +223,32 @@ export interface ShowcaseCopy {
       readonly workflowCliPrompt: string;
       readonly gridHeaders: readonly [string, string, string, string];
       readonly gridRows: readonly LogoGridRowCopy[];
+    };
+    readonly icons: {
+      readonly galleryTitle: string;
+      readonly galleryDesc: string;
+      readonly searchPlaceholder: string;
+      readonly catAll: string;
+      readonly catBrand: string;
+      readonly catNavigation: string;
+      readonly catAction: string;
+      readonly catStatus: string;
+      readonly catSystem: string;
+      readonly sizeLabel: string;
+      readonly densityLabel: string;
+      readonly densityFine: string;
+      readonly densityRegular: string;
+      readonly densityBold: string;
+      readonly copyTsx: string;
+      readonly copySvg: string;
+      readonly copied: string;
+      readonly emptySearch: string;
+      readonly dotsSuffix: string;
+      readonly usageTitle: string;
+      readonly usageDesc: string;
+      readonly specTitle: string;
+      readonly specDesc: string;
+      readonly specRows: readonly { readonly rule: string; readonly value: string; readonly note: string }[];
     };
     readonly buttons: {
       readonly matrixTitle: string;

@@ -9,6 +9,7 @@ import { DocsCharts } from './DocsCharts';
 import { DocsComponentsAndEffects } from './DocsComponentsAndEffects';
 import { DocsCoreAndAddons } from './DocsCoreAndAddons';
 import { DocsGettingStartedAndMcp } from './DocsGettingStartedAndMcp';
+import { DocsIcons } from './DocsIcons';
 import { DocsTokensAndLogo } from './DocsTokensAndLogo';
 
 export function DocsShell({
@@ -149,6 +150,8 @@ export function DocsShell({
           {(activeDoc === 'tokens' || activeDoc === 'logo') && (
             <DocsTokensAndLogo activeDoc={activeDoc} copy={copy} />
           )}
+
+          {activeDoc === 'icons' && <DocsIcons copy={copy} />}
 
           {(activeDoc === 'buttons' || activeDoc === 'cards' || activeDoc === 'effects') && (
             <DocsComponentsAndEffects

@@ -21,7 +21,7 @@ import { OPEN_LINGGO_EVENT, type DemoStatusResponse } from './showcase/constants
 export default function DemoShowcase({
   initialDoc,
   version,
-  itemCount = 27,
+  itemCount = 28,
 }: {
   initialDoc?: string;
   version: string;
@@ -282,7 +282,7 @@ export default function DemoShowcase({
     };
   }, [getScrollStorageKey]);
 
-  const isComponentDoc = ['tokens', 'logo', 'buttons', 'cards', 'effects', 'charts', 'controls'].includes(activeDoc);
+  const isComponentDoc = ['tokens', 'logo', 'icons', 'buttons', 'cards', 'effects', 'charts', 'controls'].includes(activeDoc);
   const isAgentDoc = ['core', 'addons'].includes(activeDoc);
 
   return (

@@ -1,3 +1,4 @@
+import { CyberDotsGitHubIcon } from '@/components/cyberdots-icons';
 import type { getLandingCopy } from '@/lib/landing-copy';
 import type { getShowcaseCopy } from '@/lib/showcase-copy';
 
@@ -30,41 +31,7 @@ export const OPEN_LINGGO_EVENT = 'linggo-showcase:open';
 export const GITHUB_REPO_URL = 'https://github.com/lapplax/CyberDots';
 
 export function CyberDotGitHubIcon() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      style={{ display: 'block', flexShrink: 0 }}
-    >
-      {/* 双耳与头顶 5 点 */}
-      <circle cx="6.6" cy="4.2" r="1.05" />
-      <circle cx="9.3" cy="5.7" r="0.98" />
-      <circle cx="12.0" cy="5.7" r="0.98" />
-      <circle cx="14.7" cy="5.7" r="0.98" />
-      <circle cx="17.4" cy="4.2" r="1.05" />
-      {/* 左侧头部轮廓 4 点 */}
-      <circle cx="5.0" cy="7.2" r="1.02" />
-      <circle cx="4.3" cy="10.3" r="1.05" />
-      <circle cx="5.5" cy="13.3" r="1.02" />
-      <circle cx="8.4" cy="14.9" r="1.0" />
-      {/* 右侧头部轮廓 4 点 */}
-      <circle cx="19.0" cy="7.2" r="1.02" />
-      <circle cx="19.7" cy="10.3" r="1.05" />
-      <circle cx="18.5" cy="13.3" r="1.02" />
-      <circle cx="15.6" cy="14.9" r="1.0" />
-      {/* 躯干两侧 4 点 */}
-      <circle cx="8.8" cy="17.6" r="1.0" />
-      <circle cx="8.8" cy="20.2" r="0.98" />
-      <circle cx="15.2" cy="17.6" r="1.0" />
-      <circle cx="15.2" cy="20.2" r="0.98" />
-      {/* 左侧弧尾 2 点 */}
-      <circle cx="6.1" cy="17.8" r="0.96" />
-      <circle cx="3.9" cy="16.1" r="0.92" />
-    </svg>
-  );
+  return <CyberDotsGitHubIcon size={17} />;
 }
 
 export const CODE_SNIPPETS = {
@@ -181,4 +148,18 @@ triggerDotWipe();`,
     thresholdTone={{ above: 750, tone: 'success' }}
   />
 </CyberDotsChartCard>`,
+
+  icons: `import {
+  CyberDotsGlobeIcon,
+  CyberDotsSunIcon,
+  CyberDotsSearchIcon,
+  CyberDotsIcon,
+} from '@/components/cyberdots-icons';
+
+<div className="flex items-center gap-3">
+  <CyberDotsGlobeIcon size={20} />
+  <CyberDotsSunIcon size={20} dotScale={1.1} />
+  <CyberDotsSearchIcon size={20} color="var(--cyberdots-text)" />
+  <CyberDotsIcon name="sparkles" size={20} />
+</div>`,
 };

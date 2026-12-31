@@ -87,12 +87,12 @@ function makeMinimalNextHost(dir, { withDrawer = true, withDbStore = true } = {}
   }
 }
 
-test('1. 拓扑依赖解析、27 个 Item 声明、过滤规则、安全拦截与依赖体检', () => {
+test('1. 拓扑依赖解析、28 个 Item 声明、过滤规则、安全拦截与依赖体检', () => {
   const registry = loadRegistry(realRepoRoot);
   const deps = JSON.parse(readFileSync(join(realRepoRoot, 'package.deps.json'), 'utf8'));
   assert.equal(registry.version, deps.version);
   assert.match(registry.version, /^\d+\.\d+\.\d+$/);
-  assert.equal(Object.keys(registry.items).length, 27);
+  assert.equal(Object.keys(registry.items).length, 28);
 
   assert.deepEqual(resolveItems(registry, ['core-starter']), [
     'core-runtime',
@@ -122,7 +122,7 @@ test('1. 拓扑依赖解析、27 个 Item 声明、过滤规则、安全拦截�
   const listRes = runNode(join(realRepoRoot, 'scripts/linggo.mjs'), ['list', '--json']);
   assert.equal(listRes.status, 0);
   const parsedList = JSON.parse(listRes.stdout);
-  assert.equal(Object.keys(parsedList.items).length, 27);
+  assert.equal(Object.keys(parsedList.items).length, 28);
 
   // Verify symlink blocking and ignored files (.DS_Store / __pycache__ / *.pyc)
   const mockRepo = createIsolatedRepo();
