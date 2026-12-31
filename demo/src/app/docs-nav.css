@@ -77,6 +77,10 @@
   font-size: 13.5px;
 }
 
+.docs-sidebar .docs-nav-item > :last-child:not(:first-child) {
+  flex-shrink: 0;
+}
+
 .docs-sidebar .docs-nav-item[data-active="true"]::before {
   content: "";
   position: absolute;

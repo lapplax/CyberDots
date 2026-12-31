@@ -112,9 +112,9 @@ export function StatusCardsGrid({
           style={cardBaseStyle}
         >
           {isPerimeter && <LingGoDotPerimeterOverlay radius={8} hoverOnly />}
-          <Group justify="space-between" mb={6}>
-            <Text fw={600} style={{ fontSize: 15 }}>{copy.statusCards.active.title}</Text>
-            <Badge color="teal" variant="light">{copy.statusCards.active.badge}</Badge>
+          <Group justify="space-between" mb={6} wrap="nowrap" gap="xs">
+            <Text fw={600} style={{ fontSize: 15, minWidth: 0 }}>{copy.statusCards.active.title}</Text>
+            <Badge color="teal" variant="light" style={{ flexShrink: 0 }}>{copy.statusCards.active.badge}</Badge>
           </Group>
           <Text size="xs" c="dimmed" mb="lg" style={{ flex: 1 }}>
             {isSheen ? copy.statusCards.active.descSheen : copy.statusCards.active.descPerimeter}
@@ -137,9 +137,9 @@ export function StatusCardsGrid({
           style={cardBaseStyle}
         >
           {isPerimeter && <LingGoDotPerimeterOverlay radius={8} hoverOnly tone="amber" />}
-          <Group justify="space-between" mb={6}>
-            <Text fw={600} style={{ fontSize: 15 }}>{copy.statusCards.fresh.title}</Text>
-            <Badge color="yellow" variant="light">{copy.statusCards.fresh.badge}</Badge>
+          <Group justify="space-between" mb={6} wrap="nowrap" gap="xs">
+            <Text fw={600} style={{ fontSize: 15, minWidth: 0 }}>{copy.statusCards.fresh.title}</Text>
+            <Badge color="yellow" variant="light" style={{ flexShrink: 0 }}>{copy.statusCards.fresh.badge}</Badge>
           </Group>
           <Text size="xs" c="dimmed" mb="lg" style={{ flex: 1 }}>
             {isSheen ? copy.statusCards.fresh.descSheen : copy.statusCards.fresh.descPerimeter}
@@ -163,9 +163,9 @@ export function StatusCardsGrid({
           style={cardBaseStyle}
         >
           {isPerimeter && <LingGoDotPerimeterOverlay radius={8} hoverOnly />}
-          <Group justify="space-between" mb={6}>
-            <Text fw={600} c="dimmed" style={{ fontSize: 15 }}>{copy.statusCards.archived.title}</Text>
-            <Badge color="gray" variant="outline" leftSection={<Lock size={11} />}>{copy.statusCards.archived.badge}</Badge>
+          <Group justify="space-between" mb={6} wrap="nowrap" gap="xs">
+            <Text fw={600} c="dimmed" style={{ fontSize: 15, minWidth: 0 }}>{copy.statusCards.archived.title}</Text>
+            <Badge color="gray" variant="outline" style={{ flexShrink: 0 }} leftSection={<Lock size={11} />}>{copy.statusCards.archived.badge}</Badge>
           </Group>
           <Text size="xs" c="dimmed" mb="lg" style={{ flex: 1 }}>
             {isSheen ? copy.statusCards.archived.descSheen : copy.statusCards.archived.descPerimeter}

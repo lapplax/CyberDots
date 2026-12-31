@@ -191,25 +191,29 @@ export function DocsTokensAndLogo({
           />
 
           <Box className="docs-table-wrap">
-            <Table horizontalSpacing="md" verticalSpacing="xs">
-              <Table.Thead>
-                <Table.Tr>
-                  {copy.docs.logo.gridHeaders.map((header) => (
-                    <Table.Th key={header}>{header}</Table.Th>
-                  ))}
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {copy.docs.logo.gridRows.map((row) => (
-                  <Table.Tr key={row.n}>
-                    <Table.Td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{row.n}</Table.Td>
-                    <Table.Td style={{ fontFamily: 'monospace' }}>{row.pad}</Table.Td>
-                    <Table.Td style={{ fontFamily: 'monospace' }}>{row.ratio}</Table.Td>
-                    <Table.Td>{row.use}</Table.Td>
+            <Table.ScrollContainer minWidth={560}>
+              <Table highlightOnHover horizontalSpacing="md" verticalSpacing="xs">
+                <Table.Thead>
+                  <Table.Tr>
+                    {copy.docs.logo.gridHeaders.map((header) => (
+                      <Table.Th key={header}>{header}</Table.Th>
+                    ))}
                   </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
+                </Table.Thead>
+                <Table.Tbody>
+                  {copy.docs.logo.gridRows.map((row) => (
+                    <Table.Tr key={row.n}>
+                      <Table.Td className="docs-table-cell-code" fw={600}>
+                        {row.n}
+                      </Table.Td>
+                      <Table.Td className="docs-table-cell-code">{row.pad}</Table.Td>
+                      <Table.Td className="docs-table-cell-code">{row.ratio}</Table.Td>
+                      <Table.Td className="docs-table-desc">{row.use}</Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
           </Box>
         </Stack>
       </DocSection>

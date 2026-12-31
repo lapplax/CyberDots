@@ -23,7 +23,7 @@ export function DocsGettingStartedAndMcp({
           title={copy.docs.gettingStarted.archTitle}
           description={copy.docs.gettingStarted.archDesc}
         >
-          <div className="docs-table-wrap"><Table.ScrollContainer minWidth={480}>
+          <div className="docs-table-wrap"><Table.ScrollContainer minWidth={680}>
             <Table highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
@@ -35,22 +35,37 @@ export function DocsGettingStartedAndMcp({
               <Table.Tbody>
                 {copy.docs.gettingStarted.archRows.map((row) => (
                   <Table.Tr key={row.module}>
-                    <Table.Td fw={600}>{row.module}</Table.Td>
-                    <Table.Td>
-                      {row.items.map((item, idx) => (
-                        <span key={item}>
-                          {idx > 0 && ' · '}
-                          <code>{item}</code>
-                        </span>
-                      ))}
-                      {row.itemSuffix ?? ''}
+                    <Table.Td fw={600} className="docs-table-cell-nowrap">
+                      {row.module}
                     </Table.Td>
-                    <Table.Td>
+                    <Table.Td style={{ minWidth: 190 }}>
+                      <span>
+                        {row.items.map((item, idx) => (
+                          <span key={item}>
+                            {idx > 0 && ' · '}
+                            <code>{item}</code>
+                          </span>
+                        ))}
+                      </span>
+                      {row.itemSuffix && (
+                        <span
+                          style={{
+                            display: 'block',
+                            marginTop: 2,
+                            fontSize: 12,
+                            color: 'var(--cyberdots-text-muted)',
+                          }}
+                        >
+                          {row.itemSuffix}
+                        </span>
+                      )}
+                    </Table.Td>
+                    <Table.Td className="docs-table-cell-nowrap">
                       <Badge color={row.badgeColor} variant="light" size="xs">
                         {row.badge}
                       </Badge>
                     </Table.Td>
-                    <Table.Td>{row.capability}</Table.Td>
+                    <Table.Td className="docs-table-desc">{row.capability}</Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>
@@ -166,7 +181,7 @@ export function DocsGettingStartedAndMcp({
         description={copy.docs.mcp.toolsDesc}
       >
         <div className="docs-table-wrap">
-          <Table.ScrollContainer minWidth={480}>
+          <Table.ScrollContainer minWidth={600}>
             <Table highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
@@ -178,13 +193,15 @@ export function DocsGettingStartedAndMcp({
               <Table.Tbody>
                 {copy.docs.mcp.toolsRows.map((row) => (
                   <Table.Tr key={row.name}>
-                    <Table.Td fw={600}>{row.name}</Table.Td>
-                    <Table.Td>
+                    <Table.Td fw={600} className="docs-table-cell-nowrap">
+                      {row.name}
+                    </Table.Td>
+                    <Table.Td className="docs-table-cell-nowrap">
                       <Badge color={row.modeColor} variant="light" size="xs">
                         {row.mode}
                       </Badge>
                     </Table.Td>
-                    <Table.Td>{row.desc}</Table.Td>
+                    <Table.Td className="docs-table-desc">{row.desc}</Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>

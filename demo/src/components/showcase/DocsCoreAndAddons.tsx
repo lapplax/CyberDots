@@ -122,6 +122,7 @@ export function DocsCoreAndAddons({
                   <Badge
                     size="xs"
                     variant="light"
+                    style={{ flexShrink: 0 }}
                     color={
                       t.risk === 'destructive'
                         ? 'red'

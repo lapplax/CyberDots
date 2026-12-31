@@ -1,0 +1,49 @@
+/* 文档表格与徽章防挤压统一规则（独立文件以保持 demo.css 存量基线不反弹） */
+
+.docs-table-wrap .mantine-Table-th {
+  white-space: nowrap;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+.docs-table-wrap .mantine-Table-td {
+  vertical-align: middle;
+  line-height: 1.6;
+}
+
+.docs-table-wrap .docs-table-cell-nowrap {
+  white-space: nowrap;
+}
+
+.docs-table-wrap .docs-table-cell-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.docs-table-wrap .mantine-Badge-root {
+  flex-shrink: 0;
+  max-width: none;
+  overflow: visible;
+}
+
+.docs-table-wrap .mantine-Badge-label {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.docs-table-wrap code {
+  white-space: nowrap;
+}
+
+.docs-table-wrap .docs-table-desc {
+  text-wrap: pretty;
+  min-width: 240px;
+}
+
+.docs-main .mantine-Badge-root,
+.landing-container .mantine-Badge-root,
+.changelog-page .mantine-Badge-root {
+  flex-shrink: 0;
+}

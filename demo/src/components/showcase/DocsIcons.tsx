@@ -371,25 +371,27 @@ export function DocsIcons({ copy }: { copy: ShowcaseCopy }) {
         description={iconsCopy.specDesc}
       >
         <Box className="docs-table-wrap">
-          <Table horizontalSpacing="md" verticalSpacing="xs">
-            <Table.Tbody>
-              {iconsCopy.specRows.map((row) => (
-                <Table.Tr key={row.rule}>
-                  <Table.Td fw={600} style={{ whiteSpace: 'nowrap' }}>
-                    {row.rule}
-                  </Table.Td>
-                  <Table.Td style={{ fontFamily: 'monospace', fontSize: 12, whiteSpace: 'nowrap' }}>
-                    {row.value}
-                  </Table.Td>
-                  <Table.Td>
-                    <Text size="xs" c="dimmed">
-                      {row.note}
-                    </Text>
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+          <Table.ScrollContainer minWidth={560}>
+            <Table highlightOnHover horizontalSpacing="md" verticalSpacing="xs">
+              <Table.Tbody>
+                {iconsCopy.specRows.map((row) => (
+                  <Table.Tr key={row.rule}>
+                    <Table.Td fw={600} className="docs-table-cell-nowrap">
+                      {row.rule}
+                    </Table.Td>
+                    <Table.Td className="docs-table-cell-code">
+                      {row.value}
+                    </Table.Td>
+                    <Table.Td className="docs-table-desc">
+                      <Text size="xs" c="dimmed">
+                        {row.note}
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
         </Box>
       </DocSection>
     </>
