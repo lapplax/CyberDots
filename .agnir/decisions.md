@@ -13,7 +13,7 @@
   - 8 个存量代码文件与 5 个存量 CSS 文件写入 `LEGACY_FILE_LIMITS` 绑定当前行数上限，只允许变小、不允许反弹；`messages/*.ts` 多语言字典维持豁免。
 - **受控 CSS 保持单文件分发**：`ui/styles/mantine-overrides.css`（1,646 行）与 `ui/styles/tokens.css`（848 行）等受控样式表不强行拆碎，避免破坏下游 `registry.json`、`pathMap` 与哈希校验；通过上述基线锁住不再膨胀。
 - **Agnir 连续性协议采用 `v1.0.2`**：保留 `AGNIR.yaml` 中底层身份 `urn:agnir:project:linggo` 与主记忆线 `urn:linggo:lineage:primary`（绑定 `refs/heads/main`）不变，确保跨改名周期历史记忆不断裂；`AGENTS.md` 与 `README.md` 仅保留到 `AGNIR.md` 的定位入口。
-- **`deploy/` 随域名/仓库切换延后同步**：因 GitHub 仓库尚未正式重命名为 `lapplax/CyberDots` 且线上 Cloudflare Worker 仍服务 `linggo.lapplax.com`，暂不改动 `deploy/`，待远程更名与域名切换时同步更新。
+- **Cloudflare Workers 原生 Git 自动构建与发版联动**：线上 Worker 名称已在 [`deploy/cf-site/wrangler.jsonc`](../deploy/cf-site/wrangler.jsonc) 对齐为 `cyberdots`，绑定 `cyberdots.lapplax.com` 与兼容域名 `linggo.lapplax.com`。推送 `main` 与对应 `vX.Y.Z` Tag 后，Cloudflare Workers 原生 Git 构建会自动重新部署官网与静态 Registry 代理，无需日常手工运行 `wrangler deploy`；但每次在 `deploy/` 中升级 `GITHUB_REF` 时，必须同时打并推送对应的版本 Tag（实测确认 `v2.1.0` 已自动生效）。
 - **上下文压缩与防失忆策略**：`context-pruner` 保留首条用户消息与首张参考图、对非 JSON 长文本采用头尾截断、对被裁剪轮次默认生成本地交接摘要（`summarizeDroppedTurns`）；`pi-runner` 与 `demo` 对话路由通过 `managePiAgentContext` 接入压缩并默认复用当前配置模型，不引入独立压缩模型环境变量。
 - **基准脚本归属受控外目录**：`vision-hybrid` 基准测试脚本统一放在仓库根目录 `scripts/bench_pixel_match.py`，不放在受控分发目录 `addons/vision-hybrid/` 中，避免随插件分发至宿主项目。
 - **字体缩放隔离边界**：`.cyberdots-linggo-font-scope` 默认声明 `--cyberdots-linggo-fs-scale: 1` 并通过非 `@layer` 规则覆盖 `text-*` 工具类，避免 Mantine 非分层 `font: inherit` 规则在默认 `md` 档下覆盖控件字号。
