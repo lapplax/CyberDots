@@ -1,52 +1,32 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import {
-  Badge,
-  Button,
-  Card,
-  Code,
-  FileInput,
-  Group,
-  Image,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
-import {
-  Crosshair,
-  FileText,
-  Image as ImageIcon,
-  Network,
-  Play,
-  ScanSearch,
-  ShieldCheck,
-  Tv,
-  Upload,
-} from 'lucide-react';
-import CliCopyBar from '@/components/CliCopyBar';
-import LiveViewportCard, { type LiveViewportPoint } from '@/components/LiveViewportCard';
+import { useEffect, useMemo, useState } from 'react';
+import { Badge, Group, Stack } from '@mantine/core';
+import { DocSection } from '@/components/DocPreview';
+import type { LiveViewportPoint } from '@/components/LiveViewportCard';
 import { useLingGoLocale } from '@/lib/linggo-i18n';
+import {
+  AddonDetailPanel,
+  getAddonIcon,
+  getGroupBadgeColor,
+  type AddonRunResult,
+} from './addons-workbench/AddonDetailPanel';
+import {
+  ADDON_CATALOG,
+  ADDON_CATALOG_MAP,
+  type AddonGroup,
+  type AddonId,
+} from './addons-workbench/catalog';
 import { WB_COPY } from './addons-workbench/presets';
 
-interface AddonRunResult {
-  ok: boolean;
-  action: string;
-  summary?: string;
-  outputText?: string;
-  inspectImageUrl?: string | null;
-  message?: string;
-  samples?: {
-    designUrl: string;
-    diffUrl: string;
-    ctaSliceUrl: string;
-    badgeSliceUrl: string;
-  };
-}
+type FilterKind = 'all' | AddonGroup;
 
 export default function AddonsWorkbench() {
   const { locale, meta } = useLingGoLocale();
   const c = WB_COPY[locale] ?? WB_COPY.zh_CN;
+  const [filter, setFilter] = useState<FilterKind>('all');
+  const [selectedId, setSelectedId] = useState<AddonId>('addon-live-viewport');
+
   const [pickedCoord, setPickedCoord] = useState<LiveViewportPoint | null>(null);
   const [runningAction, setRunningAction] = useState<string | null>(null);
   const [addonResult, setAddonResult] = useState<AddonRunResult | null>(null);
@@ -72,6 +52,29 @@ export default function AddonsWorkbench() {
     });
     return () => observer.disconnect();
   }, []);
+
+  const counts = useMemo(
+    () => ({
+      all: ADDON_CATALOG.length,
+      live: ADDON_CATALOG.filter((a) => a.group === 'live').length,
+      local: ADDON_CATALOG.filter((a) => a.group === 'local').length,
+      server: ADDON_CATALOG.filter((a) => a.group === 'server').length,
+    }),
+    []
+  );
+
+  const visibleItems = useMemo(
+    () => (filter === 'all' ? ADDON_CATALOG : ADDON_CATALOG.filter((a) => a.group === filter)),
+    [filter]
+  );
+
+  const handleFilterChange = (next: FilterKind) => {
+    setFilter(next);
+    const nextList = next === 'all' ? ADDON_CATALOG : ADDON_CATALOG.filter((a) => a.group === next);
+    if (!nextList.some((a) => a.id === selectedId) && nextList.length > 0) {
+      setSelectedId(nextList[0].id);
+    }
+  };
 
   const runVisionAddon = async (action: string) => {
     setRunningAction(action);
@@ -114,314 +117,97 @@ export default function AddonsWorkbench() {
     }
   };
 
+  const selectedItem = ADDON_CATALOG_MAP[selectedId] ?? ADDON_CATALOG[0];
+
+  const filterOptions: ReadonlyArray<{ id: FilterKind; label: string; count: number }> = [
+    { id: 'all', label: c.filterAll, count: counts.all },
+    { id: 'live', label: c.filterLive, count: counts.live },
+    { id: 'local', label: c.filterLocal, count: counts.local },
+    { id: 'server', label: c.filterServer, count: counts.server },
+  ];
+
   return (
-    <Stack gap="lg">
-      {/* 1. 实时直播视口插件 (addon-live-viewport) */}
-      <Stack gap="xs">
-        <LiveViewportCard
-          title={c.viewportTitle}
-          streamUrl={`/api/demo/live-stream?theme=${colorScheme}`}
-          snapshotUrl={`/api/demo/live-snapshot?theme=${colorScheme}`}
-          logicalWidth={1920}
-          logicalHeight={1080}
-          storageKey="linggo_demo_live_viewport_v1"
-          pickedCoord={pickedCoord}
-          onPickCoord={(pt) => setPickedCoord(pt)}
-          captionLeft={c.captionLeft}
-          captionRight={
-            pickedCoord ? c.pickedPrefix(pickedCoord.x, pickedCoord.y) : c.pickPrompt
-          }
-        />
-        <CliCopyBar
-          compact
-          label={c.sendToAi}
-          prompt={c.viewportPrompt}
-        />
-      </Stack>
+    <>
+      <DocSection
+        id="addons-catalog"
+        title={c.catalogTitle}
+        description={c.catalogDesc}
+      >
+        <Stack gap="sm">
+          <Group gap={6} wrap="wrap">
+            {filterOptions.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className="demo-mobile-pill"
+                data-active={filter === opt.id ? 'true' : undefined}
+                onClick={() => handleFilterChange(opt.id)}
+              >
+                {opt.label} ({opt.count})
+              </button>
+            ))}
+          </Group>
 
-      {/* 2. 在线真跑的后端插件：图像与文档（4 个工具插件） */}
-      <Stack gap="md">
-        <Card withBorder radius="md" p="lg" style={{ minWidth: 0 }}>
-          <Stack gap="sm">
-            <Group justify="space-between" wrap="wrap" gap="xs">
-              <Group gap="xs">
-                <ImageIcon size={18} />
-                <Title order={2}>{c.visionTitle}</Title>
-              </Group>
-              <Badge color="teal" variant="light">
-                {c.onlineDemo}
-              </Badge>
-            </Group>
-            <Text c="dimmed">
-              {c.visionDesc}
-            </Text>
-            <Group gap="xs" wrap="wrap">
-              <Button
-                size="sm"
-                variant="default"
-                loading={runningAction === 'image_inspect'}
-                leftSection={<ScanSearch size={14} />}
-                onClick={() => void runVisionAddon('image_inspect')}
-              >
-                image_inspect
-              </Button>
-              <Button
-                size="sm"
-                variant="default"
-                loading={runningAction === 'image_crop'}
-                leftSection={<ImageIcon size={14} />}
-                onClick={() => void runVisionAddon('image_crop')}
-              >
-                image_crop
-              </Button>
-              <Button
-                size="sm"
-                variant="default"
-                loading={runningAction === 'image_pixel_diff'}
-                leftSection={<Play size={14} />}
-                onClick={() => void runVisionAddon('image_pixel_diff')}
-              >
-                image_pixel_diff
-              </Button>
-              <Button
-                size="sm"
-                color="blue"
-                loading={runningAction === 'image_match_slices'}
-                leftSection={<Crosshair size={14} />}
-                onClick={() => void runVisionAddon('image_match_slices')}
-              >
-                image_match_slices
-              </Button>
-            </Group>
-
-            <Stack gap="xs">
-              <CliCopyBar
-                compact
-                label={c.aiLabelImageTools}
-                prompt={c.aiPromptImageTools}
-              />
-              <CliCopyBar
-                compact
-                label={c.aiLabelVisionDiff}
-                prompt={c.aiPromptVisionDiff}
-              />
-              <CliCopyBar
-                compact
-                label={c.aiLabelVisionLocate}
-                prompt={c.aiPromptVisionLocate}
-              />
-            </Stack>
-
-            {addonResult && (
-              <Stack gap="xs">
-                <Group justify="space-between" wrap="wrap" gap="xs">
-                  <Text fw={600}>
-                    {addonResult.action} · {addonResult.ok ? c.execOk : c.execFail}
-                  </Text>
-                  {addonResult.summary && (
-                    <Badge variant="light" color={addonResult.ok ? 'teal' : 'red'}>
-                      {addonResult.summary}
+          <div className="addons-catalog-grid">
+            {visibleItems.map((item) => {
+              const itemCopy = c.items[item.id];
+              const isSelected = item.id === selectedItem.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="addons-catalog-card"
+                  data-active={isSelected ? 'true' : undefined}
+                  onClick={() => setSelectedId(item.id)}
+                >
+                  <div className="addons-catalog-card-top">
+                    <span className="addons-catalog-card-title">
+                      {getAddonIcon(item.id, 15)}
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {itemCopy.title}
+                      </span>
+                    </span>
+                    <Badge
+                      size="xs"
+                      variant="light"
+                      color={getGroupBadgeColor(item.group)}
+                      style={{ flexShrink: 0 }}
+                    >
+                      {c.groupBadges[item.group]}
                     </Badge>
-                  )}
-                </Group>
-                {addonResult.inspectImageUrl && (
-                  <Image
-                    src={addonResult.inspectImageUrl}
-                    alt={addonResult.action}
-                    radius="sm"
-                    mah={220}
-                    fit="contain"
-                    style={{ border: '1px solid var(--mantine-color-default-border)', background: '#111' }}
-                  />
-                )}
-                <Code block style={{ fontSize: 12, maxHeight: 220, overflow: 'auto', maxWidth: '100%' }}>
-                  {addonResult.outputText || addonResult.message || '(empty)'}
-                </Code>
-              </Stack>
-            )}
-          </Stack>
-        </Card>
+                  </div>
+                  <p className="addons-catalog-card-desc">{itemCopy.shortDesc}</p>
+                  <span className="addons-catalog-card-id">{item.id}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Stack>
+      </DocSection>
 
-        <Card withBorder radius="md" p="lg" style={{ minWidth: 0 }}>
-          <Stack gap="sm">
-            <Group justify="space-between" wrap="wrap" gap="xs">
-              <Group gap="xs">
-                <FileText size={18} />
-                <Title order={2}>{c.docTitle}</Title>
-              </Group>
-              <Badge color="teal" variant="light">
-                POST /api/linggo/parse-file
-              </Badge>
-            </Group>
-            <Text c="dimmed">
-              {c.docDesc}
-            </Text>
-            <CliCopyBar
-              compact
-              label={c.aiLabelDocParser}
-              prompt={c.aiPromptDocParser}
-            />
-            <FileInput
-              label={c.fileLabel}
-              placeholder={c.filePlaceholder}
-              leftSection={<Upload size={14} />}
-              value={parseFile}
-              onChange={setParseFile}
-              accept=".txt,.md,.csv,.json"
-            />
-            <Group justify="flex-end">
-              <Button
-                color="blue"
-                disabled={!parseFile}
-                loading={parsing}
-                onClick={() => void handleParseFile()}
-              >
-                {c.parseBtn}
-              </Button>
-            </Group>
-            {parsedOutput && (
-              <Code block style={{ fontSize: 12, maxHeight: 220, overflow: 'auto', maxWidth: '100%' }}>
-                {parsedOutput}
-              </Code>
-            )}
-          </Stack>
-        </Card>
-
-        <Card withBorder radius="md" p="lg" style={{ minWidth: 0 }}>
-          <Stack gap="sm">
-            <Group justify="space-between" wrap="wrap" gap="xs">
-              <Title order={2}>{c.i18nTitle}</Title>
-              <Badge color="teal" variant="light">
-                {c.i18nBadge}
-              </Badge>
-            </Group>
-            <Text c="dimmed">{c.i18nDesc}</Text>
-            <Group gap="xs" wrap="wrap">
-              <Badge variant="outline" color="gray">
-                {c.i18nCurrentPrefix}
-                {meta.label} ({locale})
-              </Badge>
-              <Text size="xs" c="dimmed">
-                {c.i18nHint}
-              </Text>
-            </Group>
-            <Code block style={{ fontSize: 12, overflowX: 'auto', maxWidth: '100%' }}>
-{`import { LingGoLocaleProvider, LingGoLocaleSwitcher } from '@/lib/linggo-i18n';
-
-// Wrap root layout + place switcher in header
-<LingGoLocaleProvider>
-  <LingGoLocaleSwitcher />
-  {children}
-</LingGoLocaleProvider>`}
-            </Code>
-            <CliCopyBar
-              compact
-              label={c.aiLabelI18n}
-              prompt={c.aiPromptI18n}
-            />
-          </Stack>
-        </Card>
-      </Stack>
-
-      {/* 3. 依赖本机硬件/权限/游戏环境的 3 个工具插件样例卡 */}
-      <Stack gap="md">
-        <Card withBorder radius="md" p="lg" style={{ minWidth: 0 }}>
-          <Stack gap="sm">
-            <Group justify="space-between" wrap="wrap" gap="xs">
-              <Group gap="xs">
-                <Tv size={16} />
-                <Title order={2} style={{ fontSize: 16 }}>
-                  vision-hybrid
-                </Title>
-              </Group>
-              <Badge variant="light" color="gray">
-                {c.visionHybridBadge}
-              </Badge>
-            </Group>
-            <Text size="sm" c="dimmed">
-              {c.visionHybridDesc}
-            </Text>
-            <Code block style={{ fontSize: 12, overflowX: 'auto', maxWidth: '100%' }}>
-{`{
-  "text": "开始战斗",
-  "lang": "zh-Hans",
-  "cx": 960,
-  "cy": 842,
-  "fallback": "match_template"
-}`}
-            </Code>
-            <CliCopyBar
-              compact
-              label={c.aiLabelVisionHybrid}
-              prompt={c.aiPromptVisionHybrid}
-            />
-          </Stack>
-        </Card>
-
-        <Card withBorder radius="md" p="lg" style={{ minWidth: 0 }}>
-          <Stack gap="sm">
-            <Group justify="space-between" wrap="wrap" gap="xs">
-              <Group gap="xs">
-                <Network size={16} />
-                <Title order={2} style={{ fontSize: 16 }}>
-                  net-observer
-                </Title>
-              </Group>
-              <Badge variant="light" color="gray">
-                {c.netBadge}
-              </Badge>
-            </Group>
-            <Text size="sm" c="dimmed">
-              {c.netDesc}
-            </Text>
-            <Code block style={{ fontSize: 12, overflowX: 'auto', maxWidth: '100%' }}>
-{`{
-  "action": "claim_mail",
-  "c2s_msg_id": 1024,
-  "s2c_ack_id": 1025,
-  "rtt_ms": 48
-}`}
-            </Code>
-            <CliCopyBar
-              compact
-              label={c.aiLabelNet}
-              prompt={c.aiPromptNet}
-            />
-          </Stack>
-        </Card>
-
-        <Card withBorder radius="md" p="lg" style={{ minWidth: 0 }}>
-          <Stack gap="sm">
-            <Group justify="space-between" wrap="wrap" gap="xs">
-              <Group gap="xs">
-                <ShieldCheck size={16} />
-                <Title order={2} style={{ fontSize: 16 }}>
-                  game-qa-kit
-                </Title>
-              </Group>
-              <Badge variant="light" color="gray">
-                {c.qaBadge}
-              </Badge>
-            </Group>
-            <Text size="sm" c="dimmed">
-              {c.qaDesc}
-            </Text>
-            <Code block style={{ fontSize: 12, overflowX: 'auto', maxWidth: '100%' }}>
-{`{
-  "tier": "TIER_2",
-  "verdict": "NEEDS_CLARIFY",
-  "beforeShot": "step_04_before.png",
-  "afterShot": "step_04_after.png"
-}`}
-            </Code>
-            <CliCopyBar
-              compact
-              label={c.aiLabelQa}
-              prompt={c.aiPromptQa}
-            />
-          </Stack>
-        </Card>
-      </Stack>
-    </Stack>
+      <DocSection
+        id="addons-playground"
+        title={c.playgroundTitle}
+        description={c.playgroundDesc}
+      >
+        <AddonDetailPanel
+          item={selectedItem}
+          copy={c}
+          locale={locale}
+          meta={meta}
+          colorScheme={colorScheme}
+          pickedCoord={pickedCoord}
+          onPickCoord={setPickedCoord}
+          runningAction={runningAction}
+          addonResult={addonResult}
+          onRunVisionAction={(act) => void runVisionAddon(act)}
+          parseFile={parseFile}
+          onSelectParseFile={setParseFile}
+          parsing={parsing}
+          parsedOutput={parsedOutput}
+          onParseFile={() => void handleParseFile()}
+        />
+      </DocSection>
+    </>
   );
 }

@@ -285,7 +285,7 @@ export const SHOWCASE_COPY_KO_KR: ShowcaseCopy = {
       moduleTag: 'core',
       agentPrompt: 'https://cyberdots.lapplax.com/llms.txt 읽고 LingGo AI 드로어와 백엔드 대화 기능을 연동해 주세요.',
       toc: [
-        { id: 'live-runtime', label: '영속화 & 원본 드로어' },
+        { id: 'core-overview', label: '핵심 기능 & 실시간 체험' },
         { id: 'registered-tools', label: '등록된 도구 & 데모 기록' },
         { id: 'mount-usage', label: '호스트 마운트 코드' },
       ],
@@ -296,12 +296,15 @@ export const SHOWCASE_COPY_KO_KR: ShowcaseCopy = {
       groupLabel: 'Agent 키트',
       title: '도구 애드온 (Addons)',
       navLabel: '애드온',
-      lead: '플러그형 다국어 addon-i18n을 포함한 9개 클라이언트/도구 애드온은 제로 Mantine으로 분리되었으며, 서버 애드온 2개(addon-tool-loopback, addon-pi-runner)를 더해 총 11개 선택 애드온을 제공합니다.',
-      badge: '9',
+      lead: '실행 환경별로 정리한 11종 선택 애드온: 온라인 체험 6종, 로컬 환경 3종, 서버 확장 2종.',
+      badge: '11',
       framework: 'agnostic',
       moduleTag: 'addon-*',
       agentPrompt: 'https://cyberdots.lapplax.com/llms.txt 읽고 필요한 CyberDots 애드온을 골라 연동해 주세요.',
-      toc: [{ id: 'addons-workbench', label: '9 애드온 워크벤치' }],
+      toc: [
+        { id: 'addons-catalog', label: '11종 애드온 목록' },
+        { id: 'addons-playground', label: '선택한 애드온 작업대' },
+      ],
     },
   ],
   docs: {

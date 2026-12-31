@@ -285,7 +285,7 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       moduleTag: 'core',
       agentPrompt: 'https://cyberdots.lapplax.com/llms.txt を読み、LingGo AI ドロワーとバックエンド会話機能を導入してください。',
       toc: [
-        { id: 'live-runtime', label: '永続化と標準ドロワー' },
+        { id: 'core-overview', label: '主要機能とライブ実験' },
         { id: 'registered-tools', label: '登録ツールとデモ記録' },
         { id: 'mount-usage', label: 'ホストマウント例' },
       ],
@@ -296,12 +296,15 @@ export const SHOWCASE_COPY_JA_JP: ShowcaseCopy = {
       groupLabel: 'Agent キット',
       title: 'ツールアドオン（Addons）',
       navLabel: 'アドオン',
-      lead: 'プラグ可能な多言語 addon-i18n を含む 9 個のクライアント/ツールアドオンは完全ゼロ Mantine。サーバー用 2 個（addon-tool-loopback、addon-pi-runner）と合わせて計 11 個の任意アドオンを提供します。',
-      badge: '9',
+      lead: '計 11 個の任意アドオンを環境別に整理：オンライン試用 6 種、ローカル環境 3 種、サーバー拡張 2 種。',
+      badge: '11',
       framework: 'agnostic',
       moduleTag: 'addon-*',
       agentPrompt: 'https://cyberdots.lapplax.com/llms.txt を読み、用途に合う CyberDots アドオンを導入してください。',
-      toc: [{ id: 'addons-workbench', label: '9 アドオン検証台' }],
+      toc: [
+        { id: 'addons-catalog', label: '11 アドオン一覧' },
+        { id: 'addons-playground', label: '選択中の実験台' },
+      ],
     },
   ],
   docs: {

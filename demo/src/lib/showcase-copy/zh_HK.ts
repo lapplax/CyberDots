@@ -284,7 +284,7 @@ export const SHOWCASE_COPY_ZH_HK: ShowcaseCopy = {
       moduleTag: 'core',
       agentPrompt: '讀 https://cyberdots.lapplax.com/llms.txt，接入 LingGo AI 助手抽屜與後端對話能力。',
       toc: [
-        { id: 'live-runtime', label: '持久化與原版抽屜' },
+        { id: 'core-overview', label: '核心能力與即時體驗' },
         { id: 'registered-tools', label: '已註冊工具與示範記錄' },
         { id: 'mount-usage', label: '宿主掛載程式碼' },
       ],
@@ -295,12 +295,15 @@ export const SHOWCASE_COPY_ZH_HK: ShowcaseCopy = {
       groupLabel: 'Agent 套件',
       title: '工具外掛（Addons）',
       navLabel: '工具外掛',
-      lead: '9 個前端/工具外掛（含可插拔多語系 addon-i18n）均已零框架解耦，另含 2 個服務端外掛（addon-tool-loopback、addon-pi-runner），共 11 個按需外掛。',
-      badge: '9',
+      lead: '共 11 個按需外掛：6 個可線上互動試玩、3 個依賴本機環境、2 個伺服端擴充，全部按需接入、零框架強綁定。',
+      badge: '11',
       framework: 'agnostic',
       moduleTag: 'addon-*',
       agentPrompt: '讀 https://cyberdots.lapplax.com/llms.txt，按需挑選並接入 CyberDots 工具外掛。',
-      toc: [{ id: 'addons-workbench', label: '9 外掛互動工作台' }],
+      toc: [
+        { id: 'addons-catalog', label: '11 外掛總覽' },
+        { id: 'addons-playground', label: '已選外掛工作台' },
+      ],
     },
   ],
   docs: {

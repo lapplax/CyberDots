@@ -285,7 +285,7 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       moduleTag: 'core',
       agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and integrate the LingGo AI drawer and backend flow.',
       toc: [
-        { id: 'live-runtime', label: 'Persistence & Native Drawer' },
+        { id: 'core-overview', label: 'Core & Live Sandbox' },
         { id: 'registered-tools', label: 'Tools & Demo Notes' },
         { id: 'mount-usage', label: 'Host Mount Code' },
       ],
@@ -296,12 +296,15 @@ export const SHOWCASE_COPY_EN_US: ShowcaseCopy = {
       groupLabel: 'Agent Kit',
       title: 'Tool Addons',
       navLabel: 'Addons',
-      lead: '9 decoupled client/tool addons (including pluggable i18n addon-i18n), plus 2 server addons (addon-tool-loopback, addon-pi-runner) for 11 optional addons total.',
-      badge: '9',
+      lead: '11 optional addons grouped by runtime: 6 online interactive demos, 3 local-environment kits, and 2 server extensions.',
+      badge: '11',
       framework: 'agnostic',
       moduleTag: 'addon-*',
       agentPrompt: 'Read https://cyberdots.lapplax.com/llms.txt and help select & integrate CyberDots addons.',
-      toc: [{ id: 'addons-workbench', label: '9-Addon Workbench' }],
+      toc: [
+        { id: 'addons-catalog', label: '11-Addon Catalog' },
+        { id: 'addons-playground', label: 'Selected Addon Stage' },
+      ],
     },
   ],
   docs: {

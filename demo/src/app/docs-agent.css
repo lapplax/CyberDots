@@ -1,0 +1,297 @@
+/* AI 助手（Core）与工具插件（Addons）文档页增强样式（独立文件以保持 demo.css 存量基线不反弹） */
+
+.agent-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .agent-pillars {
+    grid-template-columns: 1fr;
+  }
+}
+
+.agent-pillar-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.12));
+  background: var(--cyberdots-surface, #ffffff);
+}
+
+.agent-pillar-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.12));
+  background: var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.04));
+  color: var(--cyberdots-text, #171716);
+}
+
+.agent-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .agent-kpi-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.agent-kpi-tile {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.1));
+  background: var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.03));
+  min-width: 0;
+}
+
+.agent-kpi-label {
+  font-size: 11.5px;
+  color: var(--cyberdots-text-muted, #73736e);
+  margin-bottom: 3px;
+}
+
+.agent-kpi-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cyberdots-text, #171716);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-try-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agent-try-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .agent-try-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.agent-try-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.12));
+  background: var(--cyberdots-surface, #ffffff);
+  color: var(--cyberdots-text, #171716);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.agent-try-card:hover {
+  border-color: var(--cyberdots-border-strong, rgba(23, 23, 22, 0.3));
+  background: var(--cyberdots-surface-hover, rgba(23, 23, 22, 0.04));
+}
+
+.agent-try-card-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cyberdots-text-muted, #73736e);
+}
+
+.agent-try-card-text {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--cyberdots-text, #171716);
+}
+
+.agent-inspector-card {
+  border-radius: 10px;
+  border: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.12));
+  background: var(--cyberdots-surface, #ffffff);
+  overflow: hidden;
+}
+
+.agent-inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.1));
+  background: var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.025));
+}
+
+.agent-tool-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.08));
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 130ms ease;
+}
+
+.agent-tool-item:last-child {
+  border-bottom: 0;
+}
+
+.agent-tool-item:hover {
+  background: var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.03));
+}
+
+.agent-tool-item-main {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.agent-tool-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.agent-tool-desc {
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--cyberdots-text-muted, #73736e);
+}
+
+.agent-note-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.08));
+}
+
+.agent-note-row:last-child {
+  border-bottom: 0;
+}
+
+/* Addons 11 插件目录网格与聚焦工作台 */
+.addons-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.addons-catalog-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.12));
+  background: var(--cyberdots-surface, #ffffff);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.addons-catalog-card:hover {
+  border-color: var(--cyberdots-border-strong, rgba(23, 23, 22, 0.3));
+  background: var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.025));
+}
+
+.addons-catalog-card[data-active="true"] {
+  border-color: var(--cyberdots-text, #171716);
+  background: var(--cyberdots-surface-subtle, rgba(23, 23, 22, 0.055));
+  box-shadow: 0 1px 0 0 var(--cyberdots-text, #171716);
+}
+
+:root[data-admin-theme="blue"] .addons-catalog-card[data-active="true"] {
+  border-color: #2563eb;
+  box-shadow: 0 1px 0 0 #2563eb;
+}
+
+:root[data-admin-theme="blue"][data-mantine-color-scheme="dark"] .addons-catalog-card[data-active="true"] {
+  border-color: #60a5fa;
+  box-shadow: 0 1px 0 0 #60a5fa;
+}
+
+.addons-catalog-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.addons-catalog-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--cyberdots-text, #171716);
+  min-width: 0;
+}
+
+.addons-catalog-card-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--cyberdots-text-muted, #73736e);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.addons-catalog-card-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--cyberdots-text-muted, #73736e);
+}
+
+.addons-detail-shell {
+  border-radius: 12px;
+  border: 1px solid var(--cyberdots-border-strong, rgba(23, 23, 22, 0.18));
+  background: var(--cyberdots-surface, #ffffff);
+  padding: 18px;
+  min-width: 0;
+}
+
+.addons-detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--cyberdots-border, rgba(23, 23, 22, 0.1));
+}
