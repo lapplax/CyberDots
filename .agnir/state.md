@@ -26,5 +26,8 @@
   - 新增 [`tool-output-budget.ts`](../src/lib/linggo-core/tool-output-budget.ts) 并加固 [`context-pruner.ts`](../src/lib/linggo-core/context-pruner.ts)：默认 32K 模型出口硬上限、40K 当前轮单条上下文兜底上限、去除历史折叠中的宿主专属硬编码字段并限制 `parsed.summary` 与折叠总长度。
   - [`ProcessBlocks.tsx`](../src/components/linggo/timeline/ProcessBlocks.tsx) 的 `ToolEventsBlock` 默认折叠超长/结构化工具输出（240 字或 4 行，展开态限高滚动并设置 8K DOM 上限），5 语种词典与 `demo/` 副本已同步。
   - 新增**回流就绪卡点与宿主规则自动同步**（[`upstream-guard.mjs`](../scripts/lib/registry-engine/upstream-guard.mjs)、[`host-rules.mjs`](../scripts/lib/registry-engine/host-rules.mjs)），支持 `verify --check-dir` / `upstreamCheckDirs` 与 `add`/`sync` 自动维护宿主 `AGENTS.md` 标记块。
+- **Agnir Git 提交门禁与防漂移双层约束（取代 `b33523e` 非阻断提醒）**：
+  - [`.githooks/pre-commit`](../.githooks/pre-commit) 调用 [`scripts/check-agnir-reminder.mjs`](../scripts/check-agnir-reminder.mjs) `--staged --strict` 实施硬门禁：当暂存区包含实质性改动（`src/`、`ui/`、`addons/`、`templates/`、`scripts/`、`skills/`、`examples/`、`demo/`、`deploy/`、`registry.json`、`package.deps.json`、`Makefile`、`CHANGELOG.md`、`AGNIR.yaml`）且未同步更新 `.agnir/` 时直接阻断提交；同步更新 `.agnir/`、纯文档/钩子维护、通过 `git rev-parse --git-path` 检测到的合并/拣选/变基收尾状态或显式 `AGNIR_NOOP=1` 放行。
+  - [`AGENTS.md`](../AGENTS.md) 已新增第 3 节精简硬触发规则（启动必读、同提交评估、`AGNIR_NOOP=1` 唯一逃生通道、严禁 `--no-verify` 与伪造 `.agnir/`、推送后 `git ls-remote` 核验，及 `make install-hooks` 初始化入口）；同一脚本继续在无 `--strict` 模式下服务于 `make check` 工作区巡检。
 
 [关键决策](decisions.md) · [下一步](next-actions.md) · [初始化依据](evidence/2026-12-29-initialization.md) · [v2.0.0 重塑依据](evidence/2026-12-30-cyberdots-v2-rebrand.md) · [v2.1.0 发版依据](evidence/2026-12-31-cyberdots-v2.1.0-release.md)

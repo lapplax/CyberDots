@@ -3,47 +3,67 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluateAgnirReminder, formatReminderMessage } from './check-agnir-reminder.mjs';
+import {
+  evaluateAgnirReminder,
+  evaluateStrictGate,
+  formatReminderMessage,
+} from './check-agnir-reminder.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('evaluateAgnirReminder reminds when registry.json changes without .agnir updates', () => {
-  const result = evaluateAgnirReminder(['registry.json', 'ui/icons/index.ts']);
+test('evaluateAgnirReminder triggers on substantive dirs and config files without .agnir updates', () => {
+  const result = evaluateAgnirReminder(['registry.json', 'ui/icons/index.ts', 'src/lib/linggo-core/index.ts']);
   assert.equal(result.shouldRemind, true);
   assert.equal(result.hasAgnirUpdate, false);
-  assert.deepEqual(result.triggers, ['registry.json']);
+  assert.deepEqual(result.triggers, [
+    'registry.json',
+    'ui/icons/index.ts',
+    'src/lib/linggo-core/index.ts',
+  ]);
 });
 
-test('evaluateAgnirReminder triggers on deploy/, CHANGELOG.md, package.deps.json, and AGENTS.md', () => {
+test('evaluateAgnirReminder triggers on deploy/, CHANGELOG.md, package.deps.json, Makefile, AGNIR.yaml, demo/, and scripts/', () => {
   const result = evaluateAgnirReminder([
     './deploy/cf-site/wrangler.jsonc',
     'CHANGELOG.md',
     'package.deps.json',
-    'AGENTS.md',
+    'Makefile',
+    'AGNIR.yaml',
+    'demo/src/app/icon.svg',
+    'scripts/check-file-lines.mjs',
   ]);
   assert.equal(result.shouldRemind, true);
   assert.deepEqual(result.triggers, [
     'deploy/cf-site/wrangler.jsonc',
     'CHANGELOG.md',
     'package.deps.json',
-    'AGENTS.md',
+    'Makefile',
+    'AGNIR.yaml',
+    'demo/src/app/icon.svg',
+    'scripts/check-file-lines.mjs',
   ]);
 });
 
-test('evaluateAgnirReminder does not remind when .agnir or AGNIR files are updated together', () => {
+test('evaluateAgnirReminder clears when .agnir/ is updated together, but still requires .agnir/ even if AGNIR.md changes', () => {
   assert.deepEqual(
     evaluateAgnirReminder(['registry.json', '.agnir/state.md']),
     { shouldRemind: false, triggers: ['registry.json'], hasAgnirUpdate: true },
   );
   assert.deepEqual(
     evaluateAgnirReminder(['CHANGELOG.md', 'AGNIR.md']),
-    { shouldRemind: false, triggers: ['CHANGELOG.md'], hasAgnirUpdate: true },
+    { shouldRemind: true, triggers: ['CHANGELOG.md'], hasAgnirUpdate: false },
   );
 });
 
-test('evaluateAgnirReminder ignores ordinary UI or demo changes and empty lists', () => {
+test('evaluateAgnirReminder ignores pure docs, hooks, AGENTS.md, and empty lists', () => {
   assert.deepEqual(
-    evaluateAgnirReminder(['demo/src/app/icon.svg', 'ui/components/CyberDotsMark.tsx']),
+    evaluateAgnirReminder([
+      'docs/host-integration-guide.zh.md',
+      'README.md',
+      'AGENTS.md',
+      'AGNIR.md',
+      '.githooks/pre-commit',
+    ]),
     { shouldRemind: false, triggers: [], hasAgnirUpdate: false },
   );
   assert.deepEqual(
@@ -52,11 +72,32 @@ test('evaluateAgnirReminder ignores ordinary UI or demo changes and empty lists'
   );
 });
 
-test('formatReminderMessage includes trigger preview and non-blocking note', () => {
-  const msg = formatReminderMessage(['registry.json', 'CHANGELOG.md']);
+test('evaluateStrictGate blocks substantive changes without .agnir/ and allows AGNIR_NOOP=1, .agnir/, or merge state', () => {
+  const blocked = evaluateStrictGate({ changedFiles: ['registry.json'] });
+  assert.equal(blocked.exitCode, 1);
+  assert.equal(blocked.stream, 'stderr');
+  assert.match(blocked.message, /\[AGNIR GATE\]/);
+  assert.match(blocked.message, /AGNIR_NOOP=1/);
+
+  const noop = evaluateStrictGate({ changedFiles: ['registry.json'], noop: true });
+  assert.equal(noop.exitCode, 0);
+  assert.match(noop.message, /AGNIR_NOOP=1/);
+
+  const synced = evaluateStrictGate({ changedFiles: ['registry.json', '.agnir/state.md'] });
+  assert.equal(synced.exitCode, 0);
+  assert.equal(synced.message, '');
+
+  const merging = evaluateStrictGate({ changedFiles: ['registry.json'], integrationMarker: 'MERGE_HEAD' });
+  assert.equal(merging.exitCode, 0);
+  assert.match(merging.message, /MERGE_HEAD/);
+});
+
+test('formatReminderMessage mentions pre-commit hard gate and AGNIR_NOOP=1', () => {
+  const msg = formatReminderMessage(['registry.json', 'Makefile']);
   assert.match(msg, /\[AGNIR HINT\]/);
-  assert.match(msg, /registry\.json, CHANGELOG\.md/);
-  assert.match(msg, /不阻断提交/);
+  assert.match(msg, /registry\.json, Makefile/);
+  assert.match(msg, /pre-commit/);
+  assert.match(msg, /AGNIR_NOOP=1/);
 });
 
 test('check-agnir-reminder CLI exits cleanly in staged mode', () => {

@@ -26,12 +26,19 @@
   - 修改受控源码或 UI 后，同步更新 `demo/` 对应副本，避免上游与演示站漂移。
 - **组件回流（Upstream）**：与向下游宿主**同步（`sync`）**成对，指将在下游业务宿主（如 `mt.ai`）中打磨验证好的通用组件/能力沉淀回本仓库受控层。回流标准动作：剥离宿主业务耦合与 `@/` 别名 → 对齐 CyberDots v2.0 令牌（`--cyberdots-*`、黑白/蓝双色系、明暗态）与行数上限 → 落盘受控目录并注册 [registry.json](registry.json) → 同步更新 `demo/` 展厅与文档 → 通过 `make check-lines-strict`、`make test`、`make check` 及 `demo/` 构建验收。
 
-## 3. 常用验证命令
+## 3. Agnir 持久化与 Git 提交门禁（硬触发规则）
+
+- **启动必读**：开工前必读 [AGNIR.md](AGNIR.md)、[AGNIR.yaml](AGNIR.yaml)、[`.agnir/state.md`](.agnir/state.md) 与 [`.agnir/next-actions.md`](.agnir/next-actions.md)（涉及架构、持久化或合规决策同步读 [`.agnir/decisions.md`](.agnir/decisions.md)）。
+- **提交与放行**：[`.githooks/pre-commit`](.githooks/pre-commit) 调用 `check-agnir-reminder.mjs --staged --strict` 对实质路径（`src/`、`ui/`、`addons/`、`templates/`、`scripts/`、`skills/`、`examples/`、`demo/`、`deploy/`、`registry.json`、`package.deps.json`、`Makefile`、`CHANGELOG.md`、`AGNIR.yaml`）强制把关；有持久状态变化必须与 `.agnir/` 同次提交，合法 no-op 仅允许 `AGNIR_NOOP=1 git commit ...` 放行，纯文档/钩子及 `MERGE_HEAD`/`CHERRY_PICK_HEAD`/`REBASE_HEAD` 收尾态自动放行（收尾后补评估）。
+- **红线与远端核验**：严禁伪造 `.agnir/` 内容或使用 `--no-verify` 绕过门禁；推送后须运行 `git ls-remote --heads origin <branch>` 核验远端引用。
+- **新仓库初始化**：执行 `make install-hooks` 启用 `.githooks`（刻意不挂入构建期 `prepare` 钩子，避免 CI/Docker 无 `.git` 报错）。
+
+## 4. 常用验证命令
 
 ```bash
-make install-hooks        # 一次性启用本地 .githooks/pre-commit（自动拦截超限暂存文件）
+make install-hooks        # 一次性启用本地 .githooks/pre-commit（行数硬上限 + Agnir 防漂移硬门禁）
 make test                 # 运行全量 Node 测试（scripts/*.test.mjs）
 make check-lines-strict   # 全仓行数检查（超硬上限或存量基线反弹即报错）
-make check                # 严格行数检查 + 独立消费者构建与 HTTP/插件类型验收
+make check                # 严格行数检查 + 独立消费者构建与 Agnir 工作区提示检查
 cd demo && npm run typecheck && npm run build
 ```

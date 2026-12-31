@@ -2,4 +2,4 @@
 set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 node "$repo_root/scripts/check-file-lines.mjs" --staged --strict
-node "$repo_root/scripts/check-agnir-reminder.mjs" --staged
+node "$repo_root/scripts/check-agnir-reminder.mjs" --staged --strict
